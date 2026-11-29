@@ -1,0 +1,10 @@
+/* AppShortcuts.strings — English Siri / Shortcuts phrases. Keys are the Turkish source strings used in code. Generated; keep both languages in sync. */
+
+"${applicationName} ile ${channel} aç" = "Open ${channel} in ${applicationName}";
+"${applicationName}'de ${channel} kanalını aç" = "Play ${channel} in ${applicationName}";
+"${applicationName} ${channel}" = "${applicationName} ${channel}";
+"${applicationName} ile kaldığım yerden devam et" = "Resume where I left off in ${applicationName}";
+"${applicationName}'de izlemeye devam et" = "Continue watching in ${applicationName}";
+"${applicationName} hızlı arama" = "${applicationName} quick search";
+"${applicationName}'de ara" = "Search in ${applicationName}";
+"${applicationName} çoklu izleme" = "${applicationName} multiview";

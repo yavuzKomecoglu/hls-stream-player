@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Builds both apps and collects the files for a GitHub Release into release/v<version>/.
+# Usage: scripts/package-release.sh [--skip-build]
+#
+#   release/v1.0.0/HLSStreamPlayer-1.0.0-macOS.zip          universal macOS app (arm64 + x86_64)
+#   release/v1.0.0/HLSStreamPlayer-1.0.0-webOS.ipk          LG webOS TV package
+#   release/v1.0.0/demo-playlist.m3u                        demo playlist
+#   release/v1.0.0/SHA256SUMS.txt                           checksums
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+MAC_VERSION=$(sed -n 's/^ *MARKETING_VERSION: "\(.*\)"/\1/p' macos/project.yml)
+TV_VERSION=$(node -p 'require("./webos/package.json").version')
+[ "$MAC_VERSION" = "$TV_VERSION" ] || { echo "Version mismatch: macOS $MAC_VERSION, webOS $TV_VERSION" >&2; exit 1; }
+VERSION="$MAC_VERSION"
+OUT="release/v$VERSION"
+
+if [ "${1:-}" != "--skip-build" ]; then
+  (cd macos && swift test && scripts/build-app.sh)
+  (cd webos && npm ci && npm test && npm run package)
+fi
+
+rm -rf "$OUT" && mkdir -p "$OUT"
+ditto -c -k --sequesterRsrc --keepParent macos/dist/HLSStreamPlayer.app "$OUT/HLSStreamPlayer-$VERSION-macOS.zip"
+cp "webos/out/com.hlsstreamplayer.tv_${VERSION}_all.ipk" "$OUT/HLSStreamPlayer-$VERSION-webOS.ipk"
+cp demo/demo-playlist.m3u "$OUT/"
+(cd "$OUT" && shasum -a 256 -- * > SHA256SUMS.txt)
+ls -lh "$OUT"

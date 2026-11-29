@@ -1,0 +1,203 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { parseM3U } from "../src/core/m3u.ts";
+import { libraryFromPlaylist } from "../src/core/library.ts";
+import { detectType, parseEpisode } from "../src/core/classifier.ts";
+import { fold } from "../src/core/models.ts";
+import { parseCredentials, parseSeriesInfo, XtreamClient } from "../src/core/xtream.ts";
+import { emptyState, recordWatched, toggleFavorite, withResume } from "../src/core/store.ts";
+import { adaptiveFit } from "../src/ui/artwork.ts";
+
+const sample = `#EXTM3U url-tvg="http://epg.example.com/guide.xml.gz"
+#EXTINF:-1 tvg-id="trt1.tr" tvg-name="TRT 1" tvg-logo="http://logo/trt1.png" group-title="Ulusal",TRT 1 HD
+http://example.com:8080/user/pass/1001.ts
+#EXTINF:-1 tvg-id="" tvg-name="Show, The" group-title="Haber",Name, With Comma
+#EXTVLCOPT:http-user-agent=MyAgent/1.0
+#EXTVLCOPT:http-referrer=http://ref.example.com
+http://example.com/live/news.m3u8
+#EXTINF:-1 tvg-name="Inception (2010)" group-title="Filmler | Bilim Kurgu",Inception (2010)
+http://example.com:8080/movie/user/pass/2001.mkv
+#EXTINF:-1 group-title="Diziler | Dram",Breaking Bad S01 E02
+http://example.com:8080/series/user/pass/3002.mp4
+#EXTINF:-1 group-title="Diziler | Dram",Breaking Bad S01 E01
+http://example.com:8080/series/user/pass/3001.mp4
+#EXTINF:-1 group-title="Diziler | Dram",Breaking Bad S02E01
+http://example.com:8080/series/user/pass/3010.mp4
+#EXTINF:-1 group-title="Yerli Diziler",Kurtlar Vadisi 2. Sezon 5. Bölüm
+http://cdn.example.com/kv/s2e5.mp4
+#EXTINF:3600,Local Movie
+#EXTGRP:Arşiv
+movies/local.mp4
+#EXTINF:-1 group-title="Spor",Kodi Channel
+http://example.com/sport.m3u8|User-Agent=Kodi%2F20&Referer=http://kodi.ref
+`;
+const base = "http://example.com/lists/";
+
+test("m3u header, attributes and options", () => {
+  const p = parseM3U(sample, base);
+  assert.equal(p.epgUrl, "http://epg.example.com/guide.xml.gz");
+  assert.equal(p.items.length, 9);
+  assert.equal(p.items[0].name, "TRT 1 HD");
+  assert.equal(p.items[0].tvgId, "trt1.tr");
+  assert.equal(p.items[0].type, "live");
+  assert.equal(p.items[1].name, "Name, With Comma");
+  assert.equal(p.items[1].userAgent, "MyAgent/1.0");
+  assert.equal(p.items[1].referrer, "http://ref.example.com");
+  assert.equal(p.items[7].url, "http://example.com/lists/movies/local.mp4");
+  assert.equal(p.items[7].group, "Arşiv");
+  assert.equal(p.items[8].url, "http://example.com/sport.m3u8");
+  assert.equal(p.items[8].userAgent, "Kodi/20");
+});
+
+test("classification and series grouping", () => {
+  const p = parseM3U(sample, base);
+  assert.equal(p.items[2].type, "movie");
+  assert.equal(p.items[3].seriesName, "Breaking Bad");
+  assert.equal(p.items[6].seriesName, "Kurtlar Vadisi");
+  assert.equal(p.items[6].season, 2);
+  const lib = libraryFromPlaylist(p);
+  assert.deepEqual(lib.live.map((c) => c.name), ["Ulusal", "Haber", "Spor"]);
+  const bb = lib.series.find((c) => c.name === "Diziler | Dram")!.series[0];
+  assert.deepEqual(bb.seasons.map((s) => s.number), [1, 2]);
+  assert.deepEqual(bb.seasons[0].episodes.map((e) => e.episode), [1, 2]);
+});
+
+test("episode patterns and group keywords", () => {
+  assert.deepEqual(parseEpisode("Show.s2.e10.720p"), { seriesName: "Show", season: 2, episode: 10 });
+  assert.deepEqual(parseEpisode("Lost 1x05"), { seriesName: "Lost", season: 1, episode: 5 });
+  assert.equal(parseEpisode("Sky Sports 1 HD"), null);
+  assert.equal(parseEpisode("BBC S1"), null);
+  assert.equal(detectType("Filmbox", "Filmbox", "http://x/1.m3u8", -1), "live");
+  assert.equal(detectType("X", "Yabancı Filmler", "http://x/1.m3u8", -1), "movie");
+  assert.equal(detectType("X", "Sinema", "http://x/1.ts", -1), "live");
+});
+
+test("search folding", () => {
+  const key = fold("İSTANBUL Şehir Işıkları");
+  assert.ok(key.includes(fold("sehir isik")));
+  assert.ok(fold("TRT Spor ʰᵈ").includes(fold("spor hd")));
+});
+
+test("xtream library and series info", () => {
+  const creds = parseCredentials("http://panel.example.com:8080/get.php?username=user&password=p@ss&type=m3u_plus")!;
+  assert.equal(creds.server, "http://panel.example.com:8080");
+  const client = new XtreamClient(creds);
+  const lib = client.makeLibrary({
+    account: JSON.stringify({ user_info: { auth: 1, status: "Active", allowed_output_formats: ["m3u8", "ts"] } }),
+    get_live_categories: JSON.stringify([{ category_id: "2", category_name: "Spor" }, { category_id: "1", category_name: "Ulusal" }]),
+    get_live_streams: JSON.stringify([{ stream_id: 101, name: "TRT 1", category_id: "1" }, { stream_id: "102", name: "beIN", category_id: 2 }, { stream_id: 103, name: "X", category_id: "99" }]),
+    get_vod_categories: "[]", get_vod_streams: "[]", get_series_categories: "[]",
+    get_series: JSON.stringify([{ series_id: "301", name: "Dizi X", category_id: "20", backdrop_path: ["http://img/b.jpg"] }]),
+  });
+  assert.deepEqual(lib.live.map((c) => c.name), ["Spor", "Ulusal", "Diğer"]);
+  assert.equal(lib.allLive.find((i) => i.name === "TRT 1")!.url, "http://panel.example.com:8080/live/user/p%40ss/101.ts");
+  const show = lib.allSeries[0];
+  assert.equal(show.backdrop, "http://img/b.jpg");
+  const loaded = parseSeriesInfo({ info: { plot: "P" }, episodes: { "2": [{ id: "9", episode_num: 1, season: 2 }], "1": [{ id: "8", episode_num: "2", season: "1" }, { id: "7", episode_num: 1, season: 1 }] } }, show, creds);
+  assert.deepEqual(loaded.seasons.map((s) => s.number), [1, 2]);
+  assert.deepEqual(loaded.seasons[0].episodes.map((e) => e.episode), [1, 2]);
+  assert.equal(loaded.plot, "P");
+});
+
+test("user state", () => {
+  const item = { id: "a", name: "A", url: "http://x/a.mp4", group: "", duration: -1, type: "movie" as const };
+  let s = withResume(emptyState(), 600, 6000, item);
+  assert.equal(s.resume[item.url], 600);
+  s = withResume(s, 5900, 6000, item);
+  assert.equal(s.resume[item.url], undefined);
+  s = recordWatched(recordWatched(s, item), item);
+  assert.equal(s.history.length, 1);
+  assert.ok(toggleFavorite(s, item).favorites[item.url]);
+});
+
+test("large playlist performance", () => {
+  let text = "#EXTM3U\n";
+  for (let i = 0; i < 100_000; i++) text += `#EXTINF:-1 tvg-logo="http://l/${i}.png" group-title="G${i % 300}",Kanal ${i}\nhttp://h/u/p/${i}.ts\n`;
+  const t = Date.now();
+  const lib = libraryFromPlaylist(parseM3U(text));
+  const ms = Date.now() - t;
+  assert.equal(lib.allLive.length, 100_000);
+  console.log(`  100k entries parsed in ${ms} ms`);
+});
+
+import { releaseYear, sortItems, titleSortKey } from "../src/core/sorting.ts";
+
+test("sorting orders and release years", () => {
+  assert.equal(releaseYear("Inception (2010)"), 2010);
+  assert.equal(releaseYear("Dune - 2021"), 2021);
+  assert.equal(releaseYear("2012 (2009)"), 2009);
+  assert.equal(releaseYear("Blade Runner 2049"), 2049);
+  assert.equal(releaseYear("Room 1408"), undefined);
+  const mk = (name: string, added?: number, rating?: number) => ({ id: name, name, url: `http://x/${name}`, group: "", duration: -1, type: "movie" as const, added, rating });
+  const items = [mk("Şahin (2019)", 300, 6.1), mk("Zorro (2005)", 100, 7.5), mk("Avatar (2009)", undefined, 7.9), mk("Sahil (2019)", 200)];
+  const names = (o: Parameters<typeof sortItems>[1]) => sortItems(items, o).map((i) => i.name);
+  assert.deepEqual(names("nameAsc"), ["Avatar (2009)", "Sahil (2019)", "Şahin (2019)", "Zorro (2005)"]);
+  assert.equal(names("nameDesc")[0], "Zorro (2005)");
+  assert.deepEqual(names("added"), ["Şahin (2019)", "Sahil (2019)", "Zorro (2005)", "Avatar (2009)"]);
+  assert.deepEqual(names("year"), ["Şahin (2019)", "Sahil (2019)", "Avatar (2009)", "Zorro (2005)"]);
+  assert.deepEqual(names("rating"), ["Avatar (2009)", "Zorro (2005)", "Şahin (2019)", "Sahil (2019)"]);
+});
+
+test("name sort ignores tags and prefixes", () => {
+  assert.equal(titleSortKey(fold("[4K] Çelik Adam (2013)")), "celik adam (2013)");
+  assert.equal(titleSortKey(fold("4K Bıçaklar Çekildi")), "bicaklar cekildi");
+  assert.equal(titleSortKey(fold("TR: Kurtlar Vadisi")), "kurtlar vadisi");
+  assert.equal(titleSortKey(fold("2012 (2009)")), "2012 (2009)");
+  assert.equal(titleSortKey(fold("Hdtv Show")), "hdtv show");
+  const mk = (name: string) => ({ id: name, name, url: `http://x/${name}`, group: "", duration: -1, type: "movie" as const });
+  assert.deepEqual(sortItems([mk("[4K] Çelik Adam"), mk("Avatar"), mk("4K Bıçaklar")], "nameAsc").map((i) => i.name), ["Avatar", "4K Bıçaklar", "[4K] Çelik Adam"]);
+});
+
+test("adaptive artwork fit", () => {
+  // Near the frame's shape → plain cover crop.
+  assert.equal(adaptiveFit(0.7, 2 / 3), null);
+  assert.equal(adaptiveFit(1.8, 16 / 9), null);
+  // Square logo in a 2:3 poster: full inset width (8% of the shorter side each way), centred vertically.
+  const square = adaptiveFit(1, 2 / 3)!;
+  assert.ok(Math.abs(square.width - 0.84) < 1e-9 && Math.abs(square.height - 0.56) < 1e-9);
+  assert.ok(Math.abs(square.left - 0.08) < 1e-9 && Math.abs(square.top - 0.22) < 1e-9);
+  // Portrait poster in a 16:9 episode frame: inset by 8% of the height top and bottom.
+  const tall = adaptiveFit(2 / 3, 16 / 9)!;
+  assert.ok(Math.abs(tall.height - 0.84) < 1e-9 && Math.abs(tall.width - 0.84 * (2 / 3) / (16 / 9)) < 1e-9);
+  assert.equal(adaptiveFit(0, 2 / 3), null);
+});
+
+// Category grouping (mirrors macos/Tests/StreamCoreTests/CategoryGroupingTests.swift) ---------------
+
+import { filterCategories, groupCategories, splitCategory } from "../src/core/categories.ts";
+
+test("splits common category prefix forms", () => {
+  assert.deepEqual(splitCategory("TR | Aksiyon"), ["TR", "Aksiyon"]);
+  assert.equal(splitCategory("[EN] Drama")?.[0], "EN");
+  assert.equal(splitCategory("|DE| Komödie")?.[1], "Komödie");
+  assert.equal(splitCategory("TR: Film: Korku")?.[0], "TR");
+  assert.equal(splitCategory("VOD - Yerli")?.[1], "Yerli");
+  assert.equal(splitCategory("Aksiyon"), null);
+  assert.equal(splitCategory("TR |"), null);
+});
+
+test("groups keep provider order and leave small prefixes loose", () => {
+  const groups = groupCategories([
+    { name: "Yeni Eklenenler", count: 5 }, { name: "TR | Aksiyon", count: 10 }, { name: "EN | Drama", count: 3 },
+    { name: "TR | Komedi", count: 4 }, { name: "tr | Korku", count: 2 }, { name: "EN | Horror", count: 1 },
+  ]);
+  assert.deepEqual(groups.map((g) => g.title), [null, "TR", null, null]);
+  assert.deepEqual(groups[1].entries.map((e) => e.title), ["Aksiyon", "Komedi", "Korku"]);
+  assert.deepEqual(groups[1].entries.map((e) => e.name), ["TR | Aksiyon", "TR | Komedi", "tr | Korku"]);
+  assert.equal(groups[1].count, 16);
+  assert.equal(groups[2].entries[0].title, "EN | Drama");
+});
+
+test("a prefix shared by every category is flattened", () => {
+  const groups = groupCategories([{ name: "Filmler | A", count: 1 }, { name: "Filmler | B", count: 1 }, { name: "Filmler | C", count: 1 }]);
+  assert.equal(groups.length, 3);
+  assert.ok(groups.every((g) => g.title === null));
+  assert.deepEqual(groups.map((g) => g.entries[0].title), ["A", "B", "C"]);
+});
+
+test("category filter matches the full name, accent-insensitively", () => {
+  const groups = groupCategories([{ name: "TR | Aksiyon", count: 1 }, { name: "TR | Bilim Kurgu", count: 1 }, { name: "TR | Çocuk", count: 1 }, { name: "EN | Kids", count: 1 }]);
+  assert.deepEqual(filterCategories(groups, "cocuk").map((e) => e.name), ["TR | Çocuk"]);
+  assert.equal(filterCategories(groups, "tr").length, 3);
+  assert.equal(filterCategories(groups, "  ").length, 4);
+});

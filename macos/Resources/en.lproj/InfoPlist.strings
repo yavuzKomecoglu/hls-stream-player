@@ -1,0 +1,4 @@
+/* InfoPlist.strings — Info.plist. Keys are the Turkish source strings used in code. Generated; keep both languages in sync. */
+
+"NSLocalNetworkUsageDescription" = "Needed to connect to streaming servers on your local network.";
+"CFBundleDisplayName" = "HLS Stream Player";

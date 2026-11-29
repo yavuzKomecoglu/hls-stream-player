@@ -1,0 +1,51 @@
+#EXTM3U
+# HLS Stream Player — demo playlist
+#
+# Every stream below is a free, public test stream or an open (Creative Commons) movie published by its
+# owner for testing players: Apple, Akamai, Unified Streaming, Mux, Google Shaka Player and the Blender
+# Foundation. Nothing here is a commercial TV channel. Links can disappear over time; if one stops
+# working, please open an issue or a pull request.
+#
+# Groups decide where an entry shows up in the app:
+#   "Live …"   → Live TV,   "Movies …" → Movies,   "Series …" + SxxEyy in the title → Series
+
+#EXTINF:-1 tvg-id="akamai-live" tvg-name="Akamai Live Test" group-title="Live | 24/7 Test Streams",Akamai Live Test
+https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8
+#EXTINF:-1 tvg-id="unified-live" tvg-name="Unified Streaming Live" group-title="Live | 24/7 Test Streams",Unified Streaming Live
+https://demo.unified-streaming.com/k8s/live/stable/live.isml/.m3u8
+#EXTINF:-1 tvg-id="apple-bipbop-fmp4" tvg-name="Apple Bip-Bop (fMP4)" group-title="Live | Apple Test Streams",Apple Bip-Bop (fMP4)
+https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8
+#EXTINF:-1 tvg-id="apple-bipbop-ts" tvg-name="Apple Bip-Bop (MPEG-TS)" group-title="Live | Apple Test Streams",Apple Bip-Bop (MPEG-TS)
+https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_ts/master.m3u8
+#EXTINF:-1 tvg-id="apple-bipbop-hevc" tvg-name="Apple Bip-Bop (HEVC)" group-title="Live | Apple Test Streams",Apple Bip-Bop (HEVC)
+https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_adv_example_hevc/master.m3u8
+#EXTINF:-1 tvg-id="apple-bipbop-16x9" tvg-name="Apple Bip-Bop 16:9" group-title="Live | Apple Test Streams",Apple Bip-Bop 16:9
+https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8
+#EXTINF:-1 tvg-id="mux-test-001" tvg-name="Mux Test 001" group-title="Live | Mux Test Streams",Mux Test 001
+https://test-streams.mux.dev/test_001/stream.m3u8
+#EXTINF:-1 tvg-id="mux-pts-shift" tvg-name="Mux PTS Shift" group-title="Live | Mux Test Streams",Mux PTS Shift
+https://test-streams.mux.dev/pts_shift/master.m3u8
+
+#EXTINF:-1 tvg-name="Big Buck Bunny" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/c/c5/Big_buck_bunny_poster_big.jpg" group-title="Movies | Blender Open Movies",Big Buck Bunny (2008)
+https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8
+#EXTINF:-1 tvg-name="Tears of Steel" tvg-logo="https://mango.blender.org/wp-content/uploads/2012/09/tos-poster.jpg" group-title="Movies | Blender Open Movies",Tears of Steel (2012)
+https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8
+#EXTINF:-1 tvg-name="Elephants Dream" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/0/0c/ElephantsDreamPoster.jpg" group-title="Movies | Blender Open Movies",Elephants Dream (2006)
+https://download.blender.org/ED/elephantsdream-720-h264-st-aac.mov
+#EXTINF:-1 tvg-name="Sintel Trailer" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/8/8f/Sintel_poster.jpg" group-title="Movies | Blender Open Movies",Sintel – Trailer (2010)
+https://download.blender.org/durian/trailer/sintel_trailer-720p.mp4
+#EXTINF:-1 tvg-name="Angel One" group-title="Movies | Shaka Player Demos",Angel One
+https://storage.googleapis.com/shaka-demo-assets/angel-one-hls/hls.m3u8
+#EXTINF:-1 tvg-name="Big Buck Bunny: Dark Truths" group-title="Movies | Shaka Player Demos",Big Buck Bunny: Dark Truths
+https://storage.googleapis.com/shaka-demo-assets/bbb-dark-truths-hls/hls.m3u8
+
+#EXTINF:-1 tvg-logo="https://durian.blender.org/wp-content/uploads/2010/06/05.8b_comp_000272.jpg" group-title="Series | Stream Lab",Stream Lab S01E01 Bip-Bop Basics
+https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8
+#EXTINF:-1 tvg-logo="https://durian.blender.org/wp-content/uploads/2010/06/05.8b_comp_000272.jpg" group-title="Series | Stream Lab",Stream Lab S01E02 Advanced Stream
+https://storage.googleapis.com/shaka-demo-assets/apple-advanced-stream-ts/master.m3u8
+#EXTINF:-1 tvg-logo="https://durian.blender.org/wp-content/uploads/2010/06/05.8b_comp_000272.jpg" group-title="Series | Stream Lab",Stream Lab S01E03 Timestamp Shifts
+https://test-streams.mux.dev/pts_shift/master.m3u8
+#EXTINF:-1 tvg-logo="https://durian.blender.org/wp-content/uploads/2010/06/05.8b_comp_000272.jpg" group-title="Series | Stream Lab",Stream Lab S01E04 Ad Breaks
+https://test-streams.mux.dev/dai-discontinuity-deltatre/manifest.m3u8
+#EXTINF:-1 tvg-logo="https://durian.blender.org/wp-content/uploads/2010/06/05.8b_comp_000272.jpg" group-title="Series | Stream Lab",Stream Lab S02E01 Tears of Steel
+https://test-streams.mux.dev/tos_ismc/main.m3u8

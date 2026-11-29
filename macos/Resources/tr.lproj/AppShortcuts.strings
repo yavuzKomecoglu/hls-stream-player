@@ -1,0 +1,10 @@
+/* AppShortcuts.strings — Türkçe Siri / Kestirmeler ifadeleri. Keys are the Turkish source strings used in code. Generated; keep both languages in sync. */
+
+"${applicationName} ile ${channel} aç" = "${applicationName} ile ${channel} aç";
+"${applicationName}'de ${channel} kanalını aç" = "${applicationName}'de ${channel} kanalını aç";
+"${applicationName} ${channel}" = "${applicationName} ${channel}";
+"${applicationName} ile kaldığım yerden devam et" = "${applicationName} ile kaldığım yerden devam et";
+"${applicationName}'de izlemeye devam et" = "${applicationName}'de izlemeye devam et";
+"${applicationName} hızlı arama" = "${applicationName} hızlı arama";
+"${applicationName}'de ara" = "${applicationName}'de ara";
+"${applicationName} çoklu izleme" = "${applicationName} çoklu izleme";
