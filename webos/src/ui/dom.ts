@@ -70,3 +70,8 @@ export function icon(name: string, size = 24): SVGSVGElement {
   svg.appendChild(path);
   return svg;
 }
+
+/** Whether `el` is in the document. `Node.isConnected` only exists from Chromium 54 (webOS 4.x is 53). */
+export function attached(el: Node): boolean {
+  return document.documentElement.contains(el);
+}

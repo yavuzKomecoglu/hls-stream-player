@@ -23,7 +23,9 @@ interface PalmBridge {
 }
 
 export function palmBridgeCall(): LunaCall | null {
-  const Bridge = (globalThis as unknown as { PalmServiceBridge?: new () => PalmBridge }).PalmServiceBridge;
+  // `window`, not `globalThis` (missing before Chromium 71, i.e. on webOS 4.x and 5.x).
+  if (typeof window === "undefined") return null;
+  const Bridge = (window as unknown as { PalmServiceBridge?: new () => PalmBridge }).PalmServiceBridge;
   if (!Bridge) return null;  // not on a TV (desktop browser / tests)
   return (uri, params) => new Promise((resolve, reject) => {
     const bridge = new Bridge();
