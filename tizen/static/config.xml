@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Samsung Tizen TV web app manifest. `version` is filled in from package.json by scripts/build.mjs. -->
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets"
+        id="https://github.com/yavuzKomecoglu/hls-stream-player" version="__VERSION__" viewmodes="maximized">
+  <tizen:application id="HLSStrmPly.HLSStreamPlayer" package="HLSStrmPly" required_version="3.0"/>
+  <tizen:profile name="tv-samsung"/>
+  <name>HLS Stream Player</name>
+  <description>Player for your own HLS / M3U playlists and Xtream Codes accounts</description>
+  <author href="https://github.com/yavuzKomecoglu/hls-stream-player">HLS Stream Player</author>
+  <license href="https://github.com/yavuzKomecoglu/hls-stream-player/blob/main/LICENSE"/>
+  <icon src="tvicon.png"/>
+  <content src="index.html"/>
+  <feature name="http://tizen.org/feature/screen.size.normal.1080.1920"/>
+
+  <!-- IPTV panels live on arbitrary hosts (often plain http on custom ports). -->
+  <access origin="*" subdomains="true"/>
+  <tizen:allow-navigation>*</tizen:allow-navigation>
+
+  <tizen:privilege name="http://tizen.org/privilege/internet"/>
+  <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+  <tizen:privilege name="http://tizen.org/privilege/application.launch"/>
+
+  <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable"
+                 encryption="disable" install-location="auto" hwkey-event="enable"/>
+</widget>

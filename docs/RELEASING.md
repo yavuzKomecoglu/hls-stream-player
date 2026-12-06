@@ -4,13 +4,14 @@ Compiled apps are published as **GitHub Release assets** — they are never comm
 
 ## 1. Bump the version
 
-Both apps share one version number.
+All apps share one version number.
 
 | File | Field |
 | --- | --- |
 | `macos/project.yml` | `MARKETING_VERSION` (and increase `CURRENT_PROJECT_VERSION`) |
 | `webos/package.json` | `version` (then `npm install` to update `package-lock.json`) |
 | `webos/static/appinfo.json` | `version` |
+| `tizen/package.json` | `version` (then `npm install` to update `package-lock.json`; `config.xml` gets it at build time) |
 
 Add the changes to [CHANGELOG.md](../CHANGELOG.md).
 
@@ -27,12 +28,18 @@ Output in `release/v<version>/`:
 | --- | --- |
 | `HLSStreamPlayer-<version>-macOS.zip` | universal (arm64 + x86_64) `HLSStreamPlayer.app`, ad-hoc signed |
 | `HLSStreamPlayer-<version>-webOS.ipk` | LG webOS package `com.hlsstreamplayer.tv` |
+| `HLSStreamPlayer-<version>-Tizen.zip` | Samsung Tizen app `HLSStrmPly.HLSStreamPlayer`, **unsigned** (`app/`), with `sign-and-install.sh` and `INSTALL.txt` |
 | `demo-playlist.m3u` | the demo playlist |
 | `SHA256SUMS.txt` | checksums of the files above |
 
 To ship a team-signed macOS build (widgets enabled), run with `DEVELOPMENT_TEAM=<team id>`. For a build that opens
 without the Gatekeeper warning you also need a *Developer ID Application* certificate and notarization
 (`xcrun notarytool submit … --wait` and `xcrun stapler staple`).
+
+Samsung TVs only install packages signed with a certificate that lists the TV's DUID, so no signed `.wgt` is
+published; users sign the zip's `app/` with their own certificate (see the
+[user guide](USER_GUIDE.md#samsung-tizen-tv)). To test a release on your own TV: `cd tizen && npm run package &&
+npm run install-tv -- <TV-IP>`.
 
 ## 3. Tag and publish
 

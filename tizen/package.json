@@ -1,0 +1,20 @@
+{
+  "name": "hls-stream-player-tizen",
+  "version": "1.1.0",
+  "private": true,
+  "description": "HLS Stream Player for Samsung Tizen TV",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "package": "bash scripts/package.sh",
+    "package:unsigned": "bash scripts/package-unsigned.sh",
+    "install-tv": "bash scripts/install-tv.sh"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.2",
+    "typescript": "5.7.3"
+  }
+}
