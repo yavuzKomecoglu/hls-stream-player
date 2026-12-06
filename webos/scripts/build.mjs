@@ -23,11 +23,29 @@ const options = {
   define: { __DEV__: dev ? "true" : "false", APP_VERSION: JSON.stringify(version) },
 };
 
+// esbuild lowers syntax for chrome53 but does not polyfill missing built-ins. Fail the build if the bundle
+// uses one (e.g. `globalThis` threw on webOS 5.x / Chromium 68 and the app never left the splash screen).
+const UNSUPPORTED = {
+  globalThis: "Chromium 71", isConnected: "Chromium 54", flatMap: "Chromium 69", fromEntries: "Chromium 73",
+  replaceAll: "Chromium 85", matchAll: "Chromium 73", allSettled: "Chromium 76", structuredClone: "Chromium 98",
+  queueMicrotask: "Chromium 71", replaceChildren: "Chromium 86", ResizeObserver: "Chromium 64",
+  AbortController: "Chromium 66",
+};
+function checkCompat(code) {
+  const found = Object.keys(UNSUPPORTED).filter((name) => new RegExp(`\\b${name}\\b`).test(code));
+  if (found.length) {
+    console.error(`dist/app.js uses APIs missing on webOS 4.x (Chromium 53):\n` +
+      found.map((n) => `  - ${n} (${UNSUPPORTED[n]})`).join("\n"));
+    process.exit(1);
+  }
+}
+
 if (watch) {
   const ctx = await esbuild.context(options);
   await ctx.watch();
   console.log("watching…");
 } else {
   await esbuild.build(options);
+  checkCompat(readFileSync("dist/app.js", "utf8"));
   console.log("built dist/");
 }

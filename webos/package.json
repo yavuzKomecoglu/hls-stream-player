@@ -1,6 +1,6 @@
 {
   "name": "hls-stream-player-webos",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "HLS Stream Player for LG webOS TV",
   "type": "module",

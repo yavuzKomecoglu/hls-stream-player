@@ -108,7 +108,7 @@ async function start(): Promise<void> {
 // Write pending settings immediately when the app goes to the background or is closed.
 document.addEventListener("visibilitychange", () => { if (document.hidden) void persist()?.flush(); });
 window.addEventListener("pagehide", () => { void persist()?.flush(); });
-void start();
+start().catch((e) => { setTimeout(() => { throw e; }); });  // surface it to the index.html error screen
 // Keep a focus target even if the first render had nothing focusable yet.
 setTimeout(() => { if (!focused() && layers.length) focus(layers[layers.length - 1].el.querySelector<HTMLElement>(".focusable")); }, 500);
 

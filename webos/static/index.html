@@ -8,6 +8,20 @@
 </head>
 <body>
   <div id="app"></div>
+  <script>
+    // Last-resort error screen (plain ES5 so it runs on every webOS version): if app.js fails before the
+    // first screen, show the error instead of leaving the TV on a blank page after the splash.
+    window.onerror = function (message, source, line) {
+      var root = document.getElementById("app");
+      if (!root || root.childNodes.length) return;
+      root.innerHTML = '<div style="padding:120px;color:#fff;font:32px sans-serif">' +
+        '<h1 style="font-size:48px">HLS Stream Player</h1>' +
+        '<p>Uygulama başlatılamadı / The app could not start.</p>' +
+        '<p style="opacity:.6;font-size:24px"></p></div>';
+      root.getElementsByTagName("p")[1].textContent = String(message) + (line ? " (" + line + ")" : "") +
+        " · " + navigator.userAgent;
+    };
+  </script>
   <script src="app.js"></script>
 </body>
 </html>

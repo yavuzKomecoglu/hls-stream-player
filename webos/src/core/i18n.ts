@@ -244,7 +244,9 @@ export function resolveLanguage(pref: string | null | undefined, systemLocale: s
  * The TV's UI language. webOS exposes it as `PalmSystem.locale` (and via `webOS.systemInfo` when
  * webOSTV.js is loaded); the web engine also reports it as `navigator.language`.
  */
-export function systemLocale(g: unknown = globalThis): string | undefined {
+// `window`, not `globalThis`: globalThis only exists from Chromium 71, so it is a ReferenceError on
+// webOS 4.x (Chromium 53) and webOS 5.x (Chromium 68) and stopped the app before its first screen.
+export function systemLocale(g: unknown = typeof window !== "undefined" ? window : {}): string | undefined {
   const w = g as {
     PalmSystem?: { locale?: string };
     webOS?: { systemInfo?: { locale?: string } };

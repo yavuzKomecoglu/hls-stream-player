@@ -4,7 +4,7 @@ import { getPref, setPref } from "../core/store.ts";
 import { LIVE_SORTS, SORT_TITLES, sortItems, sortSeries, VOD_SORTS, type ContentSort } from "../core/sorting.ts";
 import { parseCredentials } from "../core/xtream.ts";
 import { applyAdaptive } from "./artwork.ts";
-import { clear, h, icon } from "./dom.ts";
+import { attached, clear, h, icon } from "./dom.ts";
 import { filterCategories, type CategoryEntry } from "../core/categories.ts";
 import {
   ALL, categoryIndex, expandedGroups, FEATURED, featuredCategoryNames, isCategory, isPinned, noteCategoryOpened,
@@ -566,7 +566,7 @@ function categoryBrowser(page: HTMLElement, lib: Library, section: BrowseSection
     clearTimeout(recentTimer);
     const opened = selection;
     recentTimer = window.setTimeout(() => {
-      if (!page.isConnected || opened !== selection) return;
+      if (!attached(page) || opened !== selection) return;
       noteCategoryOpened(section, opened);
       if (!rail.contains(focused()) && !railQuery) renderRail();
     }, 1200);
@@ -887,7 +887,7 @@ export function pushMovieDetail(item: PlaylistItem): void {
   };
   pushLayer(screenLayer(container));
   render(null);
-  void app.movieInfo(item).then((info) => { if (info && container.isConnected) render(info); });
+  void app.movieInfo(item).then((info) => { if (info && attached(container)) render(info); });
 }
 
 export function pushSeriesDetail(series: Series): void {
@@ -895,8 +895,8 @@ export function pushSeriesDetail(series: Series): void {
   page.appendChild(backdrop(series.backdrop, series.logo));
   page.appendChild(h("div", { class: "center" }, h("div", { class: "spinner" }), h("p", { class: "muted" }, t("Bölümler yükleniyor…"))));
   pushLayer(screenLayer(page));
-  app.loadEpisodes(series).then((show) => { if (page.isConnected) renderSeries(page, show); }, (e) => {
-    if (!page.isConnected) return;
+  app.loadEpisodes(series).then((show) => { if (attached(page)) renderSeries(page, show); }, (e) => {
+    if (!attached(page)) return;
     clear(page);
     page.appendChild(h("div", { class: "center" }, emptyState(t("Bölümler yüklenemedi"), e instanceof Error ? e.message : String(e)),
       primaryButton(t("Tekrar Dene"), "refresh", () => { popLayer(); pushSeriesDetail(series); })));
