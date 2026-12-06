@@ -28,11 +28,12 @@
 | --- | --- | --- |
 | **macOS** 14 Sonoma ve sonrası (Apple silicon ve Intel) | ✅ Hazır | `HLSStreamPlayer-<sürüm>-macOS.zip` |
 | **LG webOS TV** (webOS 4.x / 2018 ve sonrası) | ✅ Hazır | `HLSStreamPlayer-<sürüm>-webOS.ipk` |
+| **Samsung Tizen TV** (Tizen 4.0 / 2018 ve sonrası) | ✅ Hazır | `HLSStreamPlayer-<sürüm>-Tizen.zip` |
 | iPhone / iPad, Apple TV, Apple Watch | 🛠 Geliştiriliyor — yakında | – |
 | Android TV / Google TV, Android | 🛠 Geliştiriliyor — yakında | – |
-| Samsung Tizen, Windows, Linux | 💡 Planlanıyor | – |
+| Windows, Linux | 💡 Planlanıyor | – |
 
-Şu an yayında olan iki uygulama aynı tasarımı, aynı playlist motorunu ve aynı özellikleri paylaşıyor. Diğer
+Şu an yayında olan uygulamalar aynı tasarımı, aynı playlist motorunu ve aynı özellikleri paylaşıyor. Diğer
 cihazlar için geliştirme sürüyor; hazır oldukça burada paylaşılacak. Haberdar olmak için depoyu **Watch**'layın
 ya da [Releases](https://github.com/yavuzKomecoglu/hls-stream-player/releases) sayfasına göz atın.
 
@@ -47,6 +48,9 @@ ya da [Releases](https://github.com/yavuzKomecoglu/hls-stream-player/releases) s
      `xattr -dr com.apple.quarantine /Applications/HLSStreamPlayer.app` komutunu çalıştırın).
    - **LG TV:** `.ipk` dosyasını webOS Developer Mode uygulaması ve `ares-install` ile kurun — adım adım anlatım
      [kullanım kılavuzunda](docs/USER_GUIDE.md#lg-webos-tv).
+   - **Samsung TV:** `Tizen.zip` dosyasını açıp `./sign-and-install.sh <TV-IP>` komutunu çalıştırın; uygulamayı
+     kendi ücretsiz Samsung sertifikanızla imzalayıp kurar. Adım adım anlatım
+     [kullanım kılavuzunda](docs/USER_GUIDE.md#samsung-tizen-tv).
 3. **Playlist Ekle**'ye basıp **M3U URL**, **M3U Dosyası** ya da **Xtream Codes** seçin. Elinizde liste yoksa
    demo listeyi kullanın:
 
@@ -62,9 +66,9 @@ Hepsi bu — kanallar, filmler ve diziler otomatik ayrılır. İyi seyirler! �
 - **Akıllı kütüphane:** içerik *Canlı TV*, *Filmler* ve *Diziler* olarak ayrılır; bölümler (`S01E02`, `1x02`, `Sezon 1 Bölüm 2`…) dizi ve sezonlara göre gruplanır.
 - **Apple TV tarzı arayüz:** öne çıkan içerik, afiş rafları, aranabilir kategori sütunu, sıralama seçenekleri, logo yoksa otomatik kapak.
 - **Favoriler, geçmiş ve kaldığın yerden devam.**
-- **Neredeyse her formatı oynatır:** HLS, MPEG-TS, MP4, MKV, HEVC, AC3… (macOS'ta libVLC + AVFoundation, webOS'ta TV'nin donanım çözücüsü).
+- **Neredeyse her formatı oynatır:** HLS, MPEG-TS, MP4, MKV, HEVC, AC3… (macOS'ta libVLC + AVFoundation, webOS'ta TV'nin donanım çözücüsü, Tizen'de Samsung AVPlay).
 - **macOS'a özel:** her zaman üstte mini oynatıcı, çoklu izleme (4 kanala kadar), ⌘K hızlı arama, çentik "canlı ada", menü çubuğu kontrolleri, widget'lar, Siri ve Kestirmeler, Spotlight, uyku zamanlayıcısı, trackpad hareketleri, AirPlay.
-- **webOS'a özel:** Magic Remote ve normal kumanda için tasarlandı (oklar, OK, Geri, CH±, renkli tuşlar), büyük listelerde akıcı ızgaralar, uygulama güncellemelerinde kaybolmayan ayarlar.
+- **TV'lere özel (webOS ve Tizen):** LG Magic Remote, Samsung Smart Remote ve normal kumandalar için tasarlandı (oklar, OK, Geri, CH±, renkli tuşlar), büyük listelerde akıcı ızgaralar, uygulama güncellemelerinde kaybolmayan ayarlar.
 - **Türkçe ve İngilizce arayüz** — sistem diline göre açılır, Ayarlar'dan değiştirilebilir.
 - **Gizlilik:** hesap yok, analitik yok, sunucu yok — listeleriniz yalnızca cihazınızda kalır.
 
@@ -87,6 +91,8 @@ Tam liste: **[docs/FEATURES.md](docs/FEATURES.md)**.
 | ![webOS Ana Sayfa](docs/screenshots/tr/webos-home.jpg) | ![webOS Canlı TV](docs/screenshots/tr/webos-live-tv.jpg) |
 | **Filmler** | **Hakkında** |
 | ![webOS Filmler](docs/screenshots/tr/webos-movies.jpg) | ![webOS Ayarlar](docs/screenshots/tr/webos-settings.jpg) |
+
+Samsung Tizen uygulaması webOS uygulamasıyla aynı arayüze sahiptir.
 
 ## Dokümanlar
 

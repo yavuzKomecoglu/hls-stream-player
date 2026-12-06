@@ -28,11 +28,12 @@
 | --- | --- | --- |
 | **macOS** 14 Sonoma or later (Apple silicon & Intel) | ✅ Available | `HLSStreamPlayer-<version>-macOS.zip` |
 | **LG webOS TV** (webOS 4.x / 2018 and newer) | ✅ Available | `HLSStreamPlayer-<version>-webOS.ipk` |
+| **Samsung Tizen TV** (Tizen 4.0 / 2018 and newer) | ✅ Available | `HLSStreamPlayer-<version>-Tizen.zip` |
 | iPhone / iPad, Apple TV, Apple Watch | 🛠 In development — coming soon | – |
 | Android TV / Google TV, Android | 🛠 In development — coming soon | – |
-| Samsung Tizen, Windows, Linux | 💡 Planned | – |
+| Windows, Linux | 💡 Planned | – |
 
-Both available apps share the same design, the same playlist engine and the same features. More platforms
+All available apps share the same design, the same playlist engine and the same features. More platforms
 are being developed and will be shared here as soon as they are ready — **watch the repository** or check the
 [Releases](https://github.com/yavuzKomecoglu/hls-stream-player/releases) page.
 
@@ -48,6 +49,8 @@ More translations are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
      right-click it → **Open** (or run `xattr -dr com.apple.quarantine /Applications/HLSStreamPlayer.app`).
    - **LG TV:** install the `.ipk` with the webOS Developer Mode app and `ares-install` — step by step in the
      [user guide](docs/USER_GUIDE.md#lg-webos-tv).
+   - **Samsung TV:** unzip the `Tizen.zip` and run `./sign-and-install.sh <TV-IP>` — it signs the app with your own
+     free Samsung certificate and installs it. Step by step in the [user guide](docs/USER_GUIDE.md#samsung-tizen-tv).
 3. **Add a playlist** → *Add Playlist* and choose **M3U URL**, **M3U file** or **Xtream Codes**.
    No playlist at hand? Use the demo:
 
@@ -63,9 +66,9 @@ That's it — channels, movies and series are sorted automatically. İyi seyirle
 - **Smart library:** content is split into *Live TV*, *Movies* and *Series*; episodes (`S01E02`, `1x02`, `Sezon 1 Bölüm 2`…) are grouped into shows and seasons.
 - **Apple TV–style UI:** featured hero, poster shelves, category column with search, sort options, generated artwork when a logo is missing.
 - **Favorites, history and resume** — continue a movie or episode exactly where you left it.
-- **Plays almost anything:** HLS, MPEG-TS, MP4, MKV, HEVC, AC3… (libVLC + AVFoundation on macOS, the TV's hardware decoder on webOS).
+- **Plays almost anything:** HLS, MPEG-TS, MP4, MKV, HEVC, AC3… (libVLC + AVFoundation on macOS, the TV's hardware decoder on webOS, Samsung AVPlay on Tizen).
 - **macOS extras:** mini player (always on top), multiview (up to 4 channels), ⌘K quick search, notch "live island", menu-bar controls, widgets, Siri & Shortcuts, Spotlight, sleep timer, trackpad gestures, AirPlay.
-- **webOS extras:** designed for the Magic Remote and the normal remote (arrows, OK, Back, CH±, color keys), large-playlist friendly virtual grids, settings that survive app updates.
+- **TV extras (webOS & Tizen):** designed for the LG Magic Remote, the Samsung Smart Remote and normal remotes (arrows, OK, Back, CH±, color keys), large-playlist friendly virtual grids, settings that survive app updates.
 - **English & Turkish UI** — follows the system language, switchable in Settings.
 - **Private by design:** no accounts, no analytics, no servers — your playlists stay on your device.
 
@@ -89,6 +92,8 @@ See the full list in **[docs/FEATURES.md](docs/FEATURES.md)**.
 | **Movies** | **Settings & language** |
 | ![webOS Movies](docs/screenshots/en/webos-movies.jpg) | ![webOS Settings](docs/screenshots/en/webos-settings.jpg) |
 
+The Samsung Tizen app has the same interface as the webOS app.
+
 ## Documentation
 
 | For | Document |
@@ -108,6 +113,9 @@ cd macos && scripts/build-app.sh --open
 
 # LG webOS app (Node.js 20+)
 cd webos && npm install && npm run package    # → webos/out/*.ipk
+
+# Samsung Tizen app (Node.js 20+; signing needs Tizen Studio)
+cd tizen && npm install && npm run package:unsigned   # → tizen/out/*-Tizen.zip
 ```
 
 Details, tests and debug switches: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).

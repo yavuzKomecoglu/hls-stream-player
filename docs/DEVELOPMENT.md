@@ -2,7 +2,8 @@
 
 This repository contains the source of every released HLS Stream Player app. Each platform lives in its own
 folder and builds independently; they share **behavior**, not code — the playlist parser, classifier, sorting and
-category logic are ported 1:1 between Swift and TypeScript and covered by mirrored tests.
+category logic are ported 1:1 between Swift and TypeScript and covered by mirrored tests. The two TV apps (webOS
+and Tizen) use the same TypeScript code; `tizen/` keeps copies of the shared files.
 
 ```
 hls-stream-player/
@@ -29,6 +30,13 @@ hls-stream-player/
 │   ├── src/ui/            DOM helpers, spatial navigation, pages, player, artwork, app state
 │   ├── static/            index.html, styles.css, appinfo.json, icons, splash
 │   ├── scripts/build.mjs  esbuild bundle → dist/
+│   └── test/              node:test unit tests
+├── tizen/                 Samsung Tizen TV app (TypeScript) — the webOS app plus a Samsung platform layer
+│   ├── src/core/, src/ui/ shared with webos/ (identical copies, checked by test/sync.test.ts)
+│   ├── src/platform/      AVPlay playback engine, Samsung remote keys, app exit
+│   ├── static/            index.html, styles.css, config.xml, icons
+│   ├── scripts/           build.mjs, package.sh (signed .wgt), package-unsigned.sh (release zip), install-tv.sh
+│   ├── release-kit/       INSTALL.txt + sign-and-install.sh shipped in the release zip
 │   └── test/              node:test unit tests
 ├── demo/                  demo playlist
 ├── docs/                  documentation and screenshots
@@ -171,11 +179,63 @@ Use a 1920×1080 viewport; arrow keys, Enter and Backspace/Escape act like the r
 npx ares-inspect --device tv --app com.hlsstreamplayer.tv --open
 ```
 
+## Samsung Tizen app
+
+The Tizen app is the webOS app with a Samsung platform layer. `src/core`, most of `src/ui` and the tests are
+**identical copies** of the webOS files (`test/sync.test.ts` fails when they drift); the differences are:
+
+| | webOS | Tizen |
+| --- | --- | --- |
+| Player | `<video>` | Samsung **AVPlay** (`src/platform/media.ts`); the picture is drawn on the video plane *behind* the page, so the page turns transparent while playing (`body.native-video`). In a desktop browser the same interface falls back to `<video>`. |
+| Remote keys | Back 461, CH± 33/34 | Return 10009, CH± 427/428, IME Done/Cancel 65376/65385; media, channel and color keys are registered with `tizen.tvinputdevice` (`src/platform/tizen.ts`) |
+| Settings across updates | DB8 mirror (`persist.ts`) | not needed — Tizen keeps localStorage / IndexedDB until uninstall |
+| Manifest | `appinfo.json` | `config.xml` (app id `HLSStrmPly.HLSStreamPlayer`, version filled in from `package.json`) |
+| Bundle target | Chromium 53 (webOS 4.x) | Chromium 56 (Tizen 4.0) |
+
+### Requirements
+
+- Node.js 20+ (Node 22.6+ for the tests)
+- For TV deployment: [Tizen Studio](https://developer.tizen.org/development/tizen-studio/download) with
+  *TV Extensions* and *Samsung Certificate Extension*, a Samsung certificate profile and a TV in Developer Mode
+  (see the [user guide](USER_GUIDE.md#samsung-tizen-tv))
+
+### Build, test, run
+
+```bash
+cd tizen
+npm install
+npm run typecheck
+npm test                       # shared core/i18n tests, AVPlay engine (fake AVPlay), key registration, webOS sync
+npm run build                  # esbuild → dist/ (Chromium 56 target = Tizen 4.0), config.xml version from package.json
+npm run package:unsigned       # → out/HLSStreamPlayer-<version>-Tizen.zip (release asset, no Tizen Studio needed)
+npm run package                # → out/HLSStreamPlayer.wgt signed with the "HLSStreamPlayer" certificate profile
+npm run install-tv -- <TV-IP>  # sdb connect + tizen install + tizen run
+```
+
+`TIZEN_PROFILE=<name>` picks another certificate profile, `TIZEN_HOME=<dir>` another Tizen Studio folder.
+The release zip contains `app/` (the unsigned widget), `sign-and-install.sh` and `INSTALL.txt` from
+`tizen/release-kit/`.
+
+Desktop development works like webOS: `npm run dev`, then open
+`http://localhost:8000/tizen/dist/index.html#add=remote,…` (a 404 for `$WEBAPIS/webapis/webapis.js` is expected
+outside the TV).
+
+### Remote debugging on the TV
+
+```bash
+TV=<TV-IP>:26101
+~/tizen-studio/tools/sdb -s $TV shell 0 debug HLSStrmPly.HLSStreamPlayer   # prints "… port: 37315"
+~/tizen-studio/tools/sdb -s $TV forward tcp:9222 tcp:<that port>
+```
+
+Then open `chrome://inspect` → *Configure…* → `localhost:9222` → **inspect**. Logs:
+`~/tizen-studio/tools/sdb -s $TV dlog -v time | grep -i -E "avplay|webapi"`.
+
 ## Localization
 
 Both apps ship in **Turkish and English**. In code, the Turkish text is the key, so call sites stay readable.
 
-| | macOS | webOS |
+| | macOS | webOS / Tizen |
 | --- | --- | --- |
 | Strings | `Resources/{en,tr}.lproj/Localizable.strings` | `EN` dictionary in `src/core/i18n.ts` |
 | Plurals | `Localizable.stringsdict` | `[singular, plural]` entries, chosen by the first number |
@@ -194,7 +254,7 @@ copy `Resources/*.lproj` next to the binary (`swift build --show-bin-path`) to s
 ## Keeping platforms in sync
 
 When you change parsing, classification, sorting or category behavior, change **both** implementations and their
-tests:
+tests (and copy TypeScript changes to `tizen/`, which shares the webOS files):
 
 | Logic | macOS | webOS |
 | --- | --- | --- |
@@ -210,8 +270,9 @@ tests:
 
 - iPhone / iPad, Apple TV and Apple Watch apps (sharing StreamCore)
 - Android TV / Google TV and Android
+- A shared TypeScript package for the webOS and Tizen apps instead of copied files
 - More UI languages
 - Full XMLTV EPG grid
-- Signed & notarized macOS builds, LG Content Store submission
+- Signed & notarized macOS builds, LG Content Store and Samsung Seller Office submission
 
 Ideas and pull requests are welcome — see [CONTRIBUTING.md](../CONTRIBUTING.md).

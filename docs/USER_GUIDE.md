@@ -2,11 +2,12 @@
 
 - [macOS](#macos) — install, first launch, shortcuts
 - [LG webOS TV](#lg-webos-tv) — install with Developer Mode, remote keys
+- [Samsung Tizen TV](#samsung-tizen-tv) — sign with your certificate, install, remote keys
 - [Adding playlists](#adding-playlists)
 - [FAQ & troubleshooting](#faq--troubleshooting)
 
 > The apps are available in **English and Turkish**. They follow your system / TV language; change it any time
-> in **Settings** (macOS: *General → Language*, webOS: *Language* row; Turkish: *Dil*). Names below are the English UI labels.
+> in **Settings** (macOS: *General → Language*, TVs: *Language* row; Turkish: *Dil*). Names below are the English UI labels.
 
 ---
 
@@ -123,6 +124,106 @@ Long-press OK on a card to add it to (or remove it from) favorites.
 
 ---
 
+## Samsung Tizen TV
+
+**Requirements:** a Samsung Smart TV with **Tizen 4.0 or newer** (2018 models and later), a computer (macOS,
+Windows or Linux) on the same network for the one-time installation, and a free Samsung account.
+
+| TV model year | Tizen | Web engine | Supported |
+| --- | --- | --- | :---: |
+| 2017 and older | 3.0 and older | Chromium 47 or older | ❌ |
+| 2018 | 4.0 | Chromium 56 | ✅ |
+| 2019 | 5.0 | Chromium 63 | ✅ |
+| 2020 | 5.5 | Chromium 69 | ✅ |
+| 2021 | 6.0 | Chromium 76 | ✅ |
+| 2022 | 6.5 | Chromium 85 | ✅ |
+| 2023 | 7.0 | Chromium 94 | ✅ |
+| 2024 – 2025 | 8.0 – 9.0 | Chromium 108 – 120 | ✅ |
+
+> **Why is there no ready-to-install file?** Samsung TVs (2019+) only install apps signed with a Samsung
+> certificate that lists that TV's ID (DUID). A single signed package cannot work on everyone's TV, so the
+> release contains the **unsigned** app plus a script that signs it with *your own* free certificate and installs
+> it. You do this once; later updates are the same last step.
+
+### 1. Install Tizen Studio
+
+1. Download [Tizen Studio](https://developer.tizen.org/development/tizen-studio/download) (the IDE version —
+   you need its *Certificate Manager* once) and install it to the default folder (`~/tizen-studio`,
+   `C:\tizen-studio` on Windows).
+2. In the **Package Manager** that opens at the end, install
+   *Extension SDK → **TV Extensions-x.x*** and *Extension SDK → **Samsung Certificate Extension***.
+
+### 2. Enable Developer Mode on the TV
+
+1. Find your computer's IP address (macOS: `ipconfig getifaddr en0`).
+2. On the TV open **Apps**, then press **1 2 3 4 5** on the remote. On remotes without number keys press **123**
+   and type it on the on-screen pad.
+3. Turn **Developer mode** on, enter your computer's IP as **Host PC IP**, press **OK**.
+4. Restart the TV completely (hold the power button until the Samsung logo appears).
+   *Developer Mode* now shows at the top of the Apps screen.
+5. Note the TV's IP: *Settings → General → Network → Network Status → IP Settings*.
+
+### 3. Connect and create your certificate (once)
+
+```bash
+~/tizen-studio/tools/sdb connect <TV-IP>
+~/tizen-studio/tools/sdb devices            # → <TV-IP>:26101   device   <model>
+```
+
+Accept the prompt on the TV if one appears. Then, **while the TV is connected**:
+
+1. Tizen Studio → **Tools → Certificate Manager** → **+** → **Samsung** → **TV**.
+2. Profile name: **`HLSStreamPlayer`**.
+3. *Create a new author certificate* → your name and a password (keep it!) → sign in with your Samsung account.
+4. Distributor certificate: privilege **Public**; the connected TV's DUID must be in the list → **Finish**.
+
+Back up `~/SamsungCertificate/HLSStreamPlayer/` and the password. A different certificate cannot update the
+installed app — you would have to uninstall it, which deletes its playlists.
+
+### 4. Sign and install
+
+1. Download `HLSStreamPlayer-<version>-Tizen.zip` from the
+   [latest release](https://github.com/yavuzKomecoglu/hls-stream-player/releases/latest) and unzip it.
+2. In the unzipped folder run:
+
+   ```bash
+   ./sign-and-install.sh <TV-IP>                    # certificate profile "HLSStreamPlayer"
+   ./sign-and-install.sh <TV-IP> MyOtherProfile     # …or another profile name
+   ```
+
+   The script signs `app/` into `wgt/HLSStreamPlayer.wgt`, installs it and starts it. On Windows run the same
+   commands by hand with `tizen.bat`:
+
+   ```bat
+   tizen.bat package -t wgt -s HLSStreamPlayer -o wgt -- app
+   tizen.bat install -s <TV-IP>:26101 -n "HLS Stream Player.wgt" -- wgt
+   tizen.bat run -s <TV-IP>:26101 -p HLSStrmPly.HLSStreamPlayer
+   ```
+
+The app now appears in the TV's **Apps** list as **HLS Stream Player** and starts without the computer.
+**Updating:** download the new zip and run `./sign-and-install.sh <TV-IP>` again with the same certificate —
+playlists, favorites and settings are kept. To install on another TV, connect it (steps 2–3) and re-create the
+distributor certificate in the same profile so its DUID is added.
+
+### Remote control
+
+| Key | In menus | In the player |
+| --- | --- | --- |
+| Arrows | Move focus | Live: change channel · VOD: seek (← −10 s, → +30 s) |
+| OK | Select · long-press: add to / remove from favorites | Show controls / activate button |
+| Return (↩) | Go back; on the tab bar: exit the app | Close panel → hide controls → close the player |
+| CH ∧ / ∨ | – | Previous / next channel |
+| ⏯ | – | Play / pause |
+| ⏪ / ⏩ | – | −10 s / +30 s |
+| Red (A) | Add to / remove from favorites | – |
+| Green (B) / Blue (D) | – | Channel / episode list |
+| Yellow (C) | – | Audio, subtitle and picture options |
+
+Remotes without color keys (e.g. the Smart Remote) show them on the **123** on-screen pad — everything also works
+without them. **Home** pauses playback and sends the app to the background.
+
+---
+
 ## Adding playlists
 
 Choose **Add Playlist**, give it a name and pick a type:
@@ -137,7 +238,7 @@ Want to try the app first? Add the [demo playlist](../demo/README.md):
 `https://raw.githubusercontent.com/yavuzKomecoglu/hls-stream-player/main/demo/demo-playlist.m3u`
 
 You can add several playlists and switch between them from the sidebar (macOS) or the playlist name at the top
-left (webOS). Settings → *Playlists* lets you refresh or delete them.
+left (TVs). Settings → *Playlists* lets you refresh or delete them.
 
 ---
 
@@ -149,7 +250,7 @@ which contains public test streams and openly licensed films.
 
 **A stream doesn't play.**
 Check that the same URL plays in another player (VLC, Safari). Some providers require a specific User-Agent —
-set it on the playlist. On webOS the TV's decoder is used, so a few codecs that macOS plays (e.g. some AC3 / DTS
+set it on the playlist. On the TVs (webOS, Tizen) the TV's decoder is used, so a few codecs that macOS plays (e.g. some AC3 / DTS
 tracks on older TVs) may not be supported by the TV hardware.
 
 **My playlist is huge and loads slowly.**
@@ -168,6 +269,16 @@ Build it yourself with `DEVELOPMENT_TEAM=<your team id> scripts/build-app.sh` (s
 The Developer Mode session expired, which uninstalls apps installed through it. Extend the session regularly in
 the Developer Mode app; if it already expired, reinstall the `.ipk` and add your playlists again.
 (Installing a *newer version* over an existing one keeps your playlists, favorites and settings.)
+
+**Samsung: the installation fails with a certificate / signature error.**
+*author certificate not match* — the app is already installed with another certificate: uninstall it on the TV
+(Apps → HLS Stream Player → Delete) and install again. *DUID / distributor* errors — the TV's ID is not in your
+certificate or the profile was created as *Tizen* instead of *Samsung*: connect the TV and create a **Samsung**
+profile (step 3). `sdb connect` fails — check Developer Mode and the Host PC IP, turn off VPNs, restart the TV.
+
+**Samsung: the picture is black but the controls work.**
+The stream format may not be supported by AVPlay. Xtream live channels automatically fall back from `.ts` to
+`.m3u8` (HLS); for M3U lists prefer HLS addresses.
 
 Still stuck? [Open an issue](https://github.com/yavuzKomecoglu/hls-stream-player/issues) with your device,
 app version and what you tried (please never post playlist URLs or passwords).

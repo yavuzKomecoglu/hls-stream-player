@@ -1,0 +1,47 @@
+HLS Stream Player — Samsung Tizen TV
+====================================
+
+Supported: Samsung Smart TVs with Tizen 4.0 or newer (2018 models and later).
+Desteklenen: Tizen 4.0 veya üstü Samsung Smart TV'ler (2018 ve sonrası modeller).
+
+Full guide / Ayrıntılı kılavuz:
+https://github.com/yavuzKomecoglu/hls-stream-player/blob/main/docs/USER_GUIDE.md#samsung-tizen-tv
+
+
+ENGLISH
+-------
+Samsung TVs only install apps signed with a Samsung certificate that contains the TV's ID (DUID).
+That is why this package is UNSIGNED: you sign it once with your own free certificate.
+
+1. Install Tizen Studio (free) with "TV Extensions" and "Samsung Certificate Extension".
+2. On the TV: Apps → press 1 2 3 4 5 → Developer mode ON, Host PC IP = your computer's IP → restart the TV.
+3. Connect:   ~/tizen-studio/tools/sdb connect <TV-IP>
+4. Tizen Studio → Tools → Certificate Manager → + → Samsung → TV → profile name "HLSStreamPlayer"
+   (create an author certificate, sign in with your Samsung account; the connected TV's DUID is added).
+5. In this folder run:
+      ./sign-and-install.sh <TV-IP>
+   (another profile name: ./sign-and-install.sh <TV-IP> <profile>)
+
+The app appears in the TV's Apps list as "HLS Stream Player". Updates installed with the same certificate
+keep your playlists, favorites and history.
+
+
+TÜRKÇE
+------
+Samsung TV'ler yalnızca, TV'nin kimliğini (DUID) içeren bir Samsung sertifikasıyla imzalanmış uygulamaları
+kurar. Bu yüzden bu paket İMZASIZDIR: bir kez kendi ücretsiz sertifikanızla imzalarsınız.
+
+1. Tizen Studio'yu (ücretsiz) "TV Extensions" ve "Samsung Certificate Extension" ile kurun.
+2. TV'de: Uygulamalar → 1 2 3 4 5 tuşları → Developer mode AÇIK, Host PC IP = bilgisayarınızın IP'si →
+   TV'yi yeniden başlatın.
+3. Bağlanın:  ~/tizen-studio/tools/sdb connect <TV-IP>
+4. Tizen Studio → Tools → Certificate Manager → + → Samsung → TV → profil adı "HLSStreamPlayer"
+   (author sertifikası oluşturun, Samsung hesabınızla giriş yapın; bağlı TV'nin DUID'i eklenir).
+5. Bu klasörde çalıştırın:
+      ./sign-and-install.sh <TV-IP>
+   (farklı profil adı: ./sign-and-install.sh <TV-IP> <profil>)
+
+Uygulama TV'nin Uygulamalar listesinde "HLS Stream Player" adıyla görünür. Aynı sertifikayla kurulan
+güncellemelerde playlist'ler, favoriler ve geçmiş korunur.
+
+Windows: run the commands in sign-and-install.sh by hand (tizen.bat package / install / run).

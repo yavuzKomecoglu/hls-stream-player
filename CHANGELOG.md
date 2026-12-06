@@ -2,6 +2,27 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] — Samsung Tizen TV
+
+### Samsung Tizen TV (new)
+
+- **New app for Samsung Smart TVs with Tizen 4.0 or newer** (2018 models and later: Tizen 4.0, 5.0, 5.5, 6.0,
+  6.5, 7.0, 8.0, 9.0). Same interface and features as the LG webOS app: M3U / M3U8 and Xtream Codes, Live TV /
+  Movies / Series, favorites, history, resume, search, sorting, English and Turkish UI.
+- Playback through Samsung's hardware player **AVPlay**: HLS, MPEG-TS, MP4, MKV; audio-track and embedded
+  subtitle selection; fit / fill / zoom picture modes; `.ts` → `.m3u8` fallback for Xtream live channels.
+- Samsung remote support: Return, CH ∧/∨, media keys, color keys (also via the **123** on-screen pad) and the
+  Samsung on-screen keyboard (Done / Cancel).
+- Release asset `HLSStreamPlayer-<version>-Tizen.zip`: Samsung TVs only install apps signed for that TV, so the
+  zip contains the unsigned app and `sign-and-install.sh`, which signs it with your own free Samsung certificate
+  and installs it. Step by step in the [user guide](docs/USER_GUIDE.md#samsung-tizen-tv).
+- Built from the current webOS code, including the 1.0.1 fix: no `globalThis` (missing before Chromium 71), so it
+  also starts on Tizen 4.0 – 5.5; the build fails on APIs that Tizen 4.0 (Chromium 56) does not have.
+
+### LG webOS TV · macOS
+
+- No changes; version number aligned with the Samsung app.
+
 ## [1.0.1] — LG webOS 4.x / 5.x fix
 
 ### LG webOS TV
@@ -38,5 +59,6 @@ All notable changes to this project are documented here. Versions follow [Semant
   survive app updates.
 - Demo playlist with public test streams and Blender open movies.
 
+[1.1.0]: https://github.com/yavuzKomecoglu/hls-stream-player/releases/tag/v1.1.0
 [1.0.1]: https://github.com/yavuzKomecoglu/hls-stream-player/releases/tag/v1.0.1
 [1.0.0]: https://github.com/yavuzKomecoglu/hls-stream-player/releases/tag/v1.0.0

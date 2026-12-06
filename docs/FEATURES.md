@@ -1,55 +1,55 @@
 # Features
 
-HLS Stream Player is a player for playlists **you** provide. Both apps — macOS and LG webOS TV — share the same
-design language, playlist engine and library logic; each adds what makes sense on its platform.
+HLS Stream Player is a player for playlists **you** provide. All apps — macOS, LG webOS TV and Samsung Tizen TV —
+share the same design language, playlist engine and library logic; each adds what makes sense on its platform.
 
 ✅ = available · — = not applicable on that platform
 
 ## Playlists and sources
 
-| | macOS | webOS |
-| --- | :---: | :---: |
-| M3U / M3U8 playlist by URL (HTTP / HTTPS) | ✅ | ✅ |
-| Local `.m3u` file | ✅ | — |
-| Xtream Codes (server + username + password, or paste a `get.php?username=…` link) | ✅ | ✅ |
-| Xtream account info (expiry date, allowed connections) | ✅ | ✅ |
-| Several playlists side by side, switch any time | ✅ | ✅ |
-| Custom User-Agent per playlist | ✅ | ✅ |
-| `#EXTINF` attributes (`tvg-id`, `tvg-name`, `tvg-logo`, `group-title`), `#EXTGRP` | ✅ | ✅ |
-| Per-stream headers: `#EXTVLCOPT` user-agent / referrer and Kodi-style `url\|User-Agent=…&Referer=…` | ✅ | ✅ |
-| Fast, chunked parsing of very large playlists (tens of thousands of entries) with an on-device cache | ✅ | ✅ |
-| Manual refresh, automatic refresh when the cache is older than a day | ✅ | ✅ |
+| | macOS | webOS | Tizen |
+| --- | :---: | :---: | :---: |
+| M3U / M3U8 playlist by URL (HTTP / HTTPS) | ✅ | ✅ | ✅ |
+| Local `.m3u` file | ✅ | — | — |
+| Xtream Codes (server + username + password, or paste a `get.php?username=…` link) | ✅ | ✅ | ✅ |
+| Xtream account info (expiry date, allowed connections) | ✅ | ✅ | ✅ |
+| Several playlists side by side, switch any time | ✅ | ✅ | ✅ |
+| Custom User-Agent per playlist | ✅ | ✅ | ✅ |
+| `#EXTINF` attributes (`tvg-id`, `tvg-name`, `tvg-logo`, `group-title`), `#EXTGRP` | ✅ | ✅ | ✅ |
+| Per-stream headers: `#EXTVLCOPT` user-agent / referrer and Kodi-style `url\|User-Agent=…&Referer=…` | ✅ | ✅ | ✅ |
+| Fast, chunked parsing of very large playlists (tens of thousands of entries) with an on-device cache | ✅ | ✅ | ✅ |
+| Manual refresh, automatic refresh when the cache is older than a day | ✅ | ✅ | ✅ |
 
 ## Library
 
-| | macOS | webOS |
-| --- | :---: | :---: |
-| Automatic split into **Live TV**, **Movies** and **Series** (by Xtream type, path, group name, extension) | ✅ | ✅ |
-| Episode detection: `S01E02`, `S1 E2`, `1x02`, `Season 1 Episode 2`, `Sezon 1 Bölüm 2`, `1. Sezon 2. Bölüm` | ✅ | ✅ |
-| Series detail page with seasons and episodes | ✅ | ✅ |
-| Movie detail page (poster, backdrop, plot, year, genre, rating when the provider sends them) | ✅ | ✅ |
-| Home page: featured series / movie, "Continue watching", shelves per category | ✅ | ✅ |
-| Category column with its own search; "Featured" and "All" views | ✅ | ✅ |
-| Search inside the current section and global search | ✅ | ✅ |
-| Sort options per section: provider order, date added, A→Z, Z→A, plus year and rating for movies & series | ✅ | ✅ |
-| Favorites and watch history | ✅ | ✅ |
-| Resume movies and episodes where you stopped | ✅ | ✅ |
-| Generated artwork (initials or colored poster) when a logo is missing — same colors on every platform | ✅ | ✅ |
+| | macOS | webOS | Tizen |
+| --- | :---: | :---: | :---: |
+| Automatic split into **Live TV**, **Movies** and **Series** (by Xtream type, path, group name, extension) | ✅ | ✅ | ✅ |
+| Episode detection: `S01E02`, `S1 E2`, `1x02`, `Season 1 Episode 2`, `Sezon 1 Bölüm 2`, `1. Sezon 2. Bölüm` | ✅ | ✅ | ✅ |
+| Series detail page with seasons and episodes | ✅ | ✅ | ✅ |
+| Movie detail page (poster, backdrop, plot, year, genre, rating when the provider sends them) | ✅ | ✅ | ✅ |
+| Home page: featured series / movie, "Continue watching", shelves per category | ✅ | ✅ | ✅ |
+| Category column with its own search; "Featured" and "All" views | ✅ | ✅ | ✅ |
+| Search inside the current section and global search | ✅ | ✅ | ✅ |
+| Sort options per section: provider order, date added, A→Z, Z→A, plus year and rating for movies & series | ✅ | ✅ | ✅ |
+| Favorites and watch history | ✅ | ✅ | ✅ |
+| Resume movies and episodes where you stopped | ✅ | ✅ | ✅ |
+| Generated artwork (initials or colored poster) when a logo is missing — same colors on every platform | ✅ | ✅ | ✅ |
 
 ## Player
 
-| | macOS | webOS |
-| --- | :---: | :---: |
-| HLS, MPEG-TS, MP4, MKV, MOV, HEVC, AC3/E-AC3… | ✅ libVLC + AVFoundation | ✅ TV hardware decoder |
-| Automatic reconnect for live streams, `.ts` → `.m3u8` fallback for Xtream | ✅ | ✅ |
-| Channel zapping (previous / next) in live TV, channel list overlay | ✅ | ✅ |
-| Seek ±10 s / +30 s, scrubber, remaining time | ✅ | ✅ |
-| Audio and subtitle track selection | ✅ | ✅ |
-| Volume up to 150 %, mute | ✅ | — |
-| Aspect modes (fit / fill / zoom) | ✅ | ✅ |
-| Sleep timer (15–90 min or "after this episode", gentle fade-out) | ✅ | — |
-| Type a channel number to jump to it | ✅ | — |
-| HDR / Dolby Vision badge and EDR rendering for HDR streams | ✅ | — |
+| | macOS | webOS | Tizen |
+| --- | :---: | :---: | :---: |
+| HLS, MPEG-TS, MP4, MKV, MOV, HEVC, AC3/E-AC3… | ✅ libVLC + AVFoundation | ✅ TV hardware decoder | ✅ Samsung AVPlay |
+| Automatic reconnect for live streams, `.ts` → `.m3u8` fallback for Xtream | ✅ | ✅ | ✅ |
+| Channel zapping (previous / next) in live TV, channel list overlay | ✅ | ✅ | ✅ |
+| Seek ±10 s / +30 s, scrubber, remaining time | ✅ | ✅ | ✅ |
+| Audio and subtitle track selection | ✅ | ✅ | ✅ |
+| Volume up to 150 %, mute | ✅ | — | — |
+| Aspect modes (fit / fill / zoom) | ✅ | ✅ | ✅ |
+| Sleep timer (15–90 min or "after this episode", gentle fade-out) | ✅ | — | — |
+| Type a channel number to jump to it | ✅ | — | — |
+| HDR / Dolby Vision badge and EDR rendering for HDR streams | ✅ | — | — |
 
 ## macOS extras
 
@@ -81,13 +81,23 @@ The ad-hoc signed release build runs everything else.
 - Settings and playlists are mirrored to webOS DB8, so they **survive app updates**.
 - 1920×1080 UI with focus rings and large, readable typography for the living-room distance.
 
+## Samsung Tizen TV extras
+
+- Same interface and features as the webOS app, for Samsung Smart TVs with **Tizen 4.0 or newer** (2018+).
+- Plays through Samsung's hardware player **AVPlay**: HLS, MPEG-TS, MP4 and MKV, with audio-track and embedded
+  subtitle selection and fit / fill / zoom picture modes.
+- Built for the **Samsung Smart Remote** and the standard remote (arrows, OK, Return, CH ∧/∨, ⏯, color keys —
+  on remotes without color keys via the **123** on-screen pad; long-press OK works everywhere).
+- Samsung's on-screen keyboard: **Done** moves to the next field, **Return** closes it.
+- Playlists, favorites and settings **survive app updates** (Tizen keeps app storage until uninstall).
+
 ## Languages
 
-English and Turkish on both platforms. The apps follow the system (macOS) or TV (webOS) language — Turkish
+English and Turkish on every platform. The apps follow the system (macOS) or TV (webOS, Tizen) language — Turkish
 systems get Turkish, everything else English — and the language can be changed in Settings.
 
 ## Privacy
 
 No account, no telemetry, no analytics, no ads, no backend. Playlists, favorites and history are stored only on
-your device (`~/Library/Application Support/HLS Stream Player` on macOS, app storage on webOS). Network requests
+your device (`~/Library/Application Support/HLS Stream Player` on macOS, app storage on the TVs). Network requests
 go only to the playlist / stream / artwork URLs you add.
