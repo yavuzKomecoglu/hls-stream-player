@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.2.0] — Series progress & Advanced Playback
 
 ### macOS · LG webOS TV · Samsung Tizen TV
 
@@ -11,23 +11,30 @@ All notable changes to this project are documented here. Versions follow [Semant
   (stopped 18 minutes into a 45-minute episode → bar about 40 % filled). Once an episode is finished the card
   moves on to the next one; after the final episode the label disappears. "Continue Watching" on the series
   detail page follows the same episode.
-- **Fixed:** "Continue Watching" and "Recently Watched" cards always drew the progress bar at about a third;
-  they now show the real position (a nominal bar only until the duration is known).
-- Progress bars use the accent color.
-- Saved data stays compatible: history entries gain an optional `finished` flag and the TV apps now remember
-  episode durations (`durations`); older app versions ignore both. Nothing new that webOS 4.x / Tizen 4.0 lacks
-  (the TV build now also rejects `padStart` / `padEnd`, which need Chromium 57).
 - **Advanced Playback settings** ([#4](https://github.com/yavuzKomecoglu/hls-stream-player/issues/4)), an optional
-  screen that leaves the default interface as it was (TV: Settings → Playback; Mac: Settings → Playback):
+  screen that leaves the default interface as it was (TV: Settings → Playback → Advanced Playback;
+  Mac: Settings → Playback):
   - turn automatic reconnection on or off, set the number of attempts (1 – 10 or unlimited) and the delay between
     them (1 – 10 s);
   - restart a live stream that freezes without an error (no progress for 10 / 20 / 30 s);
   - choose the playback engine: **webOS** Built-in (TV) or **hls.js** (new), **Tizen** AVPlay or HTML5 Video,
     **macOS** Automatic, VLC or AVFoundation.
 - The player shows *Reconnecting… 2/5* while it retries; "Try Again" after an error starts a fresh round.
-- Defaults keep the old behaviour (3 attempts, now 2 s apart instead of 1.5 / 3 / 4.5 s).
-- webOS: hls.js 1.7.5 ships as a separate file that is loaded only when that engine is chosen, so the app does not
-  grow for everyone else; it runs on webOS 4.x (Chromium 53) with a small `Object.entries` fallback.
+  Defaults keep the old behaviour (3 attempts, now 2 s apart instead of 1.5 / 3 / 4.5 s).
+- **Fixed:** "Continue Watching" and "Recently Watched" cards always drew the progress bar at about a third;
+  they now show the real position (a nominal bar only until the duration is known). Progress bars use the
+  accent color.
+
+### LG webOS TV · Samsung Tizen TV
+
+- hls.js 1.7.5 (webOS) ships as a separate file that is loaded only when that engine is chosen, so the app does
+  not grow for everyone else; it runs on webOS 4.x (Chromium 53) with a small `Object.entries` fallback.
+- Still runs on webOS 4.x and Tizen 4.0: the build now also rejects `padStart` / `padEnd` (Chromium 57).
+
+### Compatibility
+
+- Saved data stays compatible in both directions: history entries gain an optional `finished` flag, the TV apps
+  now remember episode durations and the playback settings are a new preference; older versions ignore them.
 
 ## [1.1.0] — Samsung Tizen TV
 
