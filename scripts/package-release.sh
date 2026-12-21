@@ -5,6 +5,7 @@
 #   release/v1.0.0/HLSStreamPlayer-1.0.0-macOS.zip          universal macOS app (arm64 + x86_64)
 #   release/v1.0.0/HLSStreamPlayer-1.0.0-webOS.ipk          LG webOS TV package
 #   release/v1.0.0/HLSStreamPlayer-1.0.0-Tizen.zip          Samsung Tizen TV app (unsigned) + sign-and-install script
+#   release/v1.0.0/HLSStreamPlayer-1.0.0-Tizen.wgt          Samsung Tizen TV widget (unsigned), for Apps2Samsung
 #   release/v1.0.0/demo-playlist.m3u                        demo playlist
 #   release/v1.0.0/SHA256SUMS.txt                           checksums
 set -euo pipefail
@@ -21,13 +22,13 @@ OUT="release/v$VERSION"
 if [ "${1:-}" != "--skip-build" ]; then
   (cd macos && swift test && scripts/build-app.sh)
   (cd webos && npm ci && npm test && npm run package)
-  (cd tizen && npm ci && npm test && npm run package:unsigned)
+  (cd tizen && npm ci && npm test && npm run package:unsigned && npm run package:wgt)
 fi
 
 rm -rf "$OUT" && mkdir -p "$OUT"
 ditto -c -k --sequesterRsrc --keepParent macos/dist/HLSStreamPlayer.app "$OUT/HLSStreamPlayer-$VERSION-macOS.zip"
 cp "webos/out/com.hlsstreamplayer.tv_${VERSION}_all.ipk" "$OUT/HLSStreamPlayer-$VERSION-webOS.ipk"
-cp "tizen/out/HLSStreamPlayer-$VERSION-Tizen.zip" "$OUT/"
+cp "tizen/out/HLSStreamPlayer-$VERSION-Tizen.zip" "tizen/out/HLSStreamPlayer-$VERSION-Tizen.wgt" "$OUT/"
 cp demo/demo-playlist.m3u "$OUT/"
 (cd "$OUT" && shasum -a 256 -- * > SHA256SUMS.txt)
 ls -lh "$OUT"

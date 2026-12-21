@@ -11,6 +11,7 @@
     "test": "node --test test/*.test.ts",
     "package": "bash scripts/package.sh",
     "package:unsigned": "bash scripts/package-unsigned.sh",
+    "package:wgt": "bash scripts/package-wgt.sh",
     "install-tv": "bash scripts/install-tv.sh"
   },
   "devDependencies": {

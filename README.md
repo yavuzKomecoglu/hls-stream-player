@@ -28,7 +28,7 @@
 | --- | --- | --- |
 | **macOS** 14 Sonoma or later (Apple silicon & Intel) | ✅ Available | `HLSStreamPlayer-<version>-macOS.zip` |
 | **LG webOS TV** (webOS 4.x / 2018 and newer) | ✅ Available | `HLSStreamPlayer-<version>-webOS.ipk` |
-| **Samsung Tizen TV** (Tizen 4.0 / 2018 and newer) | ✅ Available | `HLSStreamPlayer-<version>-Tizen.zip` |
+| **Samsung Tizen TV** (Tizen 4.0 / 2018 and newer) | ✅ Available | `HLSStreamPlayer-<version>-Tizen.wgt` (Apps2Samsung) or `-Tizen.zip` |
 | iPhone / iPad, Apple TV, Apple Watch | 🛠 In development — coming soon | – |
 | Android TV / Google TV, Android | 🛠 In development — coming soon | – |
 | Windows, Linux | 💡 Planned | – |
@@ -49,8 +49,10 @@ More translations are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
      right-click it → **Open** (or run `xattr -dr com.apple.quarantine /Applications/HLSStreamPlayer.app`).
    - **LG TV:** install the `.ipk` with the webOS Developer Mode app and `ares-install` — step by step in the
      [user guide](docs/USER_GUIDE.md#lg-webos-tv).
-   - **Samsung TV:** unzip the `Tizen.zip` and run `./sign-and-install.sh <TV-IP>` — it signs the app with your own
-     free Samsung certificate and installs it. Step by step in the [user guide](docs/USER_GUIDE.md#samsung-tizen-tv).
+   - **Samsung TV:** easiest with [Apps2Samsung](https://apps2samsung.com) — search for *HLS Stream Player* or
+     install the `Tizen.wgt`; it signs the app with your own free Samsung certificate. Or, with Tizen Studio, unzip
+     the `Tizen.zip` and run `./sign-and-install.sh <TV-IP>`. Step by step in the
+     [user guide](docs/USER_GUIDE.md#samsung-tizen-tv).
 3. **Add a playlist** → *Add Playlist* and choose **M3U URL**, **M3U file** or **Xtream Codes**.
    No playlist at hand? Use the demo:
 

@@ -8,6 +8,11 @@ Full guide / Ayrıntılı kılavuz:
 https://github.com/yavuzKomecoglu/hls-stream-player/blob/main/docs/USER_GUIDE.md#samsung-tizen-tv
 
 
+Easier: Apps2Samsung (https://apps2samsung.com) installs HLSStreamPlayer-<version>-Tizen.wgt from the release
+without Tizen Studio. / Daha kolay: Apps2Samsung, sürümdeki HLSStreamPlayer-<sürüm>-Tizen.wgt dosyasını
+Tizen Studio olmadan kurar.
+
+
 ENGLISH
 -------
 Samsung TVs only install apps signed with a Samsung certificate that contains the TV's ID (DUID).

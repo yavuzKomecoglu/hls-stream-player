@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Samsung Tizen TV
+
+- **Apps2Samsung support:** every release now also contains `HLSStreamPlayer-<version>-Tizen.wgt`, a plain
+  unsigned package that [Apps2Samsung](https://apps2samsung.com) signs with your own Samsung certificate and
+  installs — no Tizen Studio needed. A ready catalog entry for the Apps2Samsung community list is in
+  `tizen/apps2samsung/`. The `Tizen.zip` with `sign-and-install.sh` is still published.
+
 ## [1.2.0] — Series progress & Advanced Playback
 
 ### macOS · LG webOS TV · Samsung Tizen TV

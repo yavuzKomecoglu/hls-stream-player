@@ -208,6 +208,7 @@ npm run typecheck
 npm test                       # shared core/i18n tests, AVPlay engine (fake AVPlay), key registration, webOS sync
 npm run build                  # esbuild → dist/ (Chromium 56 target = Tizen 4.0), config.xml version from package.json
 npm run package:unsigned       # → out/HLSStreamPlayer-<version>-Tizen.zip (release asset, no Tizen Studio needed)
+npm run package:wgt            # → out/HLSStreamPlayer-<version>-Tizen.wgt (unsigned, for Apps2Samsung; release asset)
 npm run package                # → out/HLSStreamPlayer.wgt signed with the "HLSStreamPlayer" certificate profile
 npm run install-tv -- <TV-IP>  # sdb connect + tizen install + tizen run
 ```
