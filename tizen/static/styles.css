@@ -302,3 +302,9 @@ body.native-video .layer:not(.player) { visibility: hidden; }
 .cat-matches .rail-head { padding: 18px var(--pad) 0; }
 .more-row { display: flex; align-items: center; padding: 36px var(--pad) 0; font-size: 24px; }
 .more-row .btn { margin-left: 24px; height: 60px; }
+/* Advanced Playback screen and the reconnect note under the player spinner. */
+.setting-row { margin-top: 26px; }
+.setting-label { font-size: 28px; font-weight: 700; }
+.setting-row .chips { padding: 12px 0 0; }
+.setting-row .muted { font-size: 20px; margin-top: 6px; }
+.status-note { position: absolute; top: 162px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 24px; font-weight: 600; color: rgba(255, 255, 255, 0.85); text-shadow: 0 1px 4px #000; }

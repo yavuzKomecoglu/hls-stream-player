@@ -186,7 +186,7 @@ The Tizen app is the webOS app with a Samsung platform layer. `src/core`, most o
 
 | | webOS | Tizen |
 | --- | --- | --- |
-| Player | `<video>` | Samsung **AVPlay** (`src/platform/media.ts`); the picture is drawn on the video plane *behind* the page, so the page turns transparent while playing (`body.native-video`). In a desktop browser the same interface falls back to `<video>`. |
+| Player | `<video>`, or **hls.js** for HLS when chosen in Advanced Playback (`src/platform/media.ts`; `dist/hls.min.js` is copied from `node_modules` and loaded on first use) | Samsung **AVPlay** (`src/platform/media.ts`); the picture is drawn on the video plane *behind* the page, so the page turns transparent while playing (`body.native-video`). In a desktop browser, or with *HTML5 Video* chosen in Advanced Playback, the same interface uses `<video>`. |
 | Remote keys | Back 461, CH± 33/34 | Return 10009, CH± 427/428, IME Done/Cancel 65376/65385; media, channel and color keys are registered with `tizen.tvinputdevice` (`src/platform/tizen.ts`) |
 | Settings across updates | DB8 mirror (`persist.ts`) | not needed — Tizen keeps localStorage / IndexedDB until uninstall |
 | Manifest | `appinfo.json` | `config.xml` (app id `HLSStrmPly.HLSStreamPlayer`, version filled in from `package.json`) |

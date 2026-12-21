@@ -177,6 +177,42 @@ test("series progress: matching by series name and group", () => {
   assert.ok(seriesProgress(ungrouped, showOf([ep(1, 1)], UNCATEGORIZED)));
 });
 
+import { DEFAULT_PLAYBACK, FreezeDetector, parsePlayback, retryDelay } from "../src/core/playback.ts";
+
+test("advanced playback settings", () => {
+  // Missing, corrupt or unknown values fall back to the defaults (same behaviour as before the settings).
+  assert.deepEqual(parsePlayback(null), DEFAULT_PLAYBACK);
+  assert.deepEqual(parsePlayback("{oops"), DEFAULT_PLAYBACK);
+  assert.deepEqual(parsePlayback(JSON.stringify({ retries: 7, delay: -1, freeze: "x", engine: "vlc", reconnect: "yes" })), DEFAULT_PLAYBACK);
+  const custom = { reconnect: false, retries: 0, delay: 5, freeze: 20, engine: "hlsjs" as const };
+  assert.deepEqual(parsePlayback(JSON.stringify(custom)), custom);
+
+  assert.equal(retryDelay(DEFAULT_PLAYBACK, 1), 2000);
+  assert.equal(retryDelay(DEFAULT_PLAYBACK, 3), 2000);
+  assert.equal(retryDelay(DEFAULT_PLAYBACK, 4), null, "gives up after the configured attempts");
+  assert.equal(retryDelay({ ...DEFAULT_PLAYBACK, reconnect: false }, 1), null, "reconnect off: error at once");
+  assert.equal(retryDelay({ ...DEFAULT_PLAYBACK, retries: 0, delay: 10 }, 999), 10000, "unlimited");
+});
+
+test("freeze detector", () => {
+  const d = new FreezeDetector(10_000);
+  d.reset(0);
+  assert.equal(d.check(5, 1000), false);
+  assert.equal(d.check(6, 2000), false);
+  assert.equal(d.check(6, 11_000), false, "9 s still");
+  assert.equal(d.check(6, 12_000), true, "10 s still");
+  assert.equal(d.check(7, 13_000), false, "moving again");
+  // A stream that never starts (position stays 0) also counts.
+  d.reset(0);
+  assert.equal(d.check(0, 1000), false);
+  assert.equal(d.check(0, 11_500), true);
+  // 0 = off.
+  const off = new FreezeDetector(0);
+  off.reset(0);
+  assert.equal(off.check(1, 1000), false);
+  assert.equal(off.check(1, 1e9), false);
+});
+
 test("large playlist performance", () => {
   let text = "#EXTM3U\n";
   for (let i = 0; i < 100_000; i++) text += `#EXTINF:-1 tvg-logo="http://l/${i}.png" group-title="G${i % 300}",Kanal ${i}\nhttp://h/u/p/${i}.ts\n`;

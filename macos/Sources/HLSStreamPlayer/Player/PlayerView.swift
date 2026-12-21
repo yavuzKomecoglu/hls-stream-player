@@ -186,12 +186,17 @@ struct PlayerView: View {
     @ViewBuilder private var statusOverlay: some View {
         switch player.state {
         case .opening, .buffering:
-            ProgressView()
-                .controlSize(.large)
-                .tint(.white)
-                .padding(26)
-                .background(.ultraThinMaterial, in: Circle())
-                .allowsHitTesting(false)
+            VStack(spacing: 14) {
+                ProgressView()
+                    .controlSize(.large)
+                    .tint(.white)
+                    .padding(26)
+                    .background(.ultraThinMaterial, in: Circle())
+                if let note = player.reconnectNote {
+                    Text(note).font(.system(size: 14, weight: .semibold)).foregroundStyle(.white).shadow(radius: 3)
+                }
+            }
+            .allowsHitTesting(false)
         case .error(let message):
             VStack(spacing: 14) {
                 Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 34)).foregroundStyle(.yellow)

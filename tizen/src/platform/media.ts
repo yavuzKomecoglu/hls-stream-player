@@ -8,6 +8,7 @@
  */
 
 import { t } from "../core/i18n.ts";
+import type { EngineId } from "../core/playback.ts";
 
 export interface Track { label: string; selected: boolean }
 export type Fit = "contain" | "fill" | "cover";
@@ -327,8 +328,11 @@ export class VideoEngine implements MediaEngine {
   }
 }
 
-/** AVPlay on a Samsung TV, <video> anywhere else. */
-export function createEngine(): MediaEngine {
-  const p = avplay();
+/** Engines offered in Settings → Advanced Playback (first = default). */
+export const ENGINES: EngineId[] = ["native", "html5"];
+
+/** AVPlay on a Samsung TV (unless HTML5 Video is chosen in Advanced Playback), <video> anywhere else. */
+export function createEngine(engine: EngineId = "native"): MediaEngine {
+  const p = engine === "html5" ? null : avplay();
   return p ? new AvplayEngine(p) : new VideoEngine();
 }

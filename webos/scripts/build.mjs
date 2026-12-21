@@ -9,6 +9,9 @@ const { version } = JSON.parse(readFileSync("package.json", "utf8"));
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist", { recursive: true });
 cpSync("static", "dist", { recursive: true });
+// hls.js (Advanced Playback engine) ships as its own ES5 file, loaded only when that engine is chosen,
+// so it neither weighs on the app bundle nor trips the compat check below (its newer APIs are feature-detected).
+cpSync("node_modules/hls.js/dist/hls.min.js", "dist/hls.min.js");
 
 const options = {
   entryPoints: ["src/main.ts"],

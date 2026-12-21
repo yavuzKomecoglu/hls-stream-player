@@ -4,6 +4,8 @@ import { focus, focused, move } from "./nav.ts";
 import { episodeLabel, formatTime, popLayer, pushLayer, type Layer } from "./pages.ts";
 import { app } from "./state.ts";
 import { t } from "../core/i18n.ts";
+import { FreezeDetector, loadPlayback, retryDelay } from "../core/playback.ts";
+import { createEngine, type Fit } from "../platform/media.ts";
 
 /** webOS remote key codes. */
 export const KEY = {
@@ -16,10 +18,13 @@ type State = "opening" | "buffering" | "playing" | "paused" | "ended" | "error";
 
 /**
  * Full-screen player on the TV's native media pipeline (<video> plays HLS, MPEG-TS, MP4 and MKV with
- * hardware decoding on webOS). Same controls and remote behaviour as the Android TV app.
+ * hardware decoding on webOS), or hls.js when chosen in Advanced Playback. Same controls and remote
+ * behaviour as the Tizen app (whose player shares this code apart from keys and engines).
  */
 export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: number): void {
-  const video = h("video", { class: "video", autoplay: true });
+  // Advanced Playback settings are read when the player opens; changes apply to the next one.
+  const settings = loadPlayback();
+  const media = createEngine(settings.engine);
   const statusEl = h("div", { class: "player-status" });
   const top = h("div", { class: "player-top" });
   const timeEl = h("span"), remainEl = h("span");
@@ -30,28 +35,32 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
   const buttons = h("div", { class: "pbuttons", "data-row": true });
   const panel = h("div", { class: "player-panel" }, progressRow, buttons);
   const side = h("div", { class: "side-panel" });
-  const el = h("div", { class: "layer player" }, video, statusEl, top, panel, side);
+  const el = h("div", { class: "layer player" }, media.el, statusEl, top, panel, side);
 
   let current = item;
   let list = queue.length ? queue : [item];
   let state: State = "opening";
   let controls = true;
   let sideOpen = false;
-  let hideTimer = 0, retryTimer = 0, saveCounter = 0;
+  let hideTimer = 0, retryTimer = 0, freezeTimer = 0;
   let retries = 0, triedHls = false, started = false, userPaused = false;
+  const freeze = new FreezeDetector(settings.freeze * 1000);
 
-  const isLive = () => current.type === "live" || !isFinite(video.duration) || video.duration <= 0;
+  const isLive = () => current.type === "live" || !isFinite(media.duration) || media.duration <= 0;
   const index = () => list.findIndex((i) => i.id === current.id);
 
   const setState = (s: State, message?: string) => {
     state = s;
     clear(statusEl);
     statusEl.className = `player-status ${s}`;
-    if (s === "opening" || s === "buffering") statusEl.appendChild(h("div", { class: "spinner" }));
+    if (s === "opening" || s === "buffering") {
+      statusEl.appendChild(h("div", { class: "spinner" }));
+      if (message) statusEl.appendChild(h("p", { class: "status-note" }, message));
+    }
     else if (s === "paused") statusEl.appendChild(icon("play", 64));
     else if (s === "error") {
       statusEl.appendChild(h("div", { class: "error-box" }, icon("warning", 48), h("p", null, message ?? t("Yayın açılamadı.")),
-        h("div", { class: "btn primary focusable", onclick: () => start(current, undefined) }, h("span", null, t("Tekrar Dene")))));
+        h("div", { class: "btn primary focusable", onclick: retry }, h("span", null, t("Tekrar Dene")))));
       showControls();
     }
     clear(playBtn);
@@ -86,14 +95,12 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
 
   function start(target: PlaylistItem, at: number | undefined, url = target.url) {
     clearTimeout(retryTimer);
+    retryTimer = 0;
+    freeze.reset(Date.now());
     started = false;
     userPaused = false;
     setState("opening");
-    video.src = url;
-    video.load();
-    const p = video.play() as Promise<void> | undefined;
-    p?.catch?.(() => { /* autoplay may resolve later via canplay */ });
-    if (at && at > 0) video.addEventListener("loadedmetadata", () => { try { video.currentTime = at; } catch { /* not seekable */ } }, { once: true } as AddEventListenerOptions);
+    media.load(url, at);
   }
 
   function open(target: PlaylistItem, at?: number) {
@@ -108,15 +115,15 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
   }
 
   function togglePause() {
-    if (state === "playing" || state === "buffering") { userPaused = true; video.pause(); setState("paused"); }
-    else if (state === "paused") { userPaused = false; void video.play(); }
-    else if (state === "ended" || state === "error") start(current, undefined);
+    if (state === "playing" || state === "buffering") { userPaused = true; media.pause(); setState("paused"); }
+    else if (state === "paused") { userPaused = false; media.play(); }
+    else if (state === "ended" || state === "error") retry();
     showControls();
   }
 
   function seekBy(delta: number) {
     if (isLive()) return;
-    video.currentTime = Math.max(0, Math.min(video.duration - 1, video.currentTime + delta));
+    media.seek(media.currentTime + delta);
     updateTime();
     showControls();
   }
@@ -131,45 +138,61 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
       start(current, undefined, current.url.replace(/\.ts$/, ".m3u8"));
       return;
     }
-    if (retries < 3) {
-      retries++;
-      setState("buffering");
-      const at = current.type === "live" ? undefined : video.currentTime || undefined;
-      const url = video.currentSrc || current.url;
-      retryTimer = window.setTimeout(() => start(current, at, url), retries * 1500);
-    } else {
-      setState("error", message);
-    }
+    const wait = retryDelay(settings, retries + 1);
+    if (wait === null) { setState("error", message); return; }
+    retries++;
+    setState("buffering", t("Yeniden bağlanılıyor… {0}", settings.retries > 0 ? `${retries}/${settings.retries}` : retries));
+    const at = current.type === "live" ? undefined : media.currentTime || undefined;
+    const url = media.url || current.url;
+    retryTimer = window.setTimeout(() => start(current, at, url), wait);
+  }
+
+  /** "Try Again" after an error: a fresh round of reconnect attempts. */
+  function retry() {
+    retries = 0;
+    start(current, undefined);
+  }
+
+  // A live stream that stands still without an error (frozen picture, endless spinner) is reconnected.
+  if (settings.freeze > 0) {
+    freezeTimer = window.setInterval(() => {
+      const now = Date.now();
+      if (current.type !== "live" || userPaused || retryTimer || state === "error" || state === "paused" || state === "ended") { freeze.reset(now); return; }
+      if (freeze.check(media.currentTime, now)) failure(t("Yayın dondu."));
+    }, 1000);
   }
 
   function updateTime() {
-    const d = video.duration;
+    const d = media.duration;
     if (!isFinite(d) || d <= 0) return;
-    timeEl.textContent = formatTime(video.currentTime);
-    remainEl.textContent = `-${formatTime(Math.max(0, d - video.currentTime))}`;
-    bar.style.width = `${(video.currentTime / d) * 100}%`;
+    timeEl.textContent = formatTime(media.currentTime);
+    remainEl.textContent = `-${formatTime(Math.max(0, d - media.currentTime))}`;
+    bar.style.width = `${(media.currentTime / d) * 100}%`;
   }
 
   function saveProgress() {
-    if (current.type === "live" || !video.currentTime) return;
-    app.saveResume(video.currentTime, isFinite(video.duration) ? video.duration : 0, current);
+    if (current.type === "live" || !media.currentTime) return;
+    app.saveResume(media.currentTime, isFinite(media.duration) ? media.duration : 0, current);
   }
 
-  video.addEventListener("playing", () => { started = true; retries = 0; setState("playing"); showControls(); });
-  video.addEventListener("waiting", () => { if (!userPaused) setState(started ? "buffering" : "opening"); });
-  video.addEventListener("pause", () => { if (userPaused) setState("paused"); });
-  video.addEventListener("timeupdate", () => {
-    updateTime();
-    if (++saveCounter % 60 === 0) saveProgress();  // ~every 15 s (timeupdate fires ~4×/s)
-  });
-  video.addEventListener("loadedmetadata", () => { progressRow.style.display = isLive() ? "none" : ""; });
-  video.addEventListener("error", () => failure(started ? t("Yayın bağlantısı kesildi.") : t("Yayın açılamadı. Bağlantıyı kontrol edin.")));
-  video.addEventListener("ended", () => {
-    if (current.type === "live") { failure(t("Yayın bağlantısı kesildi.")); return; }
-    setState("ended");
-    app.saveResume(video.duration, video.duration, current);
-    if (current.type === "series" && index() < list.length - 1) next();
-  });
+  // Progress is saved every ~15 s of playback (time events arrive a few times per second).
+  let lastSave = 0;
+  media.on = {
+    playing: () => { if (userPaused) return; started = true; retries = 0; setState("playing"); showControls(); },
+    waiting: () => { if (!userPaused) setState(started ? "buffering" : "opening"); },
+    time: () => {
+      updateTime();
+      if (Math.abs(media.currentTime - lastSave) >= 15) { lastSave = media.currentTime; saveProgress(); }
+    },
+    meta: () => { progressRow.style.display = isLive() ? "none" : ""; },
+    error: () => failure(started ? t("Yayın bağlantısı kesildi.") : t("Yayın açılamadı. Bağlantıyı kontrol edin.")),
+    ended: () => {
+      if (current.type === "live") { failure(t("Yayın bağlantısı kesildi.")); return; }
+      setState("ended");
+      app.saveResume(media.duration, media.duration, current);
+      if (current.type === "series" && index() < list.length - 1) next();
+    },
+  };
 
   function showControls() {
     controls = true;
@@ -224,31 +247,29 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
 
   function openTracks() {
     const rows: HTMLElement[] = [];
-    const tracks = (video as unknown as { audioTracks?: { length: number; [i: number]: { label: string; language: string; enabled: boolean } } }).audioTracks;
     rows.push(h("div", { class: "side-section" }, t("SES")));
-    if (tracks && tracks.length) {
-      for (let i = 0; i < tracks.length; i++) {
-        const track = tracks[i];
-        const row = h("div", { class: `side-row focusable ${track.enabled ? "current" : ""}` }, h("span", { class: "side-name" }, track.label || track.language || t("Ses {0}", i + 1)), track.enabled ? "✓" : "");
-        row.addEventListener("click", () => { for (let j = 0; j < tracks.length; j++) tracks[j].enabled = j === i; openTracks(); });
+    const audio = media.audioTracks();
+    if (audio.length) {
+      audio.forEach((track, i) => {
+        const row = h("div", { class: `side-row focusable ${track.selected ? "current" : ""}` }, h("span", { class: "side-name" }, track.label), track.selected ? "✓" : "");
+        row.addEventListener("click", () => { media.selectAudio(i); openTracks(); });
         rows.push(row);
-      }
+      });
     } else rows.push(h("div", { class: "side-row focusable" }, h("span", { class: "side-name muted" }, t("Varsayılan ses izi"))));
     rows.push(h("div", { class: "side-section" }, t("ALTYAZI")));
-    const text = video.textTracks;
-    const off = h("div", { class: "side-row focusable" }, h("span", { class: "side-name" }, t("Kapalı")));
-    off.addEventListener("click", () => { for (let j = 0; j < text.length; j++) text[j].mode = "disabled"; openTracks(); });
+    const text = media.textTracks();
+    const off = h("div", { class: `side-row focusable ${text.some((track) => track.selected) ? "" : "current"}` }, h("span", { class: "side-name" }, t("Kapalı")));
+    off.addEventListener("click", () => { media.selectText(-1); openTracks(); });
     rows.push(off);
-    for (let i = 0; i < text.length; i++) {
-      const track = text[i];
-      const row = h("div", { class: `side-row focusable ${track.mode === "showing" ? "current" : ""}` }, h("span", { class: "side-name" }, track.label || track.language || t("Altyazı {0}", i + 1)));
-      row.addEventListener("click", () => { for (let j = 0; j < text.length; j++) text[j].mode = j === i ? "showing" : "disabled"; openTracks(); });
+    text.forEach((track, i) => {
+      const row = h("div", { class: `side-row focusable ${track.selected ? "current" : ""}` }, h("span", { class: "side-name" }, track.label));
+      row.addEventListener("click", () => { media.selectText(i); openTracks(); });
       rows.push(row);
-    }
+    });
     rows.push(h("div", { class: "side-section" }, t("GÖRÜNTÜ")));
-    for (const [mode, label] of [["contain", t("Sığdır")], ["fill", t("Doldur")], ["cover", t("Yakınlaştır")]] as const) {
-      const row = h("div", { class: `side-row focusable ${video.style.objectFit === mode || (!video.style.objectFit && mode === "contain") ? "current" : ""}` }, h("span", { class: "side-name" }, label));
-      row.addEventListener("click", () => { video.style.objectFit = mode; openTracks(); });
+    for (const [mode, label] of [["contain", t("Sığdır")], ["fill", t("Doldur")], ["cover", t("Yakınlaştır")]] as [Fit, string][]) {
+      const row = h("div", { class: `side-row focusable ${media.fit === mode ? "current" : ""}` }, h("span", { class: "side-name" }, label));
+      row.addEventListener("click", () => { media.setFit(mode); openTracks(); });
       rows.push(row);
     }
     openSide(t("Ses ve Altyazı"), null, rows, 1);
@@ -303,10 +324,9 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
       saveProgress();
       clearTimeout(hideTimer);
       clearTimeout(retryTimer);
+      clearInterval(freezeTimer);
       document.removeEventListener("visibilitychange", onHidden);
-      video.pause();
-      video.removeAttribute("src");
-      video.load();
+      media.stop();
     },
   };
   pushLayer(layer);

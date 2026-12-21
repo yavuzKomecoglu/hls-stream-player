@@ -4,6 +4,8 @@ import { getPref, setPref } from "../core/store.ts";
 import { LIVE_SORTS, SORT_TITLES, sortItems, sortSeries, VOD_SORTS, type ContentSort } from "../core/sorting.ts";
 import { parseCredentials } from "../core/xtream.ts";
 import { episodeCode } from "../core/progress.ts";
+import { DEFAULT_PLAYBACK, DELAY_CHOICES, ENGINE_HELP, ENGINE_NAMES, FREEZE_CHOICES, loadPlayback, RETRY_CHOICES, savePlayback, type PlaybackSettings } from "../core/playback.ts";
+import { ENGINES } from "../platform/media.ts";
 import { applyAdaptive } from "./artwork.ts";
 import { attached, clear, h, icon } from "./dom.ts";
 import { filterCategories, type CategoryEntry } from "../core/categories.ts";
@@ -778,6 +780,7 @@ function settingsPage(page: HTMLElement): void {
     ));
   }
   page.appendChild(list);
+  page.appendChild(playbackSetting());
   page.appendChild(languageSetting());
   page.appendChild(h("div", { class: "about", "data-reveal": true },
     h("h2", null, t("Hakkında")),
@@ -786,6 +789,55 @@ function settingsPage(page: HTMLElement): void {
       h("div", null, h("div", { class: "about-name" }, "HLS Stream Player"), h("div", { class: "muted" }, t("Sürüm {0}", APP_VERSION)), h("p", null, t(ABOUT_MESSAGE))),
     ),
   ));
+}
+
+/** Settings section that leads to the optional Advanced Playback screen (the default UI stays as it was). */
+function playbackSetting(): HTMLElement {
+  return h("div", { class: "language-setting", "data-reveal": true },
+    h("h2", null, t("Oynatma")),
+    h("div", { class: "chips", "data-row": true }, glassButton(t("Gelişmiş Oynatma"), null, pushAdvancedPlayback)));
+}
+
+/** Reconnect, freeze detection and engine choice; saved at once, used from the next stream on. */
+function pushAdvancedPlayback(): void {
+  let s = loadPlayback();
+  const page = h("div", { class: "page form", "data-vscroll": true, "data-pad-top": "60" });
+  const render = (focusKey?: string) => {
+    clear(page);
+    page.appendChild(h("h1", null, t("Gelişmiş Oynatma")));
+    page.appendChild(h("p", { class: "muted help" }, t("Değişiklikler bir sonraki yayında geçerli olur.")));
+    const row = <T>(key: keyof PlaybackSettings, label: string, values: T[], name: (v: T) => string, help?: string) => {
+      const chips = values.map((v) => {
+        const chip = h("div", { class: `chip focusable ${s[key] === v ? "selected" : ""}`, "data-key": `${key}:${String(v)}` }, name(v));
+        chip.addEventListener("click", () => {
+          s = { ...s, [key]: v };
+          savePlayback(s);
+          render(`${key}:${String(v)}`);
+        });
+        return chip;
+      });
+      return h("div", { class: "setting-row", "data-reveal": true },
+        h("div", { class: "setting-label" }, label),
+        h("div", { class: "chips", "data-row": true }, chips),
+        help ? h("p", { class: "muted" }, help) : null);
+    };
+    const seconds = (n: number) => t("{0} sn", n);
+    page.appendChild(row("reconnect", t("Otomatik yeniden bağlan"), [true, false], (v) => (v ? t("Açık") : t("Kapalı")),
+      t("Yayın kesilirse veya açılamazsa yeniden dener.")));
+    if (s.reconnect) {
+      page.appendChild(row("retries", t("Deneme sayısı"), RETRY_CHOICES, (n) => (n ? String(n) : t("Sınırsız"))));
+      page.appendChild(row("delay", t("Denemeler arası bekleme"), DELAY_CHOICES, seconds));
+      page.appendChild(row("freeze", t("Donan canlı yayını yeniden başlat"), FREEZE_CHOICES, (n) => (n ? seconds(n) : t("Kapalı")),
+        t("Görüntü hata vermeden bu süre kadar donarsa yayına yeniden bağlanır.")));
+    }
+    page.appendChild(row("engine", t("Oynatma motoru"), ENGINES, (e) => t(ENGINE_NAMES[e]), t(ENGINE_HELP[s.engine])));
+    page.appendChild(h("div", { class: "actions", "data-row": true, "data-reveal": true },
+      glassButton(t("Varsayılanlara Dön"), null, () => { s = { ...DEFAULT_PLAYBACK }; savePlayback(s); render(); toast(t("Varsayılan ayarlar geri yüklendi")); })));
+    const target = focusKey ? page.querySelector<HTMLElement>(`[data-key="${focusKey}"]`) : null;
+    requestAnimationFrame(() => (target ? focus(target) : focusFirst(page)));
+  };
+  pushLayer(screenLayer(page));
+  render();
 }
 
 /** Language names are shown in their own language; "System" follows the TV's UI language. */
