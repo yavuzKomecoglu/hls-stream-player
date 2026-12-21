@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.2.1] — Apps2Samsung support
 
 ### Samsung Tizen TV
 
