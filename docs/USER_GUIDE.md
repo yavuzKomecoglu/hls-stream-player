@@ -2,7 +2,7 @@
 
 - [macOS](#macos) — install, first launch, shortcuts
 - [LG webOS TV](#lg-webos-tv) — install with Developer Mode, remote keys
-- [Samsung Tizen TV](#samsung-tizen-tv) — sign with your certificate, install, remote keys
+- [Samsung Tizen TV](#samsung-tizen-tv) — install with Apps2Samsung or Tizen Studio, remote keys
 - [Adding playlists](#adding-playlists)
 - [FAQ & troubleshooting](#faq--troubleshooting)
 
@@ -128,7 +128,7 @@ Long-press OK on a card to add it to (or remove it from) favorites.
 ## Samsung Tizen TV
 
 **Requirements:** a Samsung Smart TV with **Tizen 4.0 or newer** (2018 models and later), a computer (macOS,
-Windows or Linux) on the same network for the one-time installation, and a free Samsung account.
+Windows or Linux) or an Android phone on the same network for the one-time installation, and a free Samsung account.
 
 | TV model year | Tizen | Web engine | Supported |
 | --- | --- | --- | :---: |
@@ -143,10 +143,38 @@ Windows or Linux) on the same network for the one-time installation, and a free 
 
 > **Why is there no ready-to-install file?** Samsung TVs (2019+) only install apps signed with a Samsung
 > certificate that lists that TV's ID (DUID). A single signed package cannot work on everyone's TV, so the
-> release contains the **unsigned** app plus a script that signs it with *your own* free certificate and installs
-> it. You do this once; later updates are the same last step.
+> release contains the **unsigned** app. It must be signed with *your own* free certificate — either by
+> Apps2Samsung (easiest) or by Tizen Studio.
 
-### 1. Install Tizen Studio
+There are two ways to install:
+
+- **[Option A: Apps2Samsung](#option-a-apps2samsung-easiest)** — a free, open-source installer; no Tizen Studio,
+  it creates the certificate for you.
+- **[Option B: Tizen Studio](#option-b-tizen-studio)** — Samsung's own tools and the `sign-and-install.sh` script.
+
+Both install the same app (`HLSStrmPly.HLSStreamPlayer`). Pick one and keep using it: an app installed with one
+certificate cannot be updated with another — you would have to uninstall it, which deletes its playlists.
+
+### Option A: Apps2Samsung (easiest)
+
+[Apps2Samsung](https://apps2samsung.com) installs community apps on Samsung TVs from your computer or phone. It
+signs each package with your own Samsung certificate (created once, when you sign in with your Samsung account).
+
+1. Enable **Developer Mode** on the TV and enter the IP of the computer / phone that runs Apps2Samsung as
+   **Host PC IP** — see [step 2 of option B](#2-enable-developer-mode-on-the-tv).
+2. Install and open Apps2Samsung from [apps2samsung.com](https://apps2samsung.com) and connect it to the TV.
+3. Install HLS Stream Player in one of these ways:
+   - search for **HLS Stream Player** in the app list (category *IPTV & Live TV*), or
+   - under **Settings → Installing → Your sources** add `https://github.com/yavuzKomecoglu/hls-stream-player`, or
+   - download `HLSStreamPlayer-<version>-Tizen.wgt` from the
+     [latest release](https://github.com/yavuzKomecoglu/hls-stream-player/releases/latest) and choose
+     **Install a file…** on the *Install* tab.
+
+**Updating:** install the new version from Apps2Samsung the same way — playlists, favorites and settings are kept.
+
+### Option B: Tizen Studio
+
+#### 1. Install Tizen Studio
 
 1. Download [Tizen Studio](https://developer.tizen.org/development/tizen-studio/download) (the IDE version —
    you need its *Certificate Manager* once) and install it to the default folder (`~/tizen-studio`,
@@ -154,7 +182,7 @@ Windows or Linux) on the same network for the one-time installation, and a free 
 2. In the **Package Manager** that opens at the end, install
    *Extension SDK → **TV Extensions-x.x*** and *Extension SDK → **Samsung Certificate Extension***.
 
-### 2. Enable Developer Mode on the TV
+#### 2. Enable Developer Mode on the TV
 
 1. Find your computer's IP address (macOS: `ipconfig getifaddr en0`).
 2. On the TV open **Apps**, then press **1 2 3 4 5** on the remote. On remotes without number keys press **123**
@@ -164,7 +192,7 @@ Windows or Linux) on the same network for the one-time installation, and a free 
    *Developer Mode* now shows at the top of the Apps screen.
 5. Note the TV's IP: *Settings → General → Network → Network Status → IP Settings*.
 
-### 3. Connect and create your certificate (once)
+#### 3. Connect and create your certificate (once)
 
 ```bash
 ~/tizen-studio/tools/sdb connect <TV-IP>
@@ -181,7 +209,7 @@ Accept the prompt on the TV if one appears. Then, **while the TV is connected**:
 Back up `~/SamsungCertificate/HLSStreamPlayer/` and the password. A different certificate cannot update the
 installed app — you would have to uninstall it, which deletes its playlists.
 
-### 4. Sign and install
+#### 4. Sign and install
 
 1. Download `HLSStreamPlayer-<version>-Tizen.zip` from the
    [latest release](https://github.com/yavuzKomecoglu/hls-stream-player/releases/latest) and unzip it.

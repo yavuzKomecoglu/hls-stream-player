@@ -29,6 +29,7 @@ Output in `release/v<version>/`:
 | `HLSStreamPlayer-<version>-macOS.zip` | universal (arm64 + x86_64) `HLSStreamPlayer.app`, ad-hoc signed |
 | `HLSStreamPlayer-<version>-webOS.ipk` | LG webOS package `com.hlsstreamplayer.tv` |
 | `HLSStreamPlayer-<version>-Tizen.zip` | Samsung Tizen app `HLSStrmPly.HLSStreamPlayer`, **unsigned** (`app/`), with `sign-and-install.sh` and `INSTALL.txt` |
+| `HLSStreamPlayer-<version>-Tizen.wgt` | the same Tizen app as a plain **unsigned** `.wgt`, for [Apps2Samsung](https://apps2samsung.com) |
 | `demo-playlist.m3u` | the demo playlist |
 | `SHA256SUMS.txt` | checksums of the files above |
 
@@ -40,6 +41,20 @@ Samsung TVs only install packages signed with a certificate that lists the TV's 
 published; users sign the zip's `app/` with their own certificate (see the
 [user guide](USER_GUIDE.md#samsung-tizen-tv)). To test a release on your own TV: `cd tizen && npm run package &&
 npm run install-tv -- <TV-IP>`.
+
+### Apps2Samsung
+
+The [Apps2Samsung community catalog](https://github.com/Apps2Samsung/tizen-community-packages) lists the app
+through [`tizen/apps2samsung/yavuzKomecoglu__hls-stream-player.json`](../tizen/apps2samsung/yavuzKomecoglu__hls-stream-player.json).
+The entry picks the `HLSStreamPlayer-<version>-Tizen.wgt` asset from the **latest GitHub Release**, so a new
+release reaches Apps2Samsung users automatically — just keep attaching the `.wgt`
+(Apps2Samsung re-signs it with each user's certificate). A release marked *pre-release* is offered only to users
+who opted into betas.
+
+Listing it the first time (once a release with the `.wgt` exists): fork
+`Apps2Samsung/tizen-community-packages`, copy the JSON file to `packages/yavuzKomecoglu__hls-stream-player.json`
+and open a pull request; its bot validates the file and downloads the `.wgt`. Only send a new PR when the
+entry itself changes (for example the asset name).
 
 ## 3. Tag and publish
 
