@@ -127,7 +127,7 @@ export function posterCard(title: string, image: string | undefined, opts: { sub
   return h("div", { class: "card poster focusable" },
     h("div", { class: "art" },
       img(image, "img", () => emptyArtwork(title), POSTER),
-      opts.badge ? h("div", { class: opts.progress !== undefined ? "badge above-progress" : "badge" }, opts.badge) : null,
+      opts.badge ? h("div", { class: opts.progress !== undefined ? "episode-badge above-progress" : "episode-badge" }, opts.badge) : null,
       opts.progress !== undefined ? h("div", { class: "progress" }, h("div", { style: { width: `${Math.max(3, Math.min(100, opts.progress * 100))}%` } })) : null,
       opts.favorite ? h("div", { class: "fav" }, icon("star", 18)) : null,
     ),
