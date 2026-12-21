@@ -65,7 +65,8 @@ That's it — channels, movies and series are sorted automatically. İyi seyirle
 - **Every common source:** M3U / M3U8 over HTTP(S), local `.m3u` files and Xtream Codes (`get.php` links are understood too).
 - **Smart library:** content is split into *Live TV*, *Movies* and *Series*; episodes (`S01E02`, `1x02`, `Sezon 1 Bölüm 2`…) are grouped into shows and seasons.
 - **Apple TV–style UI:** featured hero, poster shelves, category column with search, sort options, generated artwork when a logo is missing.
-- **Favorites, history and resume** — continue a movie or episode exactly where you left it.
+- **Favorites, history and resume** — continue a movie or episode exactly where you left it; series cards show
+  the last watched episode (`S02E04`) and how far into it you got.
 - **Plays almost anything:** HLS, MPEG-TS, MP4, MKV, HEVC, AC3… (libVLC + AVFoundation on macOS, the TV's hardware decoder on webOS, Samsung AVPlay on Tizen).
 - **macOS extras:** mini player (always on top), multiview (up to 4 channels), ⌘K quick search, notch "live island", menu-bar controls, widgets, Siri & Shortcuts, Spotlight, sleep timer, trackpad gestures, AirPlay.
 - **TV extras (webOS & Tizen):** designed for the LG Magic Remote, the Samsung Smart Remote and normal remotes (arrows, OK, Back, CH±, color keys), large-playlist friendly virtual grids, settings that survive app updates.

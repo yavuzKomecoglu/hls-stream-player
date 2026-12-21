@@ -1,0 +1,236 @@
+<!doctype html>
+<!--
+  Promo cover template. Rendered to PNG by scripts/render-covers.sh:
+    cover.html?layout=hero|social|square|features&lang=en|tr
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<title>HLS Stream Player cover</title>
+<style>
+  :root {
+    --bg: #060816;
+    --ink: #f5f6ff;
+    --muted: #a7acc8;
+    --line: rgba(255,255,255,.12);
+    --grad: linear-gradient(100deg, #2fd6ff 0%, #5b6bff 30%, #c04dff 58%, #ff5f8f 80%, #ffb547 100%);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--ink); overflow: hidden;
+    font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased; }
+  .canvas { position: relative; overflow: hidden; background: var(--bg); }
+
+  /* background glows taken from the app icon */
+  .glow { position: absolute; border-radius: 50%; filter: blur(120px); opacity: .55; pointer-events: none; }
+  .g1 { background: #1aa7ff; } .g2 { background: #7a2cff; } .g3 { background: #ff4d6d; } .g4 { background: #ff9d2e; }
+  .grid { position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 64px 64px; opacity: .18;
+    -webkit-mask-image: radial-gradient(ellipse at 30% 40%, #000 0%, transparent 70%); }
+
+  .brand { display: flex; align-items: center; }
+  .brand img { border-radius: 22%; box-shadow: 0 20px 60px rgba(120,60,255,.45); }
+  .name { font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+  .tagline { font-weight: 800; letter-spacing: -.03em; line-height: 1.04; }
+  .tagline .hl { background: var(--grad); -webkit-background-clip: text; color: transparent; }
+  .sub { color: var(--muted); line-height: 1.4; }
+  .chips { display: flex; flex-wrap: wrap; }
+  .chip { display: inline-flex; align-items: center; border: 1px solid rgba(255,255,255,.18);
+    background: rgba(255,255,255,.06); border-radius: 999px; font-weight: 600; white-space: nowrap; }
+  .chip .dot { border-radius: 50%; background: var(--grad); }
+  .chip.soon { color: var(--muted); border-style: dashed; }
+  .pills { display: flex; flex-wrap: wrap; color: var(--muted); font-weight: 600; }
+  .pills span::before { content: "✓"; margin-right: .45em; background: var(--grad); -webkit-background-clip: text; color: transparent; font-weight: 900; }
+  .url { color: var(--muted); font-weight: 600; letter-spacing: .01em; }
+  .url b { color: var(--ink); }
+
+  /* device mockups */
+  .mac { position: absolute; border-radius: 14px; overflow: hidden; background: #111;
+    border: 1px solid rgba(255,255,255,.18);
+    box-shadow: 0 40px 100px rgba(0,0,0,.7), 0 0 0 1px rgba(0,0,0,.6); }
+  .mac img, .tv-screen img, .card img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+  .tv { position: absolute; }
+  .tv-screen { position: relative; background: #000; border: 10px solid #0b0b0f; border-radius: 10px; overflow: hidden;
+    box-shadow: 0 50px 120px rgba(0,0,0,.75), 0 0 0 1px rgba(255,255,255,.14); aspect-ratio: 16 / 9; }
+  .tv-stand { margin: 0 auto; width: 34%; height: 18px; background: linear-gradient(#26262e, #111116);
+    border-radius: 0 0 8px 8px; }
+  .tv-label, .mac-label { position: absolute; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--muted); font-size: 13px; }
+
+  /* ---------------- hero 1920x1080 ---------------- */
+  .hero { width: 1920px; height: 1080px; }
+  .hero .g1 { width: 700px; height: 700px; left: -200px; top: -200px; }
+  .hero .g2 { width: 900px; height: 900px; left: 900px; top: 100px; }
+  .hero .g3 { width: 500px; height: 500px; left: 1500px; top: 650px; opacity: .35; }
+  .hero .g4 { width: 400px; height: 400px; left: 700px; top: 800px; opacity: .25; }
+  .hero .copy { position: absolute; left: 110px; top: 150px; width: 760px; }
+  .hero .brand img { width: 112px; height: 112px; }
+  .hero .brand .name { font-size: 46px; margin-left: 28px; }
+  .hero .tagline { font-size: 82px; margin-top: 64px; }
+  .hero .sub { font-size: 27px; margin-top: 30px; max-width: 680px; }
+  .hero .chips { gap: 14px; margin-top: 46px; }
+  .hero .chip { font-size: 22px; padding: 12px 22px; gap: 12px; }
+  .hero .chip .dot { width: 10px; height: 10px; }
+  .hero .pills { gap: 12px 30px; font-size: 22px; margin-top: 34px; }
+  .hero .url { position: absolute; left: 110px; bottom: 70px; font-size: 22px; }
+  .hero .tv { left: 960px; top: 150px; width: 900px; }
+  .hero .mac { left: 930px; top: 590px; width: 600px; aspect-ratio: 1600 / 1011; }
+
+  /* ---------------- social 1280x640 (GitHub / Reddit / OG) ---------------- */
+  .social { width: 1280px; height: 640px; }
+  .social .g1 { width: 500px; height: 500px; left: -180px; top: -200px; }
+  .social .g2 { width: 650px; height: 650px; left: 600px; top: 40px; }
+  .social .g3 { width: 380px; height: 380px; left: 1000px; top: 420px; opacity: .35; }
+  .social .copy { position: absolute; left: 64px; top: 64px; width: 560px; }
+  .social .brand img { width: 72px; height: 72px; }
+  .social .brand .name { font-size: 32px; margin-left: 18px; }
+  .social .tagline { font-size: 52px; margin-top: 40px; }
+  .social .sub { font-size: 19px; margin-top: 18px; }
+  .social .chips { gap: 10px; margin-top: 30px; }
+  .social .chip { font-size: 16px; padding: 8px 15px; gap: 9px; }
+  .social .chip .dot { width: 8px; height: 8px; }
+  .social .url { position: absolute; left: 64px; bottom: 44px; font-size: 16px; }
+  .social .tv { left: 680px; top: 80px; width: 560px; }
+  .social .tv-screen { border-width: 7px; }
+  .social .tv-stand { height: 12px; }
+  .social .mac { left: 650px; top: 370px; width: 370px; aspect-ratio: 1600 / 1011; border-radius: 10px; }
+
+  /* ---------------- square 1080x1080 ---------------- */
+  .square { width: 1080px; height: 1080px; }
+  .square .g1 { width: 600px; height: 600px; left: -200px; top: -200px; }
+  .square .g2 { width: 700px; height: 700px; left: 400px; top: 450px; }
+  .square .g3 { width: 400px; height: 400px; left: 750px; top: -100px; opacity: .35; }
+  .square .copy { position: absolute; left: 0; right: 0; top: 70px; text-align: center; }
+  .square .brand { justify-content: center; }
+  .square .brand img { width: 84px; height: 84px; }
+  .square .brand .name { font-size: 36px; margin-left: 20px; }
+  .square .tagline { font-size: 62px; margin-top: 40px; }
+  .square .chips { justify-content: center; gap: 10px; margin-top: 30px; }
+  .square .chip { font-size: 18px; padding: 9px 17px; gap: 10px; }
+  .square .chip .dot { width: 9px; height: 9px; }
+  .square .tv { left: 150px; top: 490px; width: 840px; }
+  .square .mac { left: 60px; top: 700px; width: 470px; aspect-ratio: 1600 / 1011; }
+  .square .url { position: absolute; left: 0; right: 0; bottom: 36px; text-align: center; font-size: 18px; }
+  .square .pills { position: absolute; right: 70px; top: 790px; flex-direction: column; gap: 12px; font-size: 20px;
+    padding: 22px 26px; border-radius: 18px; background: rgba(6,8,22,.72); border: 1px solid var(--line);
+    backdrop-filter: blur(12px); }
+
+  /* ---------------- features 1920x1080 ---------------- */
+  .features { width: 1920px; height: 1080px; }
+  .features .g1 { width: 700px; height: 700px; left: -250px; top: -250px; }
+  .features .g2 { width: 800px; height: 800px; left: 600px; top: 500px; opacity: .4; }
+  .features .g3 { width: 600px; height: 600px; left: 1450px; top: -150px; opacity: .35; }
+  .features .head { position: absolute; left: 110px; right: 110px; top: 84px; display: flex; align-items: center; justify-content: space-between; }
+  .features .brand img { width: 76px; height: 76px; }
+  .features .brand .name { font-size: 34px; margin-left: 20px; }
+  .features .chips { gap: 12px; }
+  .features .chip { font-size: 18px; padding: 9px 18px; gap: 10px; }
+  .features .chip .dot { width: 9px; height: 9px; }
+  .features .tagline { position: absolute; left: 110px; top: 210px; font-size: 64px; }
+  .features .cards { position: absolute; left: 110px; right: 110px; top: 360px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; }
+  .card { border-radius: 18px; overflow: hidden; background: rgba(255,255,255,.04); border: 1px solid var(--line);
+    box-shadow: 0 30px 80px rgba(0,0,0,.55); }
+  .card .shot { aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--line); }
+  .card .txt { padding: 24px 28px 28px; }
+  .card h3 { font-size: 30px; font-weight: 800; letter-spacing: -.01em; }
+  .card p { color: var(--muted); font-size: 20px; line-height: 1.4; margin-top: 8px; }
+  .features .pills { position: absolute; left: 110px; right: 110px; bottom: 74px; justify-content: space-between; font-size: 22px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const T = {
+  en: {
+    tagline: 'Your playlists.<br><span class="hl">Beautifully played.</span>',
+    taglineShort: 'Your playlists.<br><span class="hl">Beautifully played.</span>',
+    sub: 'A free, open-source player for M3U / M3U8 playlists and Xtream Codes, with an Apple TV–style interface for Live TV, Movies and Series.',
+    soon: 'iOS · Apple TV · Android TV soon',
+    pills: ['Free & open source', 'No ads', 'No accounts', 'No tracking', 'Older TVs (2018+)'],
+    featTitle: 'Live TV, Movies and Series, <span class="hl">sorted automatically.</span>',
+    cards: [
+      ['live-tv', 'Live TV', 'Channel groups, logos, favorites and quick channel switching with CH ± on your remote.'],
+      ['movies', 'Movies', 'Poster shelves, details, sorting and resume where you left off.'],
+      ['series', 'Series', 'Episodes grouped into shows and seasons — S01E02, 1x02 and more.'],
+    ],
+    featPills: ['M3U / M3U8 & Xtream Codes', 'HLS · TS · MP4 · MKV · HEVC', 'Favorites, history & resume', 'English & Turkish', 'Private by design'],
+  },
+  tr: {
+    tagline: 'Senin listen.<br><span class="hl">Göz alıcı izleme.</span>',
+    taglineShort: 'Senin listen.<br><span class="hl">Göz alıcı izleme.</span>',
+    sub: 'M3U / M3U8 listeleri ve Xtream Codes için ücretsiz, açık kaynak oynatıcı. Canlı TV, Filmler ve Diziler için Apple TV tarzı arayüz.',
+    soon: 'iOS · Apple TV · Android TV yakında',
+    pills: ['Ücretsiz & açık kaynak', 'Reklam yok', 'Hesap yok', 'Takip yok', 'Eski TV\'ler (2018+)'],
+    featTitle: 'Canlı TV, Filmler ve Diziler <span class="hl">otomatik düzenlenir.</span>',
+    cards: [
+      ['live-tv', 'Canlı TV', 'Kanal grupları, logolar, favoriler ve kumandadaki CH ± ile hızlı kanal geçişi.'],
+      ['movies', 'Filmler', 'Afiş rafları, detaylar, sıralama ve kaldığın yerden devam.'],
+      ['series', 'Diziler', 'Bölümler dizi ve sezonlara göre gruplanır — S01E02, 1x02, Sezon 1 Bölüm 2…'],
+    ],
+    featPills: ['M3U / M3U8 & Xtream Codes', 'HLS · TS · MP4 · MKV · HEVC', 'Favoriler, geçmiş & devam et', 'Türkçe & İngilizce', 'Gizlilik öncelikli'],
+  },
+};
+
+const q = new URLSearchParams(location.search);
+const layout = q.get('layout') || 'hero';
+const lang = q.get('lang') === 'tr' ? 'tr' : 'en';
+const t = T[lang];
+const shots = `../../screenshots/${lang}/`;
+const icon = '../../../macos/Resources/AppIcon-1024.png';
+
+const brand = `<div class="brand"><img src="${icon}" alt=""><div class="name">HLS Stream Player</div></div>`;
+const platforms = (soon) => `<div class="chips">
+  <span class="chip"><span class="dot"></span>macOS</span>
+  <span class="chip"><span class="dot"></span>LG webOS</span>
+  <span class="chip"><span class="dot"></span>Samsung Tizen</span>
+  ${soon ? `<span class="chip soon">${t.soon}</span>` : ''}
+</div>`;
+const pills = (list) => `<div class="pills">${list.map(p => `<span>${p}</span>`).join('')}</div>`;
+const url = `<div class="url">github.com/<b>yavuzKomecoglu/hls-stream-player</b></div>`;
+const glows = `<div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div><div class="glow g4"></div><div class="grid"></div>`;
+const tv = (shot) => `<div class="tv"><div class="tv-screen"><img src="${shots}${shot}" alt=""></div><div class="tv-stand"></div></div>`;
+const mac = (shot) => `<div class="mac"><img src="${shots}${shot}" alt=""></div>`;
+
+let html = '';
+if (layout === 'hero') {
+  html = `${glows}
+    <div class="copy">${brand}
+      <div class="tagline">${t.tagline}</div>
+      <div class="sub">${t.sub}</div>
+      ${platforms(true)}
+      ${pills(t.pills)}
+    </div>
+    ${tv('webos-home.jpg')}${mac('macos-movies.jpg')}${url}`;
+} else if (layout === 'social') {
+  html = `${glows}
+    <div class="copy">${brand}
+      <div class="tagline">${t.taglineShort}</div>
+      <div class="sub">${t.sub}</div>
+      ${platforms(false)}
+    </div>
+    ${tv('webos-home.jpg')}${mac('macos-movies.jpg')}${url}`;
+} else if (layout === 'square') {
+  html = `${glows}
+    <div class="copy">${brand}
+      <div class="tagline">${t.taglineShort}</div>
+      ${platforms(false)}
+    </div>
+    ${tv('webos-home.jpg')}${mac('macos-series.jpg')}
+    ${pills(t.pills.slice(0, 4))}${url}`;
+} else if (layout === 'features') {
+  html = `${glows}
+    <div class="head">${brand}${platforms(false)}</div>
+    <div class="tagline">${t.featTitle}</div>
+    <div class="cards">${t.cards.map(([id, h, p]) => `
+      <div class="card"><div class="shot"><img src="${shots}macos-${id}.jpg" alt=""></div>
+        <div class="txt"><h3>${h}</h3><p>${p}</p></div></div>`).join('')}</div>
+    ${pills(t.featPills)}`;
+}
+const root = document.getElementById('root');
+root.className = `canvas ${layout}`;
+root.innerHTML = html;
+document.documentElement.lang = lang;
+</script>
+</body>
+</html>
