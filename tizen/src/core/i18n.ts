@@ -194,6 +194,31 @@ export const EN: Record<string, Entry> = {
   "Doldur": "Fill",
   "Yakınlaştır": "Zoom",
   "Ses ve Altyazı": "Audio & Subtitles",
+
+  // Advanced Playback
+  "Yeniden bağlanılıyor… {0}": "Reconnecting… {0}",
+  "Yayın dondu.": "The stream froze.",
+  "Oynatma": "Playback",
+  "Gelişmiş Oynatma": "Advanced Playback",
+  "Değişiklikler bir sonraki yayında geçerli olur.": "Changes apply from the next stream on.",
+  "{0} sn": "{0} s",
+  "Otomatik yeniden bağlan": "Reconnect automatically",
+  "Açık": "On",
+  "Yayın kesilirse veya açılamazsa yeniden dener.": "Tries again when a stream drops or fails to open.",
+  "Deneme sayısı": "Number of attempts",
+  "Sınırsız": "Unlimited",
+  "Denemeler arası bekleme": "Delay between attempts",
+  "Donan canlı yayını yeniden başlat": "Restart a frozen live stream",
+  "Görüntü hata vermeden bu süre kadar donarsa yayına yeniden bağlanır.": "Reconnects when the picture stands still this long without an error.",
+  "Oynatma motoru": "Playback engine",
+  "Yerleşik (TV)": "Built-in (TV)",
+  "hls.js": "hls.js",
+  "HTML5 Video": "HTML5 Video",
+  "TV'nin kendi oynatıcısı; donanımla çözer. Önerilen.": "The TV's own player with hardware decoding. Recommended.",
+  "HLS (.m3u8) yayınlarını hls.js ile oynatır; diğer biçimler TV oynatıcısıyla açılır.": "Plays HLS (.m3u8) streams with hls.js; other formats open in the TV's player.",
+  "HTML5 video oynatıcısı; AVPlay'in açamadığı yayınlar için deneyin.": "The HTML5 video player; try it for streams AVPlay can't open.",
+  "Varsayılanlara Dön": "Reset to Defaults",
+  "Varsayılan ayarlar geri yüklendi": "Defaults restored",
 };
 
 let current: Language = "tr";

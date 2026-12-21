@@ -63,7 +63,8 @@ Trackpad: swipe horizontally to zap or seek, scroll vertically for volume, pinch
 
 ### Settings (⌘,)
 
-*General → Language* switches between System, Türkçe and English (takes effect after a restart). *Mac Features* turns the
+*General → Language* switches between System, Türkçe and English (takes effect after a restart). *Playback* holds the
+Advanced Playback options (see [below](#advanced-playback)). *Mac Features* turns the
 live island, menu bar icon, Spotlight indexing, widgets, new-episode checks and smart pause on or off. *About*
 shows the version.
 
@@ -242,6 +243,24 @@ left (TVs). Settings → *Playlists* lets you refresh or delete them.
 
 ---
 
+## Advanced Playback
+
+Optional settings for unstable streams; the defaults match how the player always behaved, so nothing changes unless
+you change it. On the TVs: *Settings → Playback → Advanced Playback*; on the Mac: *Settings (⌘,) → Playback*.
+Changes apply from the next stream on.
+
+| Setting | Choices | Default |
+| --- | --- | --- |
+| Reconnect automatically | On / Off — off shows the error straight away | On |
+| Number of attempts | 1, 3, 5, 10, Unlimited | 3 |
+| Delay between attempts | 1, 2, 3, 5, 10 s | 2 s |
+| Restart a frozen live stream | Off, 10, 20, 30 s — reconnects when the picture stands still that long without an error | Off |
+| Playback engine | Mac: Automatic / VLC / AVFoundation · webOS: Built-in (TV) / hls.js · Tizen: AVPlay / HTML5 Video | Automatic / Built-in / AVPlay |
+
+While reconnecting the player shows *Reconnecting… 2/5* under the spinner. On webOS, **hls.js** plays HLS (`.m3u8`)
+streams through the browser's Media Source Extensions instead of the TV's player, which can help with streams the
+TV's player drops; other formats still use the TV's player.
+
 ## FAQ & troubleshooting
 
 **Does the app come with channels?**
@@ -251,7 +270,12 @@ which contains public test streams and openly licensed films.
 **A stream doesn't play.**
 Check that the same URL plays in another player (VLC, Safari). Some providers require a specific User-Agent —
 set it on the playlist. On the TVs (webOS, Tizen) the TV's decoder is used, so a few codecs that macOS plays (e.g. some AC3 / DTS
-tracks on older TVs) may not be supported by the TV hardware.
+tracks on older TVs) may not be supported by the TV hardware. Trying the other engine in
+[Advanced Playback](#advanced-playback) can help.
+
+**A live channel keeps freezing or dropping.**
+In [Advanced Playback](#advanced-playback) turn on *Restart a frozen live stream* and raise the number of attempts
+(or choose Unlimited).
 
 **My playlist is huge and loads slowly.**
 The first load downloads and parses the whole list; after that it opens from the on-device cache and refreshes

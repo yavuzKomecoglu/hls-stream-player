@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### macOS · LG webOS TV · Samsung Tizen TV
+
+- **Advanced Playback settings** ([#4](https://github.com/yavuzKomecoglu/hls-stream-player/issues/4)), an optional
+  screen that leaves the default interface as it was (TV: Settings → Playback; Mac: Settings → Playback):
+  - turn automatic reconnection on or off, set the number of attempts (1 – 10 or unlimited) and the delay between
+    them (1 – 10 s);
+  - restart a live stream that freezes without an error (no progress for 10 / 20 / 30 s);
+  - choose the playback engine: **webOS** Built-in (TV) or **hls.js** (new), **Tizen** AVPlay or HTML5 Video,
+    **macOS** Automatic, VLC or AVFoundation.
+- The player shows *Reconnecting… 2/5* while it retries; "Try Again" after an error starts a fresh round.
+- Defaults keep the old behaviour (3 attempts, now 2 s apart instead of 1.5 / 3 / 4.5 s).
+- webOS: hls.js 1.7.5 ships as a separate file that is loaded only when that engine is chosen, so the app does not
+  grow for everyone else; it runs on webOS 4.x (Chromium 53) with a small `Object.entries` fallback.
+
 ## [1.1.0] — Samsung Tizen TV
 
 ### Samsung Tizen TV (new)

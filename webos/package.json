@@ -17,5 +17,8 @@
     "@webos-tools/cli": "3.2.5",
     "esbuild": "0.24.2",
     "typescript": "5.7.3"
+  },
+  "dependencies": {
+    "hls.js": "1.7.5"
   }
 }

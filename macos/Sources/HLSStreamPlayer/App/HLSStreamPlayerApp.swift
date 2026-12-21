@@ -108,6 +108,8 @@ struct HLSStreamPlayerApp: App {
                 SettingsView()
                     .environment(model)
                     .tabItem { Label("Playlist'ler", systemImage: "list.bullet.rectangle") }
+                PlaybackSettingsView()
+                    .tabItem { Label("Oynatma", systemImage: "play.rectangle") }
                 MacFeaturesSettings()
                     .tabItem { Label("Mac Özellikleri", systemImage: "macbook") }
                 SyncSettingsView(server: services.syncServer)

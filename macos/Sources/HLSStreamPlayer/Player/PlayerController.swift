@@ -96,6 +96,12 @@ final class PlayerController: NSObject {
     @ObservationIgnored private let av = AVPlayer()
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var retryCount = 0
+    /// Advanced Playback settings, read when an item is opened (changes apply from the next stream on).
+    @ObservationIgnored private var settings = PlaybackSettings.load()
+    @ObservationIgnored private var freeze = FreezeDetector(timeout: 0)
+    @ObservationIgnored private var retryPending = false
+    /// Shown under the spinner while reconnecting ("Reconnecting… 2/5").
+    private(set) var reconnectNote: String?
     @ObservationIgnored private var didStartPlaying = false
     @ObservationIgnored private var userPaused = false
     @ObservationIgnored private var triedFallback = false
@@ -155,9 +161,12 @@ final class PlayerController: NSObject {
         self.queue = queue.isEmpty ? [item] : queue
         retryCount = 0
         triedFallback = false
+        reconnectNote = nil
+        settings = PlaybackSettings.load()
+        freeze = FreezeDetector(timeout: TimeInterval(settings.freeze))
         lastSavedTime = startAt ?? 0
         appModel?.recordWatched(item)
-        start(item, startAt: startAt, engine: Self.preferredEngine(for: item))
+        start(item, startAt: startAt, engine: engine(for: item))
         notifyObservers()
     }
 
@@ -172,11 +181,23 @@ final class PlayerController: NSObject {
         return t.contains("HDR") || t.contains("DOLBY VISION") || t.contains("[DV]") || t.contains(" DV ")
     }
 
-    /// AVFoundation renders HDR10 / HLG / Dolby Vision in HDR on EDR displays; it only plays HLS and MP4-family files.
+    /// AVFoundation only plays HLS and MP4-family files.
+    static func avFoundationPlays(_ item: PlaylistItem) -> Bool {
+        ["m3u8", "mp4", "m4v", "mov"].contains(item.url.pathExtension.lowercased())
+    }
+
+    /// AVFoundation renders HDR10 / HLG / Dolby Vision in HDR on EDR displays.
     static func preferredEngine(for item: PlaylistItem) -> Engine {
-        guard looksHDR(item.name) else { return .vlc }
-        let ext = item.url.pathExtension.lowercased()
-        return ["m3u8", "mp4", "m4v", "mov"].contains(ext) ? .avFoundation : .vlc
+        looksHDR(item.name) && avFoundationPlays(item) ? .avFoundation : .vlc
+    }
+
+    /// The engine chosen in Settings › Playback, falling back to VLC for formats AVFoundation cannot play.
+    private func engine(for item: PlaylistItem) -> Engine {
+        switch settings.engine {
+        case .automatic: Self.preferredEngine(for: item)
+        case .vlc: .vlc
+        case .avFoundation: Self.avFoundationPlays(item) ? .avFoundation : .vlc
+        }
     }
 
     private func start(_ item: PlaylistItem, startAt: Double?, engine: Engine) {
@@ -190,6 +211,8 @@ final class PlayerController: NSObject {
         avGroups = [:]
         didStartPlaying = false
         userPaused = false
+        retryPending = false
+        freeze.reset(now: Date.timeIntervalSinceReferenceDate)
         state = .opening
 
         switch engine {
@@ -488,8 +511,23 @@ final class PlayerController: NSObject {
             tickAV()
         }
         if abs(time - lastSavedTime) > 15 { saveProgress() }
+        checkFreeze()
         tickSleepTimer()
         notifyObservers()
+    }
+
+    /// A live stream that stands still without an error (frozen picture, endless spinner) is reconnected.
+    private func checkFreeze() {
+        guard settings.freeze > 0, let current else { return }
+        let now = Date.timeIntervalSinceReferenceDate
+        let moving = switch state { case .opening, .buffering, .playing: true; default: false }
+        guard current.type == .live, moving, !userPaused, !retryPending else {
+            freeze.reset(now: now)
+            return
+        }
+        if freeze.check(position: time, now: now) {
+            handleFailure(String(localized: "Yayın dondu."), openFailed: !didStartPlaying)
+        }
     }
 
     private func tickSleepTimer() {
@@ -528,6 +566,7 @@ final class PlayerController: NSObject {
                 state = .playing
                 didStartPlaying = true
                 retryCount = 0
+                reconnectNote = nil
                 refreshTracks()
             }
         case .waitingToPlayAtSpecifiedRate:
@@ -556,6 +595,7 @@ final class PlayerController: NSObject {
             state = .playing
             didStartPlaying = true
             retryCount = 0
+            reconnectNote = nil
             refreshTracks()
         // VLC 4 emits transient "paused" events while re-syncing live HLS; only a user pause is a pause.
         case .paused: state = userPaused ? .paused : .buffering
@@ -597,19 +637,24 @@ final class PlayerController: NSObject {
             start(current, startAt: time > 0 ? time : nil, engine: engine == .vlc ? .avFoundation : .vlc)
             return
         }
-        if retryCount < 3 {
-            retryCount += 1
-            state = .buffering
-            onEvent?(.reconnecting)
-            let resumeAt = current.type == .live ? nil : time
-            let engine = self.engine
-            DispatchQueue.main.asyncAfter(deadline: .now() + Double(retryCount) * 1.5) { [weak self] in
-                guard let self, self.current?.id == current.id, self.state == .buffering else { return }
-                self.start(current, startAt: resumeAt, engine: engine)
-            }
-        } else {
+        guard let wait = settings.retryDelay(attempt: retryCount + 1) else {
+            reconnectNote = nil
             state = .error(message)
             onEvent?(.failed(message))
+            return
+        }
+        retryCount += 1
+        state = .buffering
+        retryPending = true
+        reconnectNote = settings.retries > 0
+            ? String(localized: "Yeniden bağlanılıyor… \(retryCount)/\(settings.retries)")
+            : String(localized: "Yeniden bağlanılıyor… \(retryCount)")
+        onEvent?(.reconnecting)
+        let resumeAt = current.type == .live ? nil : time
+        let engine = self.engine
+        DispatchQueue.main.asyncAfter(deadline: .now() + wait) { [weak self] in
+            guard let self, self.current?.id == current.id, self.state == .buffering else { return }
+            self.start(current, startAt: resumeAt, engine: engine)
         }
     }
 }

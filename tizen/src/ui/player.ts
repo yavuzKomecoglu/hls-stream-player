@@ -4,6 +4,7 @@ import { focus, focused, move } from "./nav.ts";
 import { episodeLabel, formatTime, popLayer, pushLayer, type Layer } from "./pages.ts";
 import { app } from "./state.ts";
 import { t } from "../core/i18n.ts";
+import { FreezeDetector, loadPlayback, retryDelay } from "../core/playback.ts";
 import { createEngine, type Fit } from "../platform/media.ts";
 import { KEY } from "../platform/tizen.ts";
 
@@ -16,7 +17,9 @@ type State = "opening" | "buffering" | "playing" | "paused" | "ended" | "error";
  * hardware decoding). Same controls and remote behaviour as the webOS app.
  */
 export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: number): void {
-  const media = createEngine();
+  // Advanced Playback settings are read when the player opens; changes apply to the next one.
+  const settings = loadPlayback();
+  const media = createEngine(settings.engine);
   const statusEl = h("div", { class: "player-status" });
   const top = h("div", { class: "player-top" });
   const timeEl = h("span"), remainEl = h("span");
@@ -34,8 +37,9 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
   let state: State = "opening";
   let controls = true;
   let sideOpen = false;
-  let hideTimer = 0, retryTimer = 0;
+  let hideTimer = 0, retryTimer = 0, freezeTimer = 0;
   let retries = 0, triedHls = false, started = false, userPaused = false;
+  const freeze = new FreezeDetector(settings.freeze * 1000);
 
   const isLive = () => current.type === "live" || !isFinite(media.duration) || media.duration <= 0;
   const index = () => list.findIndex((i) => i.id === current.id);
@@ -44,11 +48,14 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
     state = s;
     clear(statusEl);
     statusEl.className = `player-status ${s}`;
-    if (s === "opening" || s === "buffering") statusEl.appendChild(h("div", { class: "spinner" }));
+    if (s === "opening" || s === "buffering") {
+      statusEl.appendChild(h("div", { class: "spinner" }));
+      if (message) statusEl.appendChild(h("p", { class: "status-note" }, message));
+    }
     else if (s === "paused") statusEl.appendChild(icon("play", 64));
     else if (s === "error") {
       statusEl.appendChild(h("div", { class: "error-box" }, icon("warning", 48), h("p", null, message ?? t("Yayın açılamadı.")),
-        h("div", { class: "btn primary focusable", onclick: () => start(current, undefined) }, h("span", null, t("Tekrar Dene")))));
+        h("div", { class: "btn primary focusable", onclick: retry }, h("span", null, t("Tekrar Dene")))));
       showControls();
     }
     clear(playBtn);
@@ -83,6 +90,8 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
 
   function start(target: PlaylistItem, at: number | undefined, url = target.url) {
     clearTimeout(retryTimer);
+    retryTimer = 0;
+    freeze.reset(Date.now());
     started = false;
     userPaused = false;
     setState("opening");
@@ -103,7 +112,7 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
   function togglePause() {
     if (state === "playing" || state === "buffering") { userPaused = true; media.pause(); setState("paused"); }
     else if (state === "paused") { userPaused = false; media.play(); }
-    else if (state === "ended" || state === "error") start(current, undefined);
+    else if (state === "ended" || state === "error") retry();
     showControls();
   }
 
@@ -124,15 +133,28 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
       start(current, undefined, current.url.replace(/\.ts$/, ".m3u8"));
       return;
     }
-    if (retries < 3) {
-      retries++;
-      setState("buffering");
-      const at = current.type === "live" ? undefined : media.currentTime || undefined;
-      const url = media.url || current.url;
-      retryTimer = window.setTimeout(() => start(current, at, url), retries * 1500);
-    } else {
-      setState("error", message);
-    }
+    const wait = retryDelay(settings, retries + 1);
+    if (wait === null) { setState("error", message); return; }
+    retries++;
+    setState("buffering", t("Yeniden bağlanılıyor… {0}", settings.retries > 0 ? `${retries}/${settings.retries}` : retries));
+    const at = current.type === "live" ? undefined : media.currentTime || undefined;
+    const url = media.url || current.url;
+    retryTimer = window.setTimeout(() => start(current, at, url), wait);
+  }
+
+  /** "Try Again" after an error: a fresh round of reconnect attempts. */
+  function retry() {
+    retries = 0;
+    start(current, undefined);
+  }
+
+  // A live stream that stands still without an error (frozen picture, endless spinner) is reconnected.
+  if (settings.freeze > 0) {
+    freezeTimer = window.setInterval(() => {
+      const now = Date.now();
+      if (current.type !== "live" || userPaused || retryTimer || state === "error" || state === "paused" || state === "ended") { freeze.reset(now); return; }
+      if (freeze.check(media.currentTime, now)) failure(t("Yayın dondu."));
+    }, 1000);
   }
 
   function updateTime() {
@@ -297,6 +319,7 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
       saveProgress();
       clearTimeout(hideTimer);
       clearTimeout(retryTimer);
+      clearInterval(freezeTimer);
       document.removeEventListener("visibilitychange", onHidden);
       media.stop();
       document.body.classList.remove("native-video");

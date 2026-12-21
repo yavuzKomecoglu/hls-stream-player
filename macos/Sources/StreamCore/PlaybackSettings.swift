@@ -1,0 +1,91 @@
+import Foundation
+
+/// "Advanced Playback" settings: automatic reconnection, live-stream freeze detection and the playback engine.
+/// Same options and defaults as the TV apps (`src/core/playback.ts`); the defaults keep the player behaving as
+/// before these settings existed.
+public struct PlaybackSettings: Codable, Equatable, Sendable {
+    public enum Engine: String, Codable, CaseIterable, Sendable {
+        /// VLC, or AVFoundation for HDR titles it can play (the app's long-standing choice).
+        case automatic
+        case vlc
+        /// AVFoundation for the formats it plays (HLS, MP4 family); VLC for everything else.
+        case avFoundation
+    }
+
+    /// Retry after a stream error or freeze.
+    public var reconnect = true
+    /// Attempts before giving up; 0 = unlimited.
+    public var retries = 3
+    /// Seconds between attempts.
+    public var delay = 2
+    /// Seconds a live stream may stand still (no error) before reconnecting; 0 = off.
+    public var freeze = 0
+    public var engine = Engine.automatic
+
+    public static let retryChoices = [1, 3, 5, 10, 0]
+    public static let delayChoices = [1, 2, 3, 5, 10]
+    public static let freezeChoices = [0, 10, 20, 30]
+
+    public init() {}
+
+    public init(from decoder: Decoder) throws {
+        // Anything missing or out of range falls back to the default, so old or hand-edited values never break playback.
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = PlaybackSettings()
+        reconnect = (try? c.decodeIfPresent(Bool.self, forKey: .reconnect)) ?? d.reconnect
+        retries = Self.pick(try? c.decodeIfPresent(Int.self, forKey: .retries), Self.retryChoices, d.retries)
+        delay = Self.pick(try? c.decodeIfPresent(Int.self, forKey: .delay), Self.delayChoices, d.delay)
+        freeze = Self.pick(try? c.decodeIfPresent(Int.self, forKey: .freeze), Self.freezeChoices, d.freeze)
+        engine = (try? c.decodeIfPresent(Engine.self, forKey: .engine)) ?? d.engine
+    }
+
+    private static func pick(_ value: Int??, _ allowed: [Int], _ fallback: Int) -> Int {
+        guard let value = value ?? nil, allowed.contains(value) else { return fallback }
+        return value
+    }
+
+    /// Seconds to wait before reconnect `attempt` (1-based), or nil to give up and show the error.
+    public func retryDelay(attempt: Int) -> Double? {
+        guard reconnect, retries == 0 || attempt <= retries else { return nil }
+        return Double(delay)
+    }
+
+    // MARK: Storage
+
+    public static let defaultsKey = "playback.advanced"
+
+    public static func load(from defaults: UserDefaults = .standard) -> PlaybackSettings {
+        guard let data = defaults.data(forKey: defaultsKey) else { return PlaybackSettings() }
+        return (try? JSONDecoder().decode(PlaybackSettings.self, from: data)) ?? PlaybackSettings()
+    }
+
+    public func save(to defaults: UserDefaults = .standard) {
+        if let data = try? JSONEncoder().encode(self) { defaults.set(data, forKey: Self.defaultsKey) }
+    }
+}
+
+/// Notices a live stream that stands still without an error (the picture freezes or the spinner never ends):
+/// call `check` regularly while playback should be moving; it returns true once the position has not changed
+/// for `timeout` seconds.
+public struct FreezeDetector: Sendable {
+    public let timeout: TimeInterval
+    private var position: Double?
+    private var since: TimeInterval = 0
+
+    public init(timeout: TimeInterval) { self.timeout = timeout }
+
+    public mutating func reset(now: TimeInterval) {
+        position = nil
+        since = now
+    }
+
+    public mutating func check(position newPosition: Double, now: TimeInterval) -> Bool {
+        guard timeout > 0 else { return false }
+        if newPosition != position {
+            position = newPosition
+            since = now
+            return false
+        }
+        return now - since >= timeout
+    }
+}
