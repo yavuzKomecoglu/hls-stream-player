@@ -9,16 +9,10 @@ struct MovieButton: View {
 
     var body: some View {
         NavigationLink(value: Route.movie(item)) {
-            PosterCard(title: item.name, imageURL: item.logo, progress: progress, isFavorite: model.isFavorite(item))
+            PosterCard(title: item.name, imageURL: item.logo, progress: model.progressBar(for: item), isFavorite: model.isFavorite(item))
         }
         .buttonStyle(.plain)
         .contextMenu { ItemContextMenu(item: item, queue: [item][...]) }
-    }
-
-    private var progress: Double? {
-        guard let position = model.resumePosition(for: item) else { return nil }
-        // The duration is remembered once played; until then show a nominal bar so "in progress" is still visible.
-        return model.userState.progress(of: item) ?? (position > 0 ? 0.3 : nil)
     }
 }
 
@@ -28,7 +22,10 @@ struct SeriesButton: View {
 
     var body: some View {
         NavigationLink(value: Route.series(series)) {
-            PosterCard(title: series.name, imageURL: series.logo, subtitle: subtitle, isFavorite: model.isFavorite(series), placeholderIcon: "tv")
+            let progress = model.seriesProgress(for: series)
+            PosterCard(title: series.name, imageURL: series.logo, subtitle: subtitle,
+                       progress: progress.map { $0.fraction ?? 0.3 }, badge: progress?.episode.episodeCode,
+                       isFavorite: model.isFavorite(series), placeholderIcon: "tv")
         }
         .buttonStyle(.plain)
         .contextMenu {
@@ -99,7 +96,7 @@ struct HomePage: View {
                         Button { resume(item) } label: {
                             PosterCard(title: item.seriesName ?? item.name, imageURL: item.logo,
                                        subtitle: item.type == .series ? episodeLabel(item) : remaining(item),
-                                       progress: 0.35, placeholderIcon: item.type == .series ? "tv" : "film")
+                                       progress: model.progressBar(for: item), placeholderIcon: item.type == .series ? "tv" : "film")
                         }
                         .buttonStyle(.plain)
                     }
@@ -643,7 +640,7 @@ struct HistoryPage: View {
                         } label: {
                             PosterCard(title: item.seriesName ?? item.name, imageURL: item.logo,
                                        subtitle: item.type == .series ? episodeLabel(item) : nil,
-                                       progress: model.resumePosition(for: item) != nil ? 0.35 : nil,
+                                       progress: model.progressBar(for: item),
                                        placeholderIcon: item.type == .series ? "tv" : "film")
                         }
                         .buttonStyle(.plain)

@@ -65,7 +65,8 @@ Hepsi bu — kanallar, filmler ve diziler otomatik ayrılır. İyi seyirler! �
 - **Tüm yaygın kaynaklar:** HTTP(S) üzerinden M3U / M3U8, yerel `.m3u` dosyaları ve Xtream Codes (`get.php` linkleri de tanınır).
 - **Akıllı kütüphane:** içerik *Canlı TV*, *Filmler* ve *Diziler* olarak ayrılır; bölümler (`S01E02`, `1x02`, `Sezon 1 Bölüm 2`…) dizi ve sezonlara göre gruplanır.
 - **Apple TV tarzı arayüz:** öne çıkan içerik, afiş rafları, aranabilir kategori sütunu, sıralama seçenekleri, logo yoksa otomatik kapak.
-- **Favoriler, geçmiş ve kaldığın yerden devam.**
+- **Favoriler, geçmiş ve kaldığın yerden devam.** Dizi kartlarında son izlenen bölüm (`S02E04`) ve o bölümde
+  ne kadar ilerlediğin görünür.
 - **Neredeyse her formatı oynatır:** HLS, MPEG-TS, MP4, MKV, HEVC, AC3… (macOS'ta libVLC + AVFoundation, webOS'ta TV'nin donanım çözücüsü, Tizen'de Samsung AVPlay).
 - **macOS'a özel:** her zaman üstte mini oynatıcı, çoklu izleme (4 kanala kadar), ⌘K hızlı arama, çentik "canlı ada", menü çubuğu kontrolleri, widget'lar, Siri ve Kestirmeler, Spotlight, uyku zamanlayıcısı, trackpad hareketleri, AirPlay.
 - **TV'lere özel (webOS ve Tizen):** LG Magic Remote, Samsung Smart Remote ve normal kumandalar için tasarlandı (oklar, OK, Geri, CH±, renkli tuşlar), büyük listelerde akıcı ızgaralar, uygulama güncellemelerinde kaybolmayan ayarlar.

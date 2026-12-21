@@ -14,6 +14,8 @@ export interface PlaylistSource {
 export interface HistoryEntry {
   item: PlaylistItem;
   watchedAt: number;
+  /** Set once the item was played to the end (> 95 %); absent in old saves and while unfinished. */
+  finished?: boolean;
 }
 
 /** Per-playlist user state: favorites, watch history and resume positions. */
@@ -21,6 +23,8 @@ export interface UserState {
   favorites: Record<string, PlaylistItem>;
   history: HistoryEntry[];
   resume: Record<string, number>;
+  /** Durations reported by the player for items with a resume position (progress bars); absent in old saves. */
+  durations?: Record<string, number>;
 }
 
 export const emptyState = (): UserState => ({ favorites: {}, history: [], resume: {} });
@@ -38,11 +42,23 @@ export function recordWatched(s: UserState, item: PlaylistItem, now = Date.now()
   return { ...s, history: [{ item: plain(item), watchedAt: now }, ...s.history.filter((h) => h.item.url !== item.url)].slice(0, limit) };
 }
 
-/** Stores a resume position, dropping it when the item is (almost) finished. */
+/**
+ * Stores a resume position, dropping it when the item is (almost) finished. The item's history entry remembers
+ * whether it was finished, which a missing position alone cannot tell (it is also dropped for the first 30 s).
+ */
 export function withResume(s: UserState, seconds: number, duration: number, item: PlaylistItem): UserState {
   const resume = { ...s.resume };
-  if (seconds < 30 || (duration > 0 && seconds > duration * 0.95)) delete resume[item.url]; else resume[item.url] = seconds;
-  return { ...s, resume };
+  const durations = { ...s.durations };
+  const finished = duration > 0 && seconds > duration * 0.95;
+  if (seconds < 30 || finished) {
+    delete resume[item.url];
+    delete durations[item.url];
+  } else {
+    resume[item.url] = seconds;
+    if (duration > 0) durations[item.url] = duration;
+  }
+  const history = s.history.map((h) => (h.item.url !== item.url || !!h.finished === finished ? h : { ...h, finished: finished || undefined }));
+  return { ...s, resume, durations, history };
 }
 
 // localStorage (small JSON) ---------------------------------------------------------------

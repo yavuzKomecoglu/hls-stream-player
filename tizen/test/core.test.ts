@@ -110,6 +110,73 @@ test("user state", () => {
   assert.ok(toggleFavorite(s, item).favorites[item.url]);
 });
 
+import { episodeCode, seriesProgress } from "../src/core/progress.ts";
+import type { PlaylistItem, Series } from "../src/core/models.ts";
+import { UNCATEGORIZED } from "../src/core/models.ts";
+
+const ep = (season: number, episode: number | undefined, extra: Partial<PlaylistItem> = {}): PlaylistItem => ({
+  id: `http://h/${season}/${episode}`, name: `Show ${season}x${episode}`, url: `http://h/${season}/${episode}`, group: "Drama",
+  duration: -1, type: "series", seriesName: "Show", season, episode, ...extra,
+});
+const showOf = (episodes: PlaylistItem[], group = "Drama"): Series => ({
+  id: `${group}\u001fShow`, name: "Show", group,
+  seasons: Array.from(new Set(episodes.map((e) => e.season ?? 1))).sort((a, b) => a - b)
+    .map((n) => ({ number: n, episodes: episodes.filter((e) => (e.season ?? 1) === n) })),
+});
+/** Episode url + fraction: history copies carry a cleared search key, so whole items do not deep-equal. */
+const brief = (p?: { episode: PlaylistItem; fraction?: number }) => p && { url: p.episode.url, fraction: p.fraction };
+const watched = (item: PlaylistItem, seconds: number, duration: number, s = emptyState(), at = Date.now()) =>
+  withResume(recordWatched(s, item, at), seconds, duration, item);
+
+test("episode code", () => {
+  assert.equal(episodeCode(ep(2, 4)), "S02E04");
+  assert.equal(episodeCode(ep(12, 105)), "S12E105");
+  assert.equal(episodeCode(ep(3, undefined)), "S03");
+});
+
+test("series progress: in progress, durations and recency", () => {
+  assert.equal(seriesProgress(emptyState(), showOf([ep(1, 1)])), undefined);
+  // The issue's example: stopped 18 minutes into a 45-minute episode.
+  const s = watched(ep(2, 4), 18 * 60, 45 * 60);
+  assert.equal(s.durations![ep(2, 4).url], 2700);
+  const p = seriesProgress(s, showOf([ep(2, 3), ep(2, 4), ep(2, 5)]))!;
+  assert.equal(episodeCode(p.episode), "S02E04");
+  assert.ok(Math.abs(p.fraction! - 0.4) < 0.001);
+  // Unknown duration: no fraction (the card shows a nominal bar); the playlist duration is used when present.
+  assert.equal(seriesProgress(watched(ep(1, 2), 600, 0), showOf([ep(1, 2)]))!.fraction, undefined);
+  assert.equal(seriesProgress(watched(ep(1, 2, { duration: 1200 }), 300, 0), showOf([ep(1, 2)]))!.fraction, 0.25);
+  // The most recently watched episode wins.
+  const both = watched(ep(1, 2), 500, 1000, watched(ep(1, 1), 300, 1000, emptyState(), 100), 200);
+  assert.deepEqual(brief(seriesProgress(both, showOf([ep(1, 1), ep(1, 2)]))), { url: ep(1, 2).url, fraction: 0.5 });
+});
+
+test("series progress: finished episodes", () => {
+  const s = watched(ep(1, 9), 2700, 2700);
+  assert.equal(s.history[0].finished, true);
+  assert.equal(s.resume[ep(1, 9).url], undefined);
+  assert.deepEqual(brief(seriesProgress(s, showOf([ep(1, 9), ep(2, 1)]))), { url: ep(2, 1).url, fraction: 0 });
+  assert.equal(seriesProgress(s, showOf([ep(1, 9)])), undefined, "final episode finished: no label");
+  // Xtream series list their episodes only once opened.
+  const unopened: Series = { id: "xtream:42", name: "Show", group: "Drama", seasons: [], xtreamId: 42 };
+  assert.deepEqual(brief(seriesProgress(s, unopened)), { url: ep(1, 9).url, fraction: 1 });
+  // Seeking back clears it; a brief play shows the episode with an empty bar.
+  const back = withResume(s, 600, 2700, ep(1, 9));
+  assert.equal(back.history[0].finished, undefined);
+  assert.equal(seriesProgress(back, showOf([ep(1, 9), ep(2, 1)]))!.episode.url, ep(1, 9).url);
+  assert.deepEqual(brief(seriesProgress(watched(ep(1, 5), 10, 2700), showOf([ep(1, 5), ep(1, 6)]))), { url: ep(1, 5).url, fraction: 0 });
+  // The flag is plain JSON: unfinished entries do not carry it, and old saves without it still load.
+  assert.equal(JSON.stringify(back).indexOf("finished"), -1);
+  assert.equal(JSON.parse(JSON.stringify(s)).history[0].finished, true);
+});
+
+test("series progress: matching by series name and group", () => {
+  const other = watched(ep(1, 1, { group: "Comedy" }), 300, 1000);
+  assert.equal(seriesProgress(other, showOf([ep(1, 1)])), undefined);
+  assert.ok(seriesProgress(other, showOf([ep(1, 1)], "Comedy")));
+  const ungrouped = watched(ep(1, 1, { group: "" }), 300, 1000);
+  assert.ok(seriesProgress(ungrouped, showOf([ep(1, 1)], UNCATEGORIZED)));
+});
+
 test("large playlist performance", () => {
   let text = "#EXTM3U\n";
   for (let i = 0; i < 100_000; i++) text += `#EXTINF:-1 tvg-logo="http://l/${i}.png" group-title="G${i % 300}",Kanal ${i}\nhttp://h/u/p/${i}.ts\n`;

@@ -3,6 +3,7 @@ import type { PlaylistSource } from "../core/store.ts";
 import { getPref, setPref } from "../core/store.ts";
 import { LIVE_SORTS, SORT_TITLES, sortItems, sortSeries, VOD_SORTS, type ContentSort } from "../core/sorting.ts";
 import { parseCredentials } from "../core/xtream.ts";
+import { episodeCode } from "../core/progress.ts";
 import { applyAdaptive } from "./artwork.ts";
 import { attached, clear, h, icon } from "./dom.ts";
 import { filterCategories, type CategoryEntry } from "../core/categories.ts";
@@ -120,10 +121,11 @@ export function emptyArtwork(title: string, showTitle = true): HTMLElement {
   }, icon("imageOff", 48), showTitle ? h("span", null, title) : null);
 }
 
-export function posterCard(title: string, image: string | undefined, opts: { subtitle?: string; progress?: number; favorite?: boolean; glyph?: string } = {}): HTMLElement {
+export function posterCard(title: string, image: string | undefined, opts: { subtitle?: string; progress?: number; badge?: string; favorite?: boolean; glyph?: string } = {}): HTMLElement {
   return h("div", { class: "card poster focusable" },
     h("div", { class: "art" },
       img(image, "img", () => emptyArtwork(title), POSTER),
+      opts.badge ? h("div", { class: opts.progress !== undefined ? "badge above-progress" : "badge" }, opts.badge) : null,
       opts.progress !== undefined ? h("div", { class: "progress" }, h("div", { style: { width: `${Math.max(3, Math.min(100, opts.progress * 100))}%` } })) : null,
       opts.favorite ? h("div", { class: "fav" }, icon("star", 18)) : null,
     ),
@@ -143,9 +145,8 @@ function channelCard(item: PlaylistItem): HTMLElement {
 }
 
 function movieCard(item: PlaylistItem): HTMLElement {
-  const pos = app.resumePosition(item);
   return onSelect(
-    posterCard(item.name, item.logo, { progress: pos !== undefined ? (item.duration > 0 ? pos / item.duration : 0.3) : undefined, favorite: app.isFavorite(item) }),
+    posterCard(item.name, item.logo, { progress: app.progressBar(item), favorite: app.isFavorite(item) }),
     () => pushMovieDetail(item), favoriteToggle(item),
   );
 }
@@ -153,8 +154,13 @@ function movieCard(item: PlaylistItem): HTMLElement {
 function seriesCard(show: Series): HTMLElement {
   const subtitle = show.seasons.length ? `${t("{0} sezon", show.seasons.length)} · ${t("{0} bölüm", show.seasons.reduce((n, s) => n + s.episodes.length, 0))}`
     : [show.year, rating(show.rating)].filter(Boolean).join(" · ") || undefined;
+  const progress = app.seriesProgress(show);
   return onSelect(
-    posterCard(show.name, show.logo, { subtitle, favorite: app.isSeriesFavorite(show), glyph: "tv" }),
+    posterCard(show.name, show.logo, {
+      subtitle, favorite: app.isSeriesFavorite(show), glyph: "tv",
+      progress: progress ? (progress.fraction !== undefined ? progress.fraction : 0.3) : undefined,
+      badge: progress ? episodeCode(progress.episode) : undefined,
+    }),
     () => pushSeriesDetail(show),
     () => { app.toggleSeriesFavorite(show); toast(app.isSeriesFavorite(show) ? t("Favorilere eklendi") : t("Favorilerden çıkarıldı")); },
   );
@@ -427,7 +433,7 @@ function homePage(page: HTMLElement, lib: Library): void {
   const shelves: (() => HTMLElement)[] = [];
   const cw = app.continueWatching;
   if (cw.length) shelves.push(() => shelf(t("İzlemeye Devam Et"), cw.map((item) => onSelect(
-    posterCard(item.seriesName ?? item.name, item.logo, { subtitle: item.type === "series" ? episodeLabel(item) : undefined, progress: 0.35, glyph: item.type === "series" ? "tv" : "film" }),
+    posterCard(item.seriesName ?? item.name, item.logo, { subtitle: item.type === "series" ? episodeLabel(item) : undefined, progress: app.progressBar(item), glyph: item.type === "series" ? "tv" : "film" }),
     () => openPlayer(item, app.seasonOf(item)?.episodes ?? [item], app.resumePosition(item)),
   ))));
   const recent = app.recentChannels;
@@ -716,7 +722,7 @@ function historyPage(page: HTMLElement): void {
   const ch = items.filter((i) => i.type === "live"), vod = items.filter((i) => i.type !== "live");
   if (ch.length) page.appendChild(shelf(t("Kanallar"), ch.map((i) => channelButton(i, ch))));
   if (vod.length) page.appendChild(shelf(t("Filmler ve Bölümler"), vod.map((item) => onSelect(
-    posterCard(item.seriesName ?? item.name, item.logo, { subtitle: item.type === "series" ? episodeLabel(item) : undefined, progress: app.resumePosition(item) !== undefined ? 0.35 : undefined, glyph: item.type === "series" ? "tv" : "film" }),
+    posterCard(item.seriesName ?? item.name, item.logo, { subtitle: item.type === "series" ? episodeLabel(item) : undefined, progress: app.progressBar(item), glyph: item.type === "series" ? "tv" : "film" }),
     () => openPlayer(item, app.seasonOf(item)?.episodes ?? [item], app.resumePosition(item)),
   ))));
 }
@@ -904,9 +910,9 @@ export function pushSeriesDetail(series: Series): void {
 function renderSeries(page: HTMLElement, show: Series): void {
   clear(page);
   const all = show.seasons.reduce((acc, s) => acc.concat(s.episodes), [] as PlaylistItem[]);
-  const keys = new Set(all.map((e) => e.url));
-  const last = app.user.history.find((h) => keys.has(h.item.url));
-  const next = (last && all.find((e) => e.url === last.item.url)) ?? all[0];
+  // Where the series card says the viewer left off (the next episode after a finished one), or the first episode.
+  const last = app.seriesProgress(show);
+  const next = (last && all.find((e) => e.url === last.episode.url)) ?? all[0];
   const play = (ep: PlaylistItem) => openPlayer(ep, show.seasons.find((s) => s.episodes.indexOf(ep) >= 0)?.episodes ?? [ep], app.resumePosition(ep));
 
   const top = h("div", { class: "series-hero", "data-reveal": true },
@@ -955,12 +961,12 @@ function renderSeries(page: HTMLElement, show: Series): void {
 function episodeCard(ep: PlaylistItem, show: Series): HTMLElement {
   let title = ep.name.startsWith(show.name) ? ep.name.substring(show.name.length) : ep.name;
   title = title.replace(/^[\s\-–|:.]+/, "").replace(/^S\d{1,3}\s*E\d{1,4}/i, "").replace(/^[\s\-–|:.]+/, "").trim() || t("Bölüm {0}", ep.episode ?? 0);
-  const pos = app.resumePosition(ep);
+  const progress = app.progressBar(ep);
   return h("div", { class: "card episode focusable" },
     h("div", { class: "art" },
       img(ep.logo ?? show.backdrop ?? show.logo, "img", () => emptyArtwork(show.name, false), EPISODE),
       h("div", { class: "play-glyph" }, icon("play", 36)),
-      pos !== undefined ? h("div", { class: "progress" }, h("div", { style: { width: `${ep.duration > 0 ? Math.min(100, (pos / ep.duration) * 100) : 35}%` } })) : null,
+      progress !== undefined ? h("div", { class: "progress" }, h("div", { style: { width: `${Math.max(3, Math.min(100, progress * 100))}%` } })) : null,
     ),
     h("div", { class: "eyebrow small" }, t("BÖLÜM {0}", ep.episode ?? "")),
     h("div", { class: "title strong" }, title),
