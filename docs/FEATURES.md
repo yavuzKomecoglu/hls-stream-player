@@ -34,6 +34,7 @@ share the same design language, playlist engine and library logic; each adds wha
 | Sort options per section: provider order, date added, A→Z, Z→A, plus year and rating for movies & series | ✅ | ✅ | ✅ |
 | Favorites and watch history | ✅ | ✅ | ✅ |
 | Resume movies and episodes where you stopped | ✅ | ✅ | ✅ |
+| Series cards show where you left off: last watched episode (`S02E04`) and a progress bar through it; the next episode once it is finished | ✅ | ✅ | ✅ |
 | Generated artwork (initials or colored poster) when a logo is missing — same colors on every platform | ✅ | ✅ | ✅ |
 
 ## Player

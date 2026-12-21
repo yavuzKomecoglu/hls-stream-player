@@ -129,6 +129,8 @@ struct PosterCard: View {
     let imageURL: URL?
     var subtitle: String?
     var progress: Double?
+    /// Small label above the progress bar, e.g. the last watched episode ("S02E04").
+    var badge: String?
     var isFavorite = false
     var placeholderIcon = "film"
 
@@ -142,8 +144,21 @@ struct PosterCard: View {
                 .overlay {
                     CachedImage(url: imageURL, adaptive: true) { EmptyArtwork(title: title) }
                 }
-                .overlay(alignment: .bottom) {
-                    if let progress { ProgressStrip(progress: progress).padding(10) }
+                .overlay(alignment: .bottomLeading) {
+                    if progress != nil || badge != nil {
+                        VStack(alignment: .leading, spacing: 6) {
+                            if let badge {
+                                Text(badge)
+                                    .font(.system(size: 11, weight: .bold).monospacedDigit())
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 2)
+                                    .background(.black.opacity(0.65), in: RoundedRectangle(cornerRadius: 4))
+                            }
+                            if let progress { ProgressStrip(progress: progress) }
+                        }
+                        .padding(10)
+                    }
                 }
             .clipShape(RoundedRectangle(cornerRadius: Theme.cardRadius))
             .overlay(alignment: .topTrailing) {
@@ -178,7 +193,7 @@ struct ProgressStrip: View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(.white.opacity(0.3))
-                Capsule().fill(.white).frame(width: geo.size.width * min(max(progress, 0.03), 1))
+                Capsule().fill(Theme.accent).frame(width: geo.size.width * min(max(progress, 0.03), 1))
             }
         }
         .frame(height: 4)

@@ -28,6 +28,9 @@ public struct PlaylistSource: Identifiable, Codable, Hashable, Sendable {
 public struct HistoryEntry: Codable, Hashable, Sendable {
     public var item: PlaylistItem
     public var watchedAt: Date
+    /// True once the item was played to the end (> 95 %); nil while unfinished. Optional for old files,
+    /// and older app versions simply ignore it.
+    public var finished: Bool? = nil
 }
 
 /// Per-playlist user state: favorites, watch history and resume positions.
@@ -52,9 +55,15 @@ public struct UserState: Codable, Sendable {
         if history.count > limit { history.removeLast(history.count - limit) }
     }
 
-    /// Stores a resume position, dropping it when the item is (almost) finished.
+    /// Stores a resume position, dropping it when the item is (almost) finished. The item's history entry
+    /// remembers whether it was finished, which a missing position alone cannot tell (it is also dropped
+    /// for the first 30 seconds).
     public mutating func setResumePosition(_ seconds: Double, duration: Double, for item: PlaylistItem) {
-        if seconds < 30 || (duration > 0 && seconds > duration * 0.95) {
+        let finished = duration > 0 && seconds > duration * 0.95
+        if let index = history.firstIndex(where: { $0.item.stateKey == item.stateKey }) {
+            history[index].finished = finished ? true : nil
+        }
+        if seconds < 30 || finished {
             resumePositions.removeValue(forKey: item.stateKey)
             durations?.removeValue(forKey: item.stateKey)
         } else {

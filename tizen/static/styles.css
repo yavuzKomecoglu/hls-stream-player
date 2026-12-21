@@ -138,7 +138,11 @@ body { background: radial-gradient(ellipse 1400px 700px at 50% 0, rgba(42, 46, 6
 .initials { font-size: 40px; font-weight: 700; color: var(--text3); }
 .fav { position: absolute; right: 10px; top: 10px; color: #ffd60a; background: rgba(0, 0, 0, 0.5); border-radius: 50%; padding: 5px; }
 .progress { position: absolute; left: 14px; right: 14px; bottom: 14px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.3); }
-.progress div { height: 6px; border-radius: 3px; background: #fff; }
+.progress div { height: 6px; border-radius: 3px; background: var(--accent); }
+/* Last watched episode ("S02E04") on series cards, sitting just above the progress bar. */
+.badge { position: absolute; left: 14px; bottom: 14px; padding: 3px 10px; border-radius: 6px; background: rgba(0, 0, 0, 0.7);
+  font-size: 20px; font-weight: 700; line-height: 26px; letter-spacing: 0.5px; color: #fff; }
+.badge.above-progress { bottom: 30px; }
 .see-all { width: 220px; }
 .see-all .art { width: 220px; height: 330px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text2); font-size: 22px; font-weight: 600; }
 .see-all.wide .art { width: 320px; height: 180px; }

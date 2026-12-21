@@ -247,19 +247,16 @@ struct SeriesEpisodesView: View {
         }
     }
 
-    /// The most recently watched episode of this show (to resume), or the first episode.
+    /// Where the series card says the viewer left off (the next episode after a finished one), or the first episode.
     private var nextEpisode: PlaylistItem? {
         let episodes = series.allEpisodes
-        if let last = model.userState.history.first(where: { entry in episodes.contains { $0.stateKey == entry.item.stateKey } }) {
-            return episodes.first { $0.stateKey == last.item.stateKey }
+        if let key = model.seriesProgress(for: series)?.episode.stateKey, let episode = episodes.first(where: { $0.stateKey == key }) {
+            return episode
         }
         return episodes.first
     }
 
-    private var hasProgress: Bool {
-        let keys = Set(series.allEpisodes.map(\.stateKey))
-        return model.userState.history.contains { keys.contains($0.item.stateKey) }
-    }
+    private var hasProgress: Bool { model.seriesProgress(for: series) != nil }
 
     private func play(_ episode: PlaylistItem, in season: Season) {
         startPlayback(episode, in: season.episodes, at: model.resumePosition(for: episode))
@@ -290,8 +287,8 @@ struct EpisodeCard: View {
                         .background(.white, in: Circle())
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                if let position = model.resumePosition(for: episode) {
-                    ProgressStrip(progress: episode.duration > 0 ? position / Double(episode.duration) : 0.35).padding(10)
+                if let progress = model.progressBar(for: episode) {
+                    ProgressStrip(progress: progress).padding(10)
                 }
                 if player.current?.id == episode.id { LiveBadge(text: String(localized: "OYNATILIYOR")).padding(10).frame(maxHeight: .infinity, alignment: .top) }
             }

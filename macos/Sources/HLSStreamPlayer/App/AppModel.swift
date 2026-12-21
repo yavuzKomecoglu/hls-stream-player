@@ -221,6 +221,19 @@ final class AppModel {
 
     func resumePosition(for item: PlaylistItem) -> Double? { userState.resumePositions[item.stateKey] }
 
+    /// Bar fill for a movie / episode with a saved position; a nominal bar until its duration is known.
+    func progressBar(for item: PlaylistItem) -> Double? {
+        guard resumePosition(for: item) != nil else { return nil }
+        return userState.progress(of: item) ?? 0.3
+    }
+
+    /// Where the viewer left off in a series: the episode label and bar on its card.
+    func seriesProgress(for series: Series) -> SeriesProgress? {
+        // Xtream series list their episodes once opened; until then the next episode is unknown.
+        let episodes = series.needsEpisodes ? series.xtreamID.flatMap { seriesInfoCache[$0] }?.allEpisodes : series.allEpisodes
+        return userState.seriesProgress(for: series, episodes: episodes)
+    }
+
     func saveResumePosition(_ seconds: Double, duration: Double, for item: PlaylistItem) {
         guard item.type != .live else { return }
         userState.setResumePosition(seconds, duration: duration, for: item)

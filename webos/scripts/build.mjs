@@ -32,7 +32,7 @@ const UNSUPPORTED = {
   globalThis: "Chromium 71", isConnected: "Chromium 54", flatMap: "Chromium 69", fromEntries: "Chromium 73",
   replaceAll: "Chromium 85", matchAll: "Chromium 73", allSettled: "Chromium 76", structuredClone: "Chromium 98",
   queueMicrotask: "Chromium 71", replaceChildren: "Chromium 86", ResizeObserver: "Chromium 64",
-  AbortController: "Chromium 66",
+  AbortController: "Chromium 66", padStart: "Chromium 57", padEnd: "Chromium 57",
 };
 function checkCompat(code) {
   const found = Object.keys(UNSUPPORTED).filter((name) => new RegExp(`\\b${name}\\b`).test(code));

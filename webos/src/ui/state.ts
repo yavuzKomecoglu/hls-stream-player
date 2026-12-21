@@ -1,9 +1,10 @@
 import { libraryFromPlaylist, findSeries, seasonContaining } from "../core/library.ts";
 import { parseM3U } from "../core/m3u.ts";
+import { itemFraction, lastEpisodes, seriesProgress, type SeriesProgress } from "../core/progress.ts";
 import type { ContentType, Library, MovieInfo, PlaylistItem, Season, Series } from "../core/models.ts";
 import * as store from "../core/store.ts";
 import { t } from "../core/i18n.ts";
-import type { Payload, PlaylistSource, UserState } from "../core/store.ts";
+import type { HistoryEntry, Payload, PlaylistSource, UserState } from "../core/store.ts";
 import { parseAccount, XtreamClient } from "../core/xtream.ts";
 
 const DAY = 24 * 3600 * 1000;
@@ -20,6 +21,8 @@ export class AppState {
   private listeners = new Set<() => void>();
   private seriesCache = new Map<number, Series>();
   private movieCache = new Map<string, MovieInfo>();
+  /** Last watched episode per series, rebuilt only when the user state changes (series cards ask per card). */
+  private lastEpisodeCache: { user: UserState; map: Map<string, HistoryEntry> } | null = null;
   private loadingId: string | null = null;
 
   constructor() {
@@ -147,6 +150,24 @@ export class AppState {
   toggleFavorite(item: PlaylistItem): void { this.update((s) => store.toggleFavorite(s, item)); }
   recordWatched(item: PlaylistItem): void { this.update((s) => store.recordWatched(s, item)); }
   resumePosition(item: PlaylistItem): number | undefined { return this.user.resume[item.url]; }
+  /** Bar fill for a movie / episode with a saved position; a nominal bar until its duration is known. */
+  progressBar(item: PlaylistItem): number | undefined {
+    if (this.user.resume[item.url] === undefined) return undefined;
+    const f = itemFraction(this.user, item);
+    return f !== undefined ? f : 0.3;
+  }
+
+  /** Where the viewer left off in a series: the episode label and bar on its card. */
+  seriesProgress(show: Series): SeriesProgress | undefined {
+    if (!this.lastEpisodeCache || this.lastEpisodeCache.user !== this.user) {
+      this.lastEpisodeCache = { user: this.user, map: lastEpisodes(this.user.history) };
+    }
+    // Xtream series list their episodes once opened; until then the next episode is unknown.
+    const loaded = !show.seasons.length && show.xtreamId !== undefined ? this.seriesCache.get(show.xtreamId) : undefined;
+    const episodes = loaded ? loaded.seasons.reduce((acc, x) => acc.concat(x.episodes), [] as PlaylistItem[]) : undefined;
+    return seriesProgress(this.user, show, episodes, this.lastEpisodeCache.map);
+  }
+
   clearHistory(): void { this.update((s) => ({ ...s, history: [] })); }
 
   saveResume(seconds: number, duration: number, item: PlaylistItem): void {

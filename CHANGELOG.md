@@ -6,6 +6,17 @@ All notable changes to this project are documented here. Versions follow [Semant
 
 ### macOS · LG webOS TV · Samsung Tizen TV
 
+- **Series cards show where you left off** ([#5](https://github.com/yavuzKomecoglu/hls-stream-player/issues/5)):
+  a small label with the last watched episode (`S02E04`) and a colored bar showing how far into it you got
+  (stopped 18 minutes into a 45-minute episode → bar about 40 % filled). Once an episode is finished the card
+  moves on to the next one; after the final episode the label disappears. "Continue Watching" on the series
+  detail page follows the same episode.
+- **Fixed:** "Continue Watching" and "Recently Watched" cards always drew the progress bar at about a third;
+  they now show the real position (a nominal bar only until the duration is known).
+- Progress bars use the accent color.
+- Saved data stays compatible: history entries gain an optional `finished` flag and the TV apps now remember
+  episode durations (`durations`); older app versions ignore both. Nothing new that webOS 4.x / Tizen 4.0 lacks
+  (the TV build now also rejects `padStart` / `padEnd`, which need Chromium 57).
 - **Advanced Playback settings** ([#4](https://github.com/yavuzKomecoglu/hls-stream-player/issues/4)), an optional
   screen that leaves the default interface as it was (TV: Settings → Playback; Mac: Settings → Playback):
   - turn automatic reconnection on or off, set the number of attempts (1 – 10 or unlimited) and the delay between
