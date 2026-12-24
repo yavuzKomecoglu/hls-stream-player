@@ -22,6 +22,11 @@ All notable changes to this project are documented here. Versions follow [Semant
   resume point.
 - **Fixed:** the app could crash when VLC opened a stream, most often when going from one episode to the next.
 
+### LG webOS TV · Samsung Tizen TV
+
+- The chosen option in the settings is easy to tell apart: accent color and a check mark.
+- **Fixed:** the focused button at the start of a settings row was cut off on its left side.
+
 ## [1.2.1] — Apps2Samsung support
 
 ### Samsung Tizen TV

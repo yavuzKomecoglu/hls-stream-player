@@ -182,7 +182,7 @@ body { background: radial-gradient(ellipse 1400px 700px at 50% 0, rgba(42, 46, 6
 .source-detail { font-size: 19px; opacity: 0.7; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .language-setting { padding: 30px var(--pad) 0; }
 .language-setting h2 { font-size: 36px; margin-bottom: 6px; }
-.language-setting .chips { padding-left: 0; padding-right: 0; }
+.language-setting .chips { padding-left: 0; padding-right: 0; overflow: visible; }
 .about { padding: 30px var(--pad); }
 .about h2 { font-size: 36px; margin-bottom: 18px; }
 .about-card { display: flex; align-items: center; padding: 30px; border-radius: 22px; background: var(--surface); max-width: 1200px; }
@@ -192,7 +192,13 @@ body { background: radial-gradient(ellipse 1400px 700px at 50% 0, rgba(42, 46, 6
 .about-card p { font-size: 26px; color: var(--text2); margin-top: 10px; }
 .form { padding: 0 260px; }
 .form h1 { font-size: 56px; padding-top: 70px; margin-bottom: 20px; }
-.form .chips { padding-left: 0; padding-right: 0; }
+/* These rows never scroll: let the focused button grow past the edge instead of cutting it off. */
+.form .chips { padding-left: 0; padding-right: 0; overflow: visible; }
+/* The chosen option of a setting stands out from the others, also while it is focused. */
+.form .chip.selected, .language-setting .chip.selected { background: var(--accent); color: #fff; }
+.form .chip.selected::before, .language-setting .chip.selected::before { content: "✓"; margin-right: 10px; font-weight: 800; }
+.form .chip.selected.focused, .language-setting .chip.selected.focused { background: #fff; color: #000; }
+.form .chip.selected.focused::before, .language-setting .chip.selected.focused::before { color: var(--accent); }
 .field { display: block; margin-top: 22px; }
 .field > span { display: block; font-size: 20px; color: var(--text2); margin: 0 0 8px 6px; }
 .text-input { width: 100%; max-width: 1100px; height: 76px; padding: 0 26px; font-size: 28px; color: #fff; background: var(--surface);
