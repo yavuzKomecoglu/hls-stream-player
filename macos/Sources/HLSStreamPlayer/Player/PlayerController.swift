@@ -92,7 +92,13 @@ final class PlayerController: NSObject {
     @ObservationIgnored private let vlcView = UIView()
     #endif
     @ObservationIgnored private let avView = AVLayerView()
+    #if os(macOS)
+    /// VLC's default macOS output (an NSOpenGLView) aborts the app when the first picture arrives before the view
+    /// has its surface, e.g. when one episode follows another. The layer output has the same renderer without that race.
+    @ObservationIgnored private let vlc = VLCMediaPlayer(options: ["--vout=caopengllayer"])
+    #else
     @ObservationIgnored private let vlc = VLCMediaPlayer()
+    #endif
     @ObservationIgnored private let av = AVPlayer()
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var retryCount = 0
@@ -104,6 +110,8 @@ final class PlayerController: NSObject {
     private(set) var reconnectNote: String?
     @ObservationIgnored private var didStartPlaying = false
     @ObservationIgnored private var userPaused = false
+    /// Where VLC still has to seek to after opening (see `applyPendingStart`).
+    @ObservationIgnored private var pendingStart: Double?
     @ObservationIgnored private var triedFallback = false
     @ObservationIgnored private var lastSavedTime: Double = 0
     @ObservationIgnored weak var appModel: AppModel?
@@ -120,7 +128,34 @@ final class PlayerController: NSObject {
     var isLive: Bool { current?.type == .live || (duration <= 0 && !isSeekable) }
     var isPlaying: Bool { state == .playing }
     var currentIndex: Int? { current.flatMap { cur in queue.firstIndex { $0.id == cur.id } } }
-    var hasNext: Bool { currentIndex.map { $0 + 1 < queue.count } ?? false }
+    var hasNext: Bool { upcoming != nil }
+    /// The first episode of the next season, once `current` is the last one of its season.
+    private var nextSeason: (episode: PlaylistItem, queue: [PlaylistItem])?
+    /// What "next" plays: the following entry of the queue or, after a season's last episode, the next season.
+    private var upcoming: (item: PlaylistItem, queue: [PlaylistItem])? {
+        if let index = currentIndex, index + 1 < queue.count { return (queue[index + 1], queue) }
+        return nextSeason.map { ($0.episode, $0.queue) }
+    }
+
+    /// The "Next Episode" button near the end of a series episode.
+    struct NextPrompt: Equatable {
+        var episode: PlaylistItem
+        /// Seconds until it starts by itself; nil when it only starts on a click.
+        var countdown: Double?
+    }
+    /// The viewer closed the button: this episode plays to its end and nothing follows automatically.
+    private(set) var nextDismissed = false
+    var nextPrompt: NextPrompt? {
+        guard settings.showNext, current?.type == .series, sleepTimer != .endOfItem else { return nil }
+        if state == .ended { return upcoming.map { NextPrompt(episode: $0.item) } }
+        guard !nextDismissed, let left = closingSeconds, let next = upcoming else { return nil }
+        return NextPrompt(episode: next.item, countdown: settings.autoNext ? left : nil)
+    }
+    /// Seconds left once a series episode is about to end.
+    private var closingSeconds: Double? {
+        guard current?.type == .series, state == .playing || state == .paused || state == .buffering else { return nil }
+        return NextEpisode.closingSeconds(position: time, duration: duration, countdown: settings.nextSeconds)
+    }
     var hasPrevious: Bool { currentIndex.map { $0 > 0 } ?? false }
 
     override init() {
@@ -155,8 +190,10 @@ final class PlayerController: NSObject {
 
     // MARK: Playback
 
-    func open(_ item: PlaylistItem, queue: [PlaylistItem], startAt: Double? = nil) {
-        saveProgress()
+    /// `finished`: the current episode counts as watched although its credits were skipped.
+    func open(_ item: PlaylistItem, queue: [PlaylistItem], startAt: Double? = nil, finished: Bool = false) {
+        saveProgress(finished: finished)
+        nextDismissed = false
         current = item
         self.queue = queue.isEmpty ? [item] : queue
         retryCount = 0
@@ -166,9 +203,31 @@ final class PlayerController: NSObject {
         freeze = FreezeDetector(timeout: TimeInterval(settings.freeze))
         lastSavedTime = startAt ?? 0
         appModel?.recordWatched(item)
+        findNextSeason()
         start(item, startAt: startAt, engine: engine(for: item))
         notifyObservers()
     }
+
+    /// Looks up what follows a season's last episode. The show's episodes may have to be fetched first
+    /// (Xtream, started from "Continue Watching"); then the season also becomes the queue.
+    private func findNextSeason() {
+        nextSeason = nil
+        guard let item = current, item.type == .series, let appModel else { return }
+        let apply = { [weak self] (seasons: [Season]) in
+            guard let self, let next = NextEpisode.following(item, in: seasons) else { return }
+            nextSeason = (next.episode, next.season.episodes)
+        }
+        let known = appModel.seasons(of: item)
+        guard known.isEmpty else { return apply(known) }
+        Task { [weak self] in
+            let seasons = await appModel.loadSeasons(of: item)
+            guard let self, current?.id == item.id, !seasons.isEmpty else { return }
+            if self.queue.count == 1, let season = appModel.season(containing: item) { self.queue = season.episodes }
+            apply(seasons)
+        }
+    }
+
+    func dismissNext() { nextDismissed = true }
 
     /// Plays the n-th entry of the queue (number keys in the player).
     func play(at index: Int) {
@@ -234,14 +293,25 @@ final class PlayerController: NSObject {
         media.addOption(":http-reconnect")
         if let ua = item.userAgent { media.addOption(":http-user-agent=\(ua)") }
         if let ref = item.referrer { media.addOption(":http-referrer=\(ref)") }
-        if let startAt, startAt > 0 { media.addOption(":start-time=\(Int(startAt))") }
+        // Not ":start-time": VLC 4 then counts time and seeks from that point, so the position shown and saved,
+        // the remaining time and every seek would be off by it.
+        pendingStart = startAt.flatMap { $0 > 0 ? $0 : nil }
         vlc.media = media
         vlc.play()
         applyVolume()
         vlc.audio?.isMuted = isMuted
     }
 
+    /// Continues where the viewer left off, as soon as VLC can seek.
+    private func applyPendingStart() {
+        guard let start = pendingStart, vlc.isSeekable else { return }
+        pendingStart = nil
+        vlc.time = VLCTime(number: NSNumber(value: Int64(start * 1000)))
+        time = start
+    }
+
     private func startAV(_ item: PlaylistItem, startAt: Double?) {
+        pendingStart = nil
         show(avView)
         var headers: [String: String] = [:]
         if let ua = item.userAgent { headers["User-Agent"] = ua }
@@ -291,6 +361,7 @@ final class PlayerController: NSObject {
             engine == .vlc ? vlc.play() : av.play()
         case .ended, .error:
             if let current {
+                nextDismissed = false
                 retryCount = 0
                 start(current, startAt: nil, engine: engine)
             }
@@ -378,6 +449,7 @@ final class PlayerController: NSObject {
     func seek(to seconds: Double) {
         guard isSeekable else { return }
         let clamped = max(0, duration > 0 ? min(seconds, duration - 1) : seconds)
+        pendingStart = nil
         switch engine {
         case .vlc: vlc.time = VLCTime(number: NSNumber(value: Int64(clamped * 1000)))
         case .avFoundation: av.seek(to: CMTime(seconds: clamped, preferredTimescale: 600))
@@ -388,8 +460,9 @@ final class PlayerController: NSObject {
     func seek(by offset: Double) { seek(to: time + offset) }
 
     func playNext() {
-        guard let index = currentIndex, index + 1 < queue.count else { return }
-        open(queue[index + 1], queue: queue, startAt: appModel?.resumePosition(for: queue[index + 1]))
+        guard let next = upcoming else { return }
+        let finished = current?.type == .series && (state == .ended && time >= duration - 15 || closingSeconds != nil)
+        open(next.item, queue: next.queue, startAt: appModel?.resumePosition(for: next.item), finished: finished)
     }
 
     func playPrevious() {
@@ -502,7 +575,11 @@ final class PlayerController: NSObject {
         guard current != nil else { return }
         switch engine {
         case .vlc:
-            if let ms = vlc.time.value?.doubleValue { time = ms / 1000 }
+            if let ms = vlc.time.value?.doubleValue {
+                // Until then `time` stays at the saved position; a stream that cannot seek plays from its start.
+                if pendingStart != nil, ms > 5000, !vlc.isSeekable { pendingStart = nil }
+                if pendingStart == nil { time = ms / 1000 } else { applyPendingStart() }
+            }
             if let ms = vlc.media?.length.value?.doubleValue, ms > 0 { duration = ms / 1000 }
             isSeekable = vlc.isSeekable
             // Elementary streams are often announced after the "playing" event.
@@ -577,10 +654,10 @@ final class PlayerController: NSObject {
         }
     }
 
-    private func saveProgress() {
+    private func saveProgress(finished: Bool = false) {
         guard let current, current.type != .live, time > 0 else { return }
         lastSavedTime = time
-        appModel?.saveResumePosition(time, duration: duration, for: current)
+        appModel?.saveResumePosition(finished && duration > 0 ? duration : time, duration: duration, for: current)
     }
 
     fileprivate func handleVLCState(_ newState: VLCMediaPlayerState) {
@@ -596,6 +673,7 @@ final class PlayerController: NSObject {
             didStartPlaying = true
             retryCount = 0
             reconnectNote = nil
+            applyPendingStart()
             refreshTracks()
         // VLC 4 emits transient "paused" events while re-syncing live HLS; only a user pause is a pause.
         case .paused: state = userPaused ? .paused : .buffering
@@ -626,7 +704,7 @@ final class PlayerController: NSObject {
             onEvent?(.sleepTimerFired)
             return
         }
-        if current.type == .series, hasNext { playNext() }
+        if current.type == .series, settings.autoNext, !nextDismissed { playNext() }
     }
 
     private func handleFailure(_ message: String, openFailed: Bool) {

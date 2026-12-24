@@ -1,13 +1,28 @@
 import StreamCore
 import SwiftUI
 
-/// Settings › Playback: the optional Advanced Playback options (reconnect, freeze detection, engine).
+/// Settings › Playback: the optional Advanced Playback options (next episode, reconnect, freeze detection, engine).
 /// Saved at once; the player reads them when the next stream opens.
 struct PlaybackSettingsView: View {
     @State private var settings = PlaybackSettings.load()
 
     var body: some View {
         Form {
+            Section {
+                Toggle("Sonraki bölümü otomatik oynat", isOn: $settings.autoNext)
+                Toggle("Sonraki Bölüm butonu", isOn: $settings.showNext)
+                Picker("Geri sayım süresi", selection: $settings.nextSeconds) {
+                    ForEach(PlaybackSettings.nextChoices, id: \.self) { n in
+                        Text(n % 60 == 0 ? String(localized: "\(n / 60) dk") : String(localized: "\(n) sn")).tag(n)
+                    }
+                }
+                .disabled(!settings.showNext)
+            } header: {
+                Text("Sonraki bölüm")
+            } footer: {
+                Text("Bölüm bitince dizinin sonraki bölümüne, sezon bitince sonraki sezona geçer. Buton, bölümün bitmesine bu kadar kala görünür.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
             Section {
                 Toggle("Otomatik yeniden bağlan", isOn: $settings.reconnect)
                 Group {

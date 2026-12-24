@@ -177,14 +177,38 @@ test("series progress: matching by series name and group", () => {
   assert.ok(seriesProgress(ungrouped, showOf([ep(1, 1)], UNCATEGORIZED)));
 });
 
+import { closingSeconds, nextEpisode } from "../src/core/nextEpisode.ts";
 import { DEFAULT_PLAYBACK, FreezeDetector, parsePlayback, retryDelay } from "../src/core/playback.ts";
+
+test("next episode: same season, next season, end of the show", () => {
+  const season = (number: number, count: number) => ({ number, episodes: Array.from({ length: count }, (_, i) => ep(number, i + 1)) });
+  const seasons = [season(0, 1), season(1, 2), season(2, 0), season(3, 1)];
+  const after = (s: number, e: number) => { const n = nextEpisode(seasons, ep(s, e)); return n && [n.season.number, n.episode.episode]; };
+  assert.deepEqual(after(1, 1), [1, 2]);
+  assert.deepEqual(after(1, 2), [3, 1], "skips an empty season");
+  assert.equal(after(3, 1), undefined, "final episode");
+  assert.equal(after(0, 1), undefined, "specials do not run on into season 1");
+  assert.equal(after(9, 9), undefined, "unknown episode");
+});
+
+test("next episode button: last seconds only, at most the last quarter", () => {
+  assert.equal(closingSeconds(2639, 2700, 60), undefined);
+  assert.equal(closingSeconds(2640, 2700, 60), 60);
+  assert.equal(closingSeconds(2701, 2700, 60), 0);
+  assert.equal(closingSeconds(400, 600, 300), undefined, "5 minutes would be half of a 10-minute episode");
+  assert.equal(closingSeconds(450, 600, 300), 150);
+  for (const d of [0, NaN, Infinity]) assert.equal(closingSeconds(10, d, 60), undefined);
+  assert.equal(closingSeconds(0, 100, 300), undefined);
+});
 
 test("advanced playback settings", () => {
   // Missing, corrupt or unknown values fall back to the defaults (same behaviour as before the settings).
   assert.deepEqual(parsePlayback(null), DEFAULT_PLAYBACK);
   assert.deepEqual(parsePlayback("{oops"), DEFAULT_PLAYBACK);
-  assert.deepEqual(parsePlayback(JSON.stringify({ retries: 7, delay: -1, freeze: "x", engine: "vlc", reconnect: "yes" })), DEFAULT_PLAYBACK);
-  const custom = { reconnect: false, retries: 0, delay: 5, freeze: 20, engine: "hlsjs" as const };
+  assert.deepEqual(parsePlayback(JSON.stringify({ retries: 7, delay: -1, freeze: "x", engine: "vlc", reconnect: "yes", autoNext: 1, showNext: "no", nextSeconds: 7 })), DEFAULT_PLAYBACK);
+  const custom = { reconnect: false, retries: 0, delay: 5, freeze: 20, engine: "hlsjs" as const, autoNext: false, showNext: false, nextSeconds: 180 };
+  // Settings saved before the "Next Episode" options existed keep their values.
+  assert.deepEqual(parsePlayback(JSON.stringify({ retries: 5 })), { ...DEFAULT_PLAYBACK, retries: 5 });
   assert.deepEqual(parsePlayback(JSON.stringify(custom)), custom);
 
   assert.equal(retryDelay(DEFAULT_PLAYBACK, 1), 2000);

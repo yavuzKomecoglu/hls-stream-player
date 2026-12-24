@@ -1,4 +1,4 @@
-import { libraryFromPlaylist, findSeries, seasonContaining } from "../core/library.ts";
+import { libraryFromPlaylist, findSeries, seriesOf } from "../core/library.ts";
 import { parseM3U } from "../core/m3u.ts";
 import { itemFraction, lastEpisodes, seriesProgress, type SeriesProgress } from "../core/progress.ts";
 import type { ContentType, Library, MovieInfo, PlaylistItem, Season, Series } from "../core/models.ts";
@@ -232,15 +232,24 @@ export class AppState {
   }
 
   seasonOf(item: PlaylistItem): Season | undefined {
-    if (this.library) {
-      const s = seasonContaining(this.library, item);
-      if (s) return s;
-    }
-    for (const show of Array.from(this.seriesCache.values())) {
-      const s = show.seasons.find((x) => x.episodes.some((e) => e.url === item.url));
-      if (s) return s;
-    }
-    return undefined;
+    return this.seasonsOf(item).find((s) => s.episodes.some((e) => e.url === item.url));
+  }
+
+  /** All seasons of the show an episode belongs to; empty while they are not known (see `loadSeasons`). */
+  seasonsOf(item: PlaylistItem): Season[] {
+    const has = (show: Series) => show.seasons.some((s) => s.episodes.some((e) => e.url === item.url));
+    const show = this.library ? seriesOf(this.library, item) : undefined;
+    if (show && has(show)) return show.seasons;
+    return Array.from(this.seriesCache.values()).find(has)?.seasons ?? [];
+  }
+
+  /** Like `seasonsOf`, fetching an Xtream show's episodes first (e.g. an episode opened from "Continue Watching"). */
+  async loadSeasons(item: PlaylistItem): Promise<Season[]> {
+    const known = this.seasonsOf(item);
+    const show = this.library ? seriesOf(this.library, item) : undefined;
+    if (known.length || !show) return known;
+    try { await this.loadEpisodes(show); } catch { /* no next episode then; playback goes on */ }
+    return this.seasonsOf(item);
   }
 }
 

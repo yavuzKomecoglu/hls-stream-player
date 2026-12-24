@@ -64,12 +64,15 @@ public struct MediaLibrary: Sendable {
         series.first { $0.name == group }?.series.first { $0.name == name }
     }
 
+    /// The show an episode belongs to (Xtream shows come without seasons until they are fetched).
+    public func series(containing episode: PlaylistItem) -> Series? {
+        guard episode.type == .series, let name = episode.seriesName else { return nil }
+        return series(named: name, group: episode.group.isEmpty ? Self.uncategorized : episode.group)
+    }
+
     /// The season an episode belongs to, so playback can continue with the next episode.
     public func season(containing episode: PlaylistItem) -> Season? {
-        guard episode.type == .series, let name = episode.seriesName,
-              let show = series(named: name, group: episode.group.isEmpty ? Self.uncategorized : episode.group)
-        else { return nil }
-        return show.seasons.first { $0.episodes.contains { $0.stateKey == episode.stateKey } }
+        series(containing: episode)?.seasons.first { $0.episodes.contains { $0.stateKey == episode.stateKey } }
     }
 
     /// Groups episodes by series name (keeping playlist order), then by season, sorted by episode number.

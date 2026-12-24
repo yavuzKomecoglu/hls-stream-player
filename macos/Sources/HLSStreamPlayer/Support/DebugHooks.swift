@@ -8,6 +8,8 @@ import SwiftUI
 /// - `HSP_SHOW_ADD=1` opens the add-playlist sheet; `HSP_SECTION=live|movies|series|…` picks the start section.
 /// - `HSP_SEARCH=<text>` types into the search after launch; `HSP_CATEGORY=<name>|all` selects a category.
 /// - `HSP_ROUTE=series|movie|moviecat` opens a detail page; `HSP_PLAYER_UI=1` drives the player's list and full screen.
+/// - `HSP_NEXT_DEMO=1` plays the first "Continue Watching" episode and walks through the "Next Episode" button
+///   (needs a show with 40-second test episodes S01E01, S01E02 and S02E01).
 /// - `HSP_PERF=1` logs library load time, memory footprint and main-thread stalls.
 /// - `HSP_SNAPSHOT_DIR=<dir>` writes PNG snapshots of every window a few times after launch,
 ///   which works without Screen Recording permission.
@@ -87,6 +89,41 @@ enum DebugHooks {
                 NotificationCenter.default.post(name: .debugToggleFullScreen, object: nil)
                 try? await Task.sleep(for: .seconds(2))
                 print("[debug] after second toggle fullscreen: \(playerWindow?.styleMask.contains(.fullScreen) ?? false)")
+            }
+        }
+        if env["HSP_NEXT_DEMO"] != nil {
+            Task {
+                while model.library == nil { try? await Task.sleep(for: .milliseconds(200)) }
+                guard let first = model.continueWatching.first else { print("[debug] next: nothing to continue"); return }
+                @MainActor func log(_ step: String) {
+                    let prompt = player.nextPrompt.map { "\($0.episode.episodeCode) \($0.countdown.map { String(Int($0)) } ?? "-")" } ?? "none"
+                    print("[debug] next: \(step): \(player.current?.episodeCode ?? "-") \(player.state) t=\(Int(player.time)) queue=\(player.queue.count) prompt=\(prompt)")
+                }
+                @MainActor func playing(seek: Double) async {
+                    for _ in 0..<60 where !(player.state == .playing && player.isSeekable && player.duration > 0) { try? await Task.sleep(for: .milliseconds(200)) }
+                    try? await Task.sleep(for: .seconds(1))
+                    player.seek(to: seek)
+                    try? await Task.sleep(for: .seconds(2))
+                }
+                openWindow(id: "player")
+                try? await Task.sleep(for: .seconds(2))
+                player.open(first, queue: model.queue(for: first), startAt: model.resumePosition(for: first))
+                await playing(seek: 20); log("middle")
+                await playing(seek: 31); log("near the end")
+                try? await Task.sleep(for: .seconds(1))
+                player.playNext()
+                print("[debug] next: skipped one finished=\(model.userState.history.first { $0.item.stateKey == first.stateKey }?.finished ?? false) resume=\(model.resumePosition(for: first) ?? -1)")
+                await playing(seek: 33); log("season's last episode")
+                try? await Task.sleep(for: .seconds(9)); log("after its end")
+                await playing(seek: 34); log("final episode")
+                try? await Task.sleep(for: .seconds(8)); log("after the final episode")
+                player.open(first, queue: model.queue(for: first))
+                await playing(seek: 33); log("again"); player.dismissNext(); log("dismissed")
+                try? await Task.sleep(for: .seconds(10)); log("dismissed, after its end")
+                player.open(first, queue: model.queue(for: first))
+                player.sleepTimer = .endOfItem
+                await playing(seek: 33); log("sleep timer")
+                try? await Task.sleep(for: .seconds(9)); log("sleep timer, after its end")
             }
         }
         if env["HSP_CLOSE_PLAYER"] != nil {

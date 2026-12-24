@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs";
  */
 const SHARED = [
   "src/core/categories.ts", "src/core/classifier.ts", "src/core/i18n.ts", "src/core/library.ts",
-  "src/core/m3u.ts", "src/core/models.ts", "src/core/playback.ts", "src/core/progress.ts", "src/core/sorting.ts", "src/core/xtream.ts",
+  "src/core/m3u.ts", "src/core/models.ts", "src/core/nextEpisode.ts", "src/core/playback.ts", "src/core/progress.ts", "src/core/sorting.ts", "src/core/xtream.ts",
   "src/ui/artwork.ts", "src/ui/categories.ts", "src/ui/dom.ts", "src/ui/nav.ts", "src/ui/state.ts",
   "test/core.test.ts", "test/i18n.test.ts",
 ];

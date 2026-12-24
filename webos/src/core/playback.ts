@@ -2,7 +2,7 @@ import { msg } from "./i18n.ts";
 import { getPref, setPref } from "./store.ts";
 
 /**
- * "Advanced Playback" settings: automatic reconnection, live-stream freeze detection and the playback engine.
+ * "Advanced Playback" settings: next episode, automatic reconnection, live-stream freeze detection and the playback engine.
  * Stored as one JSON preference; anything missing or unknown falls back to the defaults, which keep the
  * player behaving as before these settings existed.
  */
@@ -20,13 +20,22 @@ export interface PlaybackSettings {
   /** Seconds a live stream may stand still (no error) before reconnecting; 0 = off. */
   freeze: number;
   engine: EngineId;
+  /** Play the next episode when a series episode ends. */
+  autoNext: boolean;
+  /** Offer a "Next Episode" button near the end of an episode. */
+  showNext: boolean;
+  /** Seconds before the end at which the button (and its countdown) appears. */
+  nextSeconds: number;
 }
 
-export const DEFAULT_PLAYBACK: PlaybackSettings = { reconnect: true, retries: 3, delay: 2, freeze: 0, engine: "native" };
+export const DEFAULT_PLAYBACK: PlaybackSettings = {
+  reconnect: true, retries: 3, delay: 2, freeze: 0, engine: "native", autoNext: true, showNext: true, nextSeconds: 60,
+};
 
 export const RETRY_CHOICES = [1, 3, 5, 10, 0];
 export const DELAY_CHOICES = [1, 2, 3, 5, 10];
 export const FREEZE_CHOICES = [0, 10, 20, 30];
+export const NEXT_CHOICES = [15, 30, 60, 90, 120, 180, 300];
 
 /** Engine names for the settings screen (translated with t() when shown). */
 export const ENGINE_NAMES: Record<EngineId, string> = {
@@ -49,12 +58,16 @@ export function parsePlayback(json: string | null | undefined): PlaybackSettings
   let raw: Partial<Record<keyof PlaybackSettings, unknown>> = {};
   try { raw = (json && JSON.parse(json)) || {}; } catch { /* corrupt → defaults */ }
   const d = DEFAULT_PLAYBACK;
+  const bool = (value: unknown, fallback: boolean) => (typeof value === "boolean" ? value : fallback);
   return {
-    reconnect: typeof raw.reconnect === "boolean" ? raw.reconnect : d.reconnect,
+    reconnect: bool(raw.reconnect, d.reconnect),
     retries: pick(raw.retries, RETRY_CHOICES, d.retries),
     delay: pick(raw.delay, DELAY_CHOICES, d.delay),
     freeze: pick(raw.freeze, FREEZE_CHOICES, d.freeze),
     engine: pick(raw.engine, ENGINES, d.engine),
+    autoNext: bool(raw.autoNext, d.autoNext),
+    showNext: bool(raw.showNext, d.showNext),
+    nextSeconds: pick(raw.nextSeconds, NEXT_CHOICES, d.nextSeconds),
   };
 }
 

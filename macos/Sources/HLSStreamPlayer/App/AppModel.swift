@@ -201,8 +201,23 @@ final class AppModel {
 
     /// The season an episode belongs to (so playback can continue with the next episode).
     func season(containing episode: PlaylistItem) -> Season? {
-        if let season = library?.season(containing: episode) { return season }
-        return seriesInfoCache.values.lazy.flatMap(\.seasons).first { $0.episodes.contains { $0.stateKey == episode.stateKey } }
+        seasons(of: episode).first { $0.episodes.contains { $0.stateKey == episode.stateKey } }
+    }
+
+    /// All seasons of the show an episode belongs to; empty while they are not known (see `loadSeasons`).
+    func seasons(of episode: PlaylistItem) -> [Season] {
+        func has(_ show: Series) -> Bool { show.seasons.contains { $0.episodes.contains { $0.stateKey == episode.stateKey } } }
+        if let show = library?.series(containing: episode), has(show) { return show.seasons }
+        return seriesInfoCache.values.first(where: has)?.seasons ?? []
+    }
+
+    /// Like `seasons(of:)`, fetching an Xtream show's episodes first (e.g. an episode opened from "Continue Watching").
+    func loadSeasons(of episode: PlaylistItem) async -> [Season] {
+        let known = seasons(of: episode)
+        guard known.isEmpty, let show = library?.series(containing: episode) else { return known }
+        // On failure there is no next episode; playback goes on.
+        _ = try? await loadEpisodes(for: show)
+        return seasons(of: episode)
     }
 
     // MARK: User state

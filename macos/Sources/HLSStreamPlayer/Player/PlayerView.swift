@@ -437,6 +437,7 @@ struct PlayerView: View {
         case .escape:
             if !digits.isEmpty { digits = ""; digitTask?.cancel() }
             else if showQueue { showQueue = false }
+            else if player.nextPrompt != nil, player.state != .ended { player.dismissNext() }
             else if isMini { setMini(false) }
             else if isFullScreen { toggleFullScreen() }
             else { dismissWindow(id: "player") }
@@ -495,6 +496,16 @@ struct PlayerView: View {
                 .frame(maxHeight: .infinity, alignment: .top)
                 .padding(.top, isMini ? 10 : 110)
                 .allowsHitTesting(false)
+                .transition(.opacity)
+        }
+        if let prompt = player.nextPrompt, !showQueue || isMini {
+            NextEpisodeCard(prompt: prompt, compact: isMini, play: { player.playNext() },
+                            close: player.state == .ended ? nil : { player.dismissNext() })
+                .onHover { hoveringControls = $0 }
+                .onDisappear { hoveringControls = false }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                .padding(.trailing, isMini ? 10 : 36)
+                .padding(.bottom, isMini ? (controlsVisible ? 58 : 10) : (controlsVisible ? controlPanelHeight + 50 : 40))
                 .transition(.opacity)
         }
         if let card = infoCard, !isMini {
@@ -746,6 +757,56 @@ struct Scrubber: View {
             .animation(.easeOut(duration: 0.12), value: active)
         }
         .frame(height: 18)
+    }
+}
+
+/// "Next Episode" near the end of a series episode, with the time left until it starts by itself.
+private struct NextEpisodeCard: View {
+    let prompt: PlayerController.NextPrompt
+    let compact: Bool
+    let play: () -> Void
+    let close: (() -> Void)?
+
+    var body: some View {
+        HStack(spacing: compact ? 6 : 10) {
+            Button(action: play) {
+                HStack(spacing: compact ? 7 : 12) {
+                    Image(systemName: "forward.end.fill").font(.system(size: compact ? 11 : 17, weight: .semibold))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Sonraki Bölüm").font(.system(size: compact ? 11.5 : 15, weight: .semibold))
+                        if !compact {
+                            Text(verbatim: "\(prompt.episode.episodeCode) · \(prompt.episode.name)")
+                                .font(.system(size: 12)).opacity(0.65).lineLimit(1).truncationMode(.tail)
+                                .frame(maxWidth: 240, alignment: .leading)
+                                .fixedSize(horizontal: true, vertical: false)
+                        }
+                    }
+                    if let countdown = prompt.countdown {
+                        Text(formatTime(countdown)).font(.system(size: compact ? 11.5 : 17, weight: .bold)).monospacedDigit()
+                    }
+                }
+                .foregroundStyle(.black)
+                .padding(.horizontal, compact ? 11 : 18)
+                .padding(.vertical, compact ? 7 : 11)
+                .background {
+                    RoundedRectangle(cornerRadius: compact ? 12 : 16).fill(.white).shadow(color: .black.opacity(0.35), radius: 12, y: 4)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help("Sonraki bölüme geç (N)")
+            if let close {
+                Button(action: close) {
+                    Image(systemName: "xmark").font(.system(size: compact ? 10 : 13, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: compact ? 24 : 34, height: compact ? 24 : 34)
+                        .background(.ultraThinMaterial, in: Circle())
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .help("Bu bölümü izlemeye devam et (Esc)")
+            }
+        }
     }
 }
 

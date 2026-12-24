@@ -1,6 +1,6 @@
 import Foundation
 
-/// "Advanced Playback" settings: automatic reconnection, live-stream freeze detection and the playback engine.
+/// "Advanced Playback" settings: next episode, automatic reconnection, live-stream freeze detection and the playback engine.
 /// Same options and defaults as the TV apps (`src/core/playback.ts`); the defaults keep the player behaving as
 /// before these settings existed.
 public struct PlaybackSettings: Codable, Equatable, Sendable {
@@ -21,10 +21,17 @@ public struct PlaybackSettings: Codable, Equatable, Sendable {
     /// Seconds a live stream may stand still (no error) before reconnecting; 0 = off.
     public var freeze = 0
     public var engine = Engine.automatic
+    /// Play the next episode when a series episode ends.
+    public var autoNext = true
+    /// Offer a "Next Episode" button near the end of an episode.
+    public var showNext = true
+    /// Seconds before the end at which the button (and its countdown) appears.
+    public var nextSeconds = 60
 
     public static let retryChoices = [1, 3, 5, 10, 0]
     public static let delayChoices = [1, 2, 3, 5, 10]
     public static let freezeChoices = [0, 10, 20, 30]
+    public static let nextChoices = [15, 30, 60, 90, 120, 180, 300]
 
     public init() {}
 
@@ -37,6 +44,9 @@ public struct PlaybackSettings: Codable, Equatable, Sendable {
         delay = Self.pick(try? c.decodeIfPresent(Int.self, forKey: .delay), Self.delayChoices, d.delay)
         freeze = Self.pick(try? c.decodeIfPresent(Int.self, forKey: .freeze), Self.freezeChoices, d.freeze)
         engine = (try? c.decodeIfPresent(Engine.self, forKey: .engine)) ?? d.engine
+        autoNext = (try? c.decodeIfPresent(Bool.self, forKey: .autoNext)) ?? d.autoNext
+        showNext = (try? c.decodeIfPresent(Bool.self, forKey: .showNext)) ?? d.showNext
+        nextSeconds = Self.pick(try? c.decodeIfPresent(Int.self, forKey: .nextSeconds), Self.nextChoices, d.nextSeconds)
     }
 
     private static func pick(_ value: Int??, _ allowed: [Int], _ fallback: Int) -> Int {
