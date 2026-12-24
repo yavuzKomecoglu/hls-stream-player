@@ -92,7 +92,13 @@ final class PlayerController: NSObject {
     @ObservationIgnored private let vlcView = UIView()
     #endif
     @ObservationIgnored private let avView = AVLayerView()
+    #if os(macOS)
+    /// VLC's default macOS output (an NSOpenGLView) aborts the app when the first picture arrives before the view
+    /// has its surface, e.g. when one episode follows another. The layer output has the same renderer without that race.
+    @ObservationIgnored private let vlc = VLCMediaPlayer(options: ["--vout=caopengllayer"])
+    #else
     @ObservationIgnored private let vlc = VLCMediaPlayer()
+    #endif
     @ObservationIgnored private let av = AVPlayer()
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var retryCount = 0
@@ -104,6 +110,8 @@ final class PlayerController: NSObject {
     private(set) var reconnectNote: String?
     @ObservationIgnored private var didStartPlaying = false
     @ObservationIgnored private var userPaused = false
+    /// Where VLC still has to seek to after opening (see `applyPendingStart`).
+    @ObservationIgnored private var pendingStart: Double?
     @ObservationIgnored private var triedFallback = false
     @ObservationIgnored private var lastSavedTime: Double = 0
     @ObservationIgnored weak var appModel: AppModel?
@@ -234,14 +242,25 @@ final class PlayerController: NSObject {
         media.addOption(":http-reconnect")
         if let ua = item.userAgent { media.addOption(":http-user-agent=\(ua)") }
         if let ref = item.referrer { media.addOption(":http-referrer=\(ref)") }
-        if let startAt, startAt > 0 { media.addOption(":start-time=\(Int(startAt))") }
+        // Not ":start-time": VLC 4 then counts time and seeks from that point, so the position shown and saved,
+        // the remaining time and every seek would be off by it.
+        pendingStart = startAt.flatMap { $0 > 0 ? $0 : nil }
         vlc.media = media
         vlc.play()
         applyVolume()
         vlc.audio?.isMuted = isMuted
     }
 
+    /// Continues where the viewer left off, as soon as VLC can seek.
+    private func applyPendingStart() {
+        guard let start = pendingStart, vlc.isSeekable else { return }
+        pendingStart = nil
+        vlc.time = VLCTime(number: NSNumber(value: Int64(start * 1000)))
+        time = start
+    }
+
     private func startAV(_ item: PlaylistItem, startAt: Double?) {
+        pendingStart = nil
         show(avView)
         var headers: [String: String] = [:]
         if let ua = item.userAgent { headers["User-Agent"] = ua }
@@ -378,6 +397,7 @@ final class PlayerController: NSObject {
     func seek(to seconds: Double) {
         guard isSeekable else { return }
         let clamped = max(0, duration > 0 ? min(seconds, duration - 1) : seconds)
+        pendingStart = nil
         switch engine {
         case .vlc: vlc.time = VLCTime(number: NSNumber(value: Int64(clamped * 1000)))
         case .avFoundation: av.seek(to: CMTime(seconds: clamped, preferredTimescale: 600))
@@ -502,7 +522,11 @@ final class PlayerController: NSObject {
         guard current != nil else { return }
         switch engine {
         case .vlc:
-            if let ms = vlc.time.value?.doubleValue { time = ms / 1000 }
+            if let ms = vlc.time.value?.doubleValue {
+                // Until then `time` stays at the saved position; a stream that cannot seek plays from its start.
+                if pendingStart != nil, ms > 5000, !vlc.isSeekable { pendingStart = nil }
+                if pendingStart == nil { time = ms / 1000 } else { applyPendingStart() }
+            }
             if let ms = vlc.media?.length.value?.doubleValue, ms > 0 { duration = ms / 1000 }
             isSeekable = vlc.isSeekable
             // Elementary streams are often announced after the "playing" event.
@@ -596,6 +620,7 @@ final class PlayerController: NSObject {
             didStartPlaying = true
             retryCount = 0
             reconnectNote = nil
+            applyPendingStart()
             refreshTracks()
         // VLC 4 emits transient "paused" events while re-syncing live HLS; only a user pause is a pause.
         case .paused: state = userPaused ? .paused : .buffering
