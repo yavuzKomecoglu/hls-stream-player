@@ -273,17 +273,24 @@ left (TVs). Settings → *Playlists* lets you refresh or delete them.
 
 ## Advanced Playback
 
-Optional settings for unstable streams; the defaults match how the player always behaved, so nothing changes unless
-you change it. On the TVs: *Settings → Playback → Advanced Playback*; on the Mac: *Settings (⌘,) → Playback*.
+Optional settings for the next episode and for unstable streams. On the TVs: *Settings → Playback → Advanced Playback*; on the Mac: *Settings (⌘,) → Playback*.
 Changes apply from the next stream on.
 
 | Setting | Choices | Default |
 | --- | --- | --- |
+| Auto-play next episode | On / Off — continues with the next episode, and with the next season after the last one | On |
+| Next Episode button | On / Off | On |
+| Countdown duration | 15, 30, 60, 90 s, 2, 3, 5 min before the end — at most the last quarter of the episode | 1 min |
 | Reconnect automatically | On / Off — off shows the error straight away | On |
 | Number of attempts | 1, 3, 5, 10, Unlimited | 3 |
 | Delay between attempts | 1, 2, 3, 5, 10 s | 2 s |
 | Restart a frozen live stream | Off, 10, 20, 30 s — reconnects when the picture stands still that long without an error | Off |
 | Playback engine | Mac: Automatic / VLC / AVFoundation · webOS: Built-in (TV) / hls.js · Tizen: AVPlay / HTML5 Video | Automatic / Built-in / AVPlay |
+
+**Next Episode:** near the end of a series episode a button in the bottom-right corner shows the next one and the time
+left until it starts. On the TVs press **OK** to play it now or **Back** to close it (while the control bar is
+visible, reach it with ↑); on the Mac click it or press `N`, and close it with `Esc`. Once closed, the episode plays to
+its end and nothing starts automatically. With auto-play off the button has no countdown.
 
 While reconnecting the player shows *Reconnecting… 2/5* under the spinner. On webOS, **hls.js** plays HLS (`.m3u8`)
 streams through the browser's Media Source Extensions instead of the TV's player, which can help with streams the

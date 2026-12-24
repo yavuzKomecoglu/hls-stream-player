@@ -4,7 +4,7 @@ import { getPref, setPref } from "../core/store.ts";
 import { LIVE_SORTS, SORT_TITLES, sortItems, sortSeries, VOD_SORTS, type ContentSort } from "../core/sorting.ts";
 import { parseCredentials } from "../core/xtream.ts";
 import { episodeCode } from "../core/progress.ts";
-import { DEFAULT_PLAYBACK, DELAY_CHOICES, ENGINE_HELP, ENGINE_NAMES, FREEZE_CHOICES, loadPlayback, RETRY_CHOICES, savePlayback, type PlaybackSettings } from "../core/playback.ts";
+import { DEFAULT_PLAYBACK, DELAY_CHOICES, ENGINE_HELP, ENGINE_NAMES, FREEZE_CHOICES, loadPlayback, NEXT_CHOICES, RETRY_CHOICES, savePlayback, type PlaybackSettings } from "../core/playback.ts";
 import { ENGINES } from "../platform/media.ts";
 import { applyAdaptive } from "./artwork.ts";
 import { attached, clear, h, icon } from "./dom.ts";
@@ -798,7 +798,7 @@ function playbackSetting(): HTMLElement {
     h("div", { class: "chips", "data-row": true }, glassButton(t("Gelişmiş Oynatma"), null, pushAdvancedPlayback)));
 }
 
-/** Reconnect, freeze detection and engine choice; saved at once, used from the next stream on. */
+/** Next episode, reconnect, freeze detection and engine choice; saved at once, used from the next stream on. */
 function pushAdvancedPlayback(): void {
   let s = loadPlayback();
   const page = h("div", { class: "page form", "data-vscroll": true, "data-pad-top": "60" });
@@ -822,7 +822,15 @@ function pushAdvancedPlayback(): void {
         help ? h("p", { class: "muted" }, help) : null);
     };
     const seconds = (n: number) => t("{0} sn", n);
-    page.appendChild(row("reconnect", t("Otomatik yeniden bağlan"), [true, false], (v) => (v ? t("Açık") : t("Kapalı")),
+    const onOff = (v: boolean) => (v ? t("Açık") : t("Kapalı"));
+    page.appendChild(row("autoNext", t("Sonraki bölümü otomatik oynat"), [true, false], onOff,
+      t("Bölüm bitince dizinin sonraki bölümüne, sezon bitince sonraki sezona geçer.")));
+    page.appendChild(row("showNext", t("Sonraki Bölüm butonu"), [true, false], onOff));
+    if (s.showNext) {
+      page.appendChild(row("nextSeconds", t("Geri sayım süresi"), NEXT_CHOICES, (n) => (n % 60 ? seconds(n) : t("{0} dk", n / 60)),
+        t("Buton, bölümün bitmesine bu kadar kala görünür.")));
+    }
+    page.appendChild(row("reconnect", t("Otomatik yeniden bağlan"), [true, false], onOff,
       t("Yayın kesilirse veya açılamazsa yeniden dener.")));
     if (s.reconnect) {
       page.appendChild(row("retries", t("Deneme sayısı"), RETRY_CHOICES, (n) => (n ? String(n) : t("Sınırsız"))));

@@ -2,6 +2,26 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### macOS · LG webOS TV · Samsung Tizen TV
+
+- **Next Episode button with a countdown** ([#9](https://github.com/yavuzKomecoglu/hls-stream-player/issues/9)):
+  one minute before a series episode ends, a small button in the bottom-right corner shows what comes next and the
+  time left until it starts by itself. Select it to go on right away (the episode then counts as watched), or close
+  it to see the current episode to its end; nothing starts automatically then.
+- **Continues with the next season** after a season's last episode.
+- **New settings** in Advanced Playback (Mac: Settings → Playback): auto-play next episode on / off, Next Episode
+  button on / off, countdown of 15, 30, 60 or 90 seconds, 2, 3 or 5 minutes (never more than the last quarter of an
+  episode).
+- **Fixed:** an Xtream episode started from "Continue Watching" right after launching the app had no next episode.
+
+### macOS
+
+- **Fixed:** after resuming a movie or episode with VLC, the position, the remaining time and seeking were off by the
+  resume point.
+- **Fixed:** the app could crash when VLC opened a stream, most often when going from one episode to the next.
+
 ## [1.2.1] — Apps2Samsung support
 
 ### Samsung Tizen TV

@@ -103,6 +103,7 @@ screenshots. They are compiled out of Release builds (`#if DEBUG`).
 | `HSP_ROUTE=series\|movie\|moviecat` | Open a detail page |
 | `HSP_SHOW_ADD=1` | Open the "add playlist" sheet |
 | `HSP_PLAYER_UI=1` · `HSP_CLOSE_PLAYER=1` | Drive the player's list / full screen, then close it |
+| `HSP_NEXT_DEMO=1` | Walk through the "Next Episode" button from the first "Continue Watching" episode (show with 40 s episodes S01E01, S01E02, S02E01) |
 | `HSP_MAC_DEMO=play,island,toast,palette,mini,multi,sleep,…` | Walk through the Mac extras with a public test stream |
 | `HSP_MAX_CONN=<n>` | Pretend the account allows *n* connections (multiview warning) |
 | `HSP_SYNC_SELFTEST=1` | Sync the app with itself over Bonjour + TLS-PSK |

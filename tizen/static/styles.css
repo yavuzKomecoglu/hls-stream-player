@@ -262,6 +262,21 @@ body.native-video .layer:not(.player) { visibility: hidden; }
 .pbtn.big { width: 96px; height: 96px; }
 .pbtn.disabled { opacity: 0.3; }
 .pbtn.focused { background: #fff; color: #000; transform: scale(1.1); }
+/* "Next Episode" near the end of an episode; moves up while the control bar is visible. */
+.next-card { position: absolute; right: 60px; bottom: 170px; display: none; align-items: center; z-index: 2; }
+.player.next-shown .next-card { display: flex; }
+.player.controls .next-card { bottom: 300px; }
+.player.side-open .next-card { display: none; }
+.next-btn { display: flex; align-items: center; height: 104px; padding: 0 32px 0 26px; border-radius: 28px; background: var(--glass); transition: background 0.15s, color 0.15s; }
+.next-btn .icon { flex: none; margin-right: 18px; }
+.next-text { max-width: 420px; }
+.next-title { font-size: 28px; font-weight: 700; }
+.next-sub { font-size: 21px; color: var(--text2); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.next-count { font-size: 32px; font-weight: 700; margin-left: 28px; }
+.next-count:empty { display: none; }
+.next-close { flex: none; width: 72px; height: 72px; margin-left: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--glass); }
+.next-btn.focused, .next-close.focused { background: #fff; color: #000; }
+.next-btn.focused .next-sub { color: rgba(0, 0, 0, 0.6); }
 .side-panel { position: absolute; right: 50px; top: 50px; bottom: 50px; width: 600px; border-radius: 36px; background: var(--glass); display: none; flex-direction: column; overflow: hidden; }
 .player.side-open .side-panel { display: flex; }
 .side-head { padding: 30px 34px 14px; display: flex; align-items: baseline; }

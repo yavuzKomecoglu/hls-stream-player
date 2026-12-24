@@ -4,6 +4,8 @@ import { focus, focused, move } from "./nav.ts";
 import { episodeLabel, formatTime, popLayer, pushLayer, type Layer } from "./pages.ts";
 import { app } from "./state.ts";
 import { t } from "../core/i18n.ts";
+import { closingSeconds, nextEpisode } from "../core/nextEpisode.ts";
+import { episodeCode } from "../core/progress.ts";
 import { FreezeDetector, loadPlayback, retryDelay } from "../core/playback.ts";
 import { createEngine, type Fit } from "../platform/media.ts";
 import { KEY } from "../platform/tizen.ts";
@@ -30,7 +32,13 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
   const buttons = h("div", { class: "pbuttons", "data-row": true });
   const panel = h("div", { class: "player-panel" }, progressRow, buttons);
   const side = h("div", { class: "side-panel" });
-  const el = h("div", { class: "layer player" }, media.el, statusEl, top, panel, side);
+  // "Next Episode" near the end of a series episode, with the time left until it starts by itself.
+  const nextSub = h("div", { class: "next-sub" }), nextCount = h("span", { class: "next-count" });
+  const nextBtn = h("div", { class: "next-btn focusable", onclick: next }, icon("next", 38),
+    h("div", { class: "next-text" }, h("div", { class: "next-title" }, t("Sonraki Bölüm")), nextSub), nextCount);
+  const nextClose = h("div", { class: "next-close focusable", onclick: dismissNext }, icon("close", 32));
+  const nextCard = h("div", { class: "next-card", "data-row": true }, nextBtn, nextClose);
+  const el = h("div", { class: "layer player" }, media.el, statusEl, top, panel, nextCard, side);
 
   let current = item;
   let list = queue.length ? queue : [item];
@@ -39,6 +47,7 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
   let sideOpen = false;
   let hideTimer = 0, retryTimer = 0, freezeTimer = 0;
   let retries = 0, triedHls = false, started = false, userPaused = false;
+  let nextShown = false, nextDismissed = false, closed = false;
   const freeze = new FreezeDetector(settings.freeze * 1000);
 
   const isLive = () => current.type === "live" || !isFinite(media.duration) || media.duration <= 0;
@@ -81,10 +90,12 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
       live ? null : btn("back10", () => seekBy(-10)),
       playBtn,
       live ? null : btn("fwd30", () => seekBy(30)),
-      btn("next", next, index() < list.length - 1),
+      btn("next", next, !!upcoming()),
     ));
     buttons.appendChild(h("div", { class: "right-group" }, btn("subtitles", openTracks), btn("list", openQueue)));
     progressRow.style.display = live ? "none" : "";
+    // The buttons were rebuilt: keep a focus target if the focused one is gone.
+    if (!focused()) focus(playBtn);
   };
   playBtn.addEventListener("click", togglePause);
 
@@ -98,8 +109,11 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
     media.load(url, at);
   }
 
-  function open(target: PlaylistItem, at?: number) {
-    saveProgress();
+  /** `finished`: the current episode counts as watched although its credits were skipped. */
+  function open(target: PlaylistItem, at?: number, finished = false) {
+    saveProgress(finished);
+    hideNext();
+    nextDismissed = false;
     current = target;
     retries = 0;
     triedHls = false;
@@ -107,6 +121,14 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
     renderChrome();
     start(target, at);
     if (sideOpen) openQueue();
+    // Started from "Continue Watching": the show's episodes may not be loaded yet.
+    if (target.type === "series" && !app.seasonsOf(target).length) {
+      void app.loadSeasons(target).then((seasons) => {
+        if (closed || current !== target || !seasons.length) return;
+        if (list.length === 1) list = app.seasonOf(target)?.episodes ?? list;
+        renderChrome();
+      });
+    }
   }
 
   function togglePause() {
@@ -123,7 +145,21 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
     showControls();
   }
 
-  function next() { const i = index(); if (i >= 0 && i < list.length - 1) open(list[i + 1], app.resumePosition(list[i + 1])); }
+  /** What "next" plays: the following entry of the list or, after a season's last episode, the next season. */
+  function upcoming(): { item: PlaylistItem; list: PlaylistItem[] } | undefined {
+    const i = index();
+    if (i >= 0 && i < list.length - 1) return { item: list[i + 1], list };
+    const following = current.type === "series" ? nextEpisode(app.seasonsOf(current), current) : undefined;
+    return following && { item: following.episode, list: following.season.episodes };
+  }
+
+  function next() {
+    const up = upcoming();
+    if (!up) return;
+    const finished = state === "ended" || closing() !== undefined;
+    list = up.list;
+    open(up.item, app.resumePosition(up.item), finished);
+  }
   function prev() { const i = index(); if (i > 0) open(list[i - 1], app.resumePosition(list[i - 1])); }
 
   function failure(message: string) {
@@ -145,6 +181,8 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
   /** "Try Again" after an error: a fresh round of reconnect attempts. */
   function retry() {
     retries = 0;
+    hideNext();
+    nextDismissed = false;
     start(current, undefined);
   }
 
@@ -165,8 +203,45 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
     bar.style.width = `${(media.currentTime / d) * 100}%`;
   }
 
-  function saveProgress() {
+  /** Seconds left once a series episode is about to end. */
+  function closing(): number | undefined {
+    if (current.type !== "series" || !started) return undefined;
+    return closingSeconds(media.currentTime, media.duration, settings.nextSeconds);
+  }
+
+  /** Shows, updates or hides the "Next Episode" button. After the end it stays, without a countdown. */
+  function updateNext() {
+    if (!settings.showNext) return;
+    const ended = state === "ended" && current.type === "series";
+    const left = ended || nextDismissed ? undefined : closing();
+    const up = ended || left !== undefined ? upcoming() : undefined;
+    if (!up) { hideNext(); return; }
+    nextCount.textContent = left !== undefined && settings.autoNext ? formatTime(left) : "";
+    if (nextShown) return;
+    nextShown = true;
+    nextSub.textContent = `${episodeCode(up.item)} · ${up.item.name}`;
+    el.classList.add("next-shown");
+    if (!controls && !sideOpen) focus(nextBtn);
+  }
+
+  function hideNext() {
+    if (!nextShown) return;
+    nextShown = false;
+    el.classList.remove("next-shown");
+    if (nextFocused()) focus(playBtn);
+  }
+
+  function nextFocused(): boolean { const f = focused(); return !!f && nextCard.contains(f); }
+
+  /** The viewer wants to see this episode to its end: no button and no automatic next episode. */
+  function dismissNext() {
+    nextDismissed = true;
+    hideNext();
+  }
+
+  function saveProgress(finished = false) {
     if (current.type === "live" || !media.currentTime) return;
+    if (finished && isFinite(media.duration) && media.duration > 0) { app.saveResume(media.duration, media.duration, current); return; }
     app.saveResume(media.currentTime, isFinite(media.duration) ? media.duration : 0, current);
   }
 
@@ -177,6 +252,7 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
     waiting: () => { if (!userPaused) setState(started ? "buffering" : "opening"); },
     time: () => {
       updateTime();
+      updateNext();
       if (Math.abs(media.currentTime - lastSave) >= 15) { lastSave = media.currentTime; saveProgress(); }
     },
     meta: () => { progressRow.style.display = isLive() ? "none" : ""; },
@@ -185,7 +261,8 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
       if (current.type === "live") { failure(t("Yayın bağlantısı kesildi.")); return; }
       setState("ended");
       app.saveResume(media.duration, media.duration, current);
-      if (current.type === "series" && index() < list.length - 1) next();
+      if (current.type === "series" && settings.autoNext && !nextDismissed && upcoming()) next();
+      else updateNext();
     },
   };
 
@@ -194,13 +271,14 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
     el.classList.add("controls");
     clearTimeout(hideTimer);
     hideTimer = window.setTimeout(() => {
-      if (state === "playing" && !sideOpen) { controls = false; el.classList.remove("controls"); }
+      if (state === "playing" && !sideOpen) hideControls();
     }, 4500);
   }
 
   function hideControls() {
     controls = false;
     el.classList.remove("controls");
+    if (nextShown) focus(nextBtn);
   }
 
   // Side panels -----------------------------------------------------------------------------
@@ -290,7 +368,7 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
     if (!controls) {
       // Chrome hidden: the D-pad drives playback directly.
       switch (k) {
-        case KEY.ENTER: showControls(); focus(playBtn); return true;
+        case KEY.ENTER: if (nextShown && nextFocused()) return false; showControls(); focus(playBtn); return true;
         case KEY.LEFT: if (isLive()) prev(); else seekBy(-10); return true;
         case KEY.RIGHT: if (isLive()) next(); else seekBy(30); return true;
         case KEY.UP: if (isLive()) prev(); else { showControls(); focus(playBtn); } return true;
@@ -312,10 +390,12 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
     onKey,
     onBack: () => {
       if (sideOpen) { closeSide(); return true; }
-      if (controls && state === "playing") { hideControls(); return true; }
+      if (controls && state === "playing" && !nextFocused()) { hideControls(); return true; }
+      if (nextShown && state !== "ended") { dismissNext(); return true; }
       return false;
     },
     onClose: () => {
+      closed = true;
       saveProgress();
       clearTimeout(hideTimer);
       clearTimeout(retryTimer);

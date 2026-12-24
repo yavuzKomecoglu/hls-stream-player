@@ -65,8 +65,12 @@ export function findSeries(lib: Library, name: string, group: string): Series | 
   return lib.series.find((c) => c.name === group)?.series.find((s) => s.name === name);
 }
 
-export function seasonContaining(lib: Library, episode: PlaylistItem): Season | undefined {
+/** The show an episode belongs to (Xtream shows come without seasons until they are fetched). */
+export function seriesOf(lib: Library, episode: PlaylistItem): Series | undefined {
   if (episode.type !== "series" || !episode.seriesName) return undefined;
-  const show = findSeries(lib, episode.seriesName, episode.group || UNCATEGORIZED);
-  return show?.seasons.find((s) => s.episodes.some((e) => e.url === episode.url));
+  return findSeries(lib, episode.seriesName, episode.group || UNCATEGORIZED);
+}
+
+export function seasonContaining(lib: Library, episode: PlaylistItem): Season | undefined {
+  return seriesOf(lib, episode)?.seasons.find((s) => s.episodes.some((e) => e.url === episode.url));
 }
