@@ -26,6 +26,8 @@ All notable changes to this project are documented here. Versions follow [Semant
 
 - The chosen option in the settings is easy to tell apart: accent color and a check mark.
 - **Fixed:** the focused button at the start of a settings row was cut off on its left side.
+- **Fixed:** crossed boxes in front of recent and grouped categories: TV fonts miss those symbols, so they are now
+  drawn as icons.
 
 ## [1.2.1] — Apps2Samsung support
 

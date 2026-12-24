@@ -90,7 +90,8 @@ body { background: radial-gradient(ellipse 1400px 700px at 50% 0, rgba(42, 46, 6
 .chip.selected { background: rgba(255, 255, 255, 0.22); font-weight: 700; }
 .chip.focused { background: #fff; color: #000; transform: scale(1.06); }
 .sort-row { display: flex; padding: 30px var(--pad) 0; }
-.sort-chip { margin-right: 18px; }
+.sort-chip { margin-right: 18px; display: flex; align-items: center; }
+.sort-chip .icon { margin: 0 10px 0 -4px; }
 
 /* Shelves & cards -------------------------------------------------------------------------- */
 .shelf { margin-top: 28px; }
@@ -308,7 +309,7 @@ body.native-video .layer:not(.player) { visibility: hidden; }
 .rail-row.selected { background: rgba(255, 255, 255, 0.16); color: #fff; font-weight: 700; }
 .rail-row.focused { background: #fff; color: #000; transform: scale(1.03); }
 .rail-group .rail-title { font-weight: 800; }
-.rail-glyph { width: 30px; flex: none; font-size: 18px; color: var(--text2); }
+.rail-glyph { width: 34px; flex: none; display: flex; align-items: center; color: var(--text2); }
 .rail-row.focused .rail-glyph { color: #000; }
 .rail-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rail-count { margin-left: 12px; font-size: 18px; font-weight: 600; color: var(--text3); }

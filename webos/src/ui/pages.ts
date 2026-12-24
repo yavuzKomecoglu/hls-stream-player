@@ -220,11 +220,11 @@ function getSort(section: SortSection): ContentSort {
 /** TV-friendly sort control: each OK press moves to the next order (remembered per section). */
 function sortChip(section: SortSection, options: ContentSort[], onChange: () => void): HTMLElement {
   const current = getSort(section);
-  const el = h("div", { class: `chip sort-chip focusable ${current !== "provider" ? "selected" : ""}` }, `⇅  ${t("Sırala: {0}", t(SORT_TITLES[current]))}`);
+  const el = h("div", { class: `chip sort-chip focusable ${current !== "provider" ? "selected" : ""}` }, icon("sort", 24), h("span", null, t("Sırala: {0}", t(SORT_TITLES[current]))));
   el.addEventListener("click", () => {
     const next = options[(options.indexOf(getSort(section)) + 1) % options.length];
     setPref(`sort.${section}`, next);
-    el.textContent = `⇅  ${t("Sırala: {0}", t(SORT_TITLES[next]))}`;
+    el.lastElementChild!.textContent = t("Sırala: {0}", t(SORT_TITLES[next]));
     el.classList.toggle("selected", next !== "provider");
     onChange();
   });
@@ -506,7 +506,7 @@ function categoryBrowser(page: HTMLElement, lib: Library, section: BrowseSection
   // Rail ------------------------------------------------------------------------------------
   const row = (id: string, title: string, count: number | null, glyph?: string) => {
     const el = h("div", { class: `rail-row focusable ${id === selection ? "selected" : ""}`, "data-id": id },
-      glyph ? h("span", { class: "rail-glyph" }, glyph) : null,
+      glyph ? h("span", { class: "rail-glyph" }, icon(glyph, 22)) : null,
       h("span", { class: "rail-title" }, groupLabel(title)),
       count !== null ? h("span", { class: "rail-count" }, fmtNum(count)) : null);
     return onSelect(el, () => select(id), isCategory(id) ? () => {
@@ -525,19 +525,19 @@ function categoryBrowser(page: HTMLElement, lib: Library, section: BrowseSection
       if (!matches.length) railList.appendChild(h("div", { class: "rail-empty" }, t("Eşleşen kategori yok")));
       matches.slice(0, 300).forEach((e) => railList.appendChild(row(e.name, e.name, e.count)));
     } else {
-      if (section !== "live") railList.appendChild(row(FEATURED, t("Öne Çıkanlar"), null, "✦"));
-      railList.appendChild(row(ALL, t("Tümü"), total, "▦"));
+      if (section !== "live") railList.appendChild(row(FEATURED, t("Öne Çıkanlar"), null, "sparkle"));
+      railList.appendChild(row(ALL, t("Tümü"), total, "grid"));
       const pinned = pinnedCategories(lib, section);
-      if (pinned.length) { railList.appendChild(head(t("Sabitlenenler"))); pinned.forEach((e) => railList.appendChild(row(e.name, e.name, e.count, "★"))); }
+      if (pinned.length) { railList.appendChild(head(t("Sabitlenenler"))); pinned.forEach((e) => railList.appendChild(row(e.name, e.name, e.count, "star"))); }
       const recent = recentCategories(lib, section);
-      if (recent.length) { railList.appendChild(head(t("Son Açılanlar"))); recent.forEach((e) => railList.appendChild(row(e.name, e.name, e.count, "◷"))); }
+      if (recent.length) { railList.appendChild(head(t("Son Açılanlar"))); recent.forEach((e) => railList.appendChild(row(e.name, e.name, e.count, "clock"))); }
       railList.appendChild(head(t("Kategoriler · {0}", index.byName.size)));
       const open = expandedGroups(lib, section);
       for (const g of index.groups) {
         if (g.title === null) { railList.appendChild(row(g.entries[0].name, g.entries[0].title, g.count)); continue; }
         const expanded = open.has(g.id);
         railList.appendChild(onSelect(h("div", { class: `rail-row rail-group focusable ${expanded ? "open" : ""}`, "data-group": g.id },
-          h("span", { class: "rail-glyph" }, expanded ? "▾" : "▸"),
+          h("span", { class: "rail-glyph" }, icon(expanded ? "chevronDown" : "chevronRight", 24)),
           h("span", { class: "rail-title" }, g.title),
           h("span", { class: "rail-count" }, fmtNum(g.count))), () => {
           if (open.has(g.id)) open.delete(g.id); else open.add(g.id);
