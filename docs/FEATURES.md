@@ -44,7 +44,7 @@ share the same design language, playlist engine and library logic; each adds wha
 | HLS, MPEG-TS, MP4, MKV, MOV, HEVC, AC3/E-AC3… | ✅ libVLC + AVFoundation | ✅ TV hardware decoder | ✅ Samsung AVPlay |
 | Automatic reconnect for live streams, `.ts` → `.m3u8` fallback for Xtream | ✅ | ✅ | ✅ |
 | **Advanced Playback** settings: reconnect on / off, number of attempts, delay between them, restart a live stream that freezes without an error | ✅ | ✅ | ✅ |
-| **Next Episode** button with a countdown near the end of an episode, automatic playback of the next episode and season (both optional, 15 s – 5 min) | ✅ | ✅ | ✅ |
+| **Next Episode** button with a countdown near the end of an episode, automatic playback of the next episode and season (both optional, 15 s – 5 min, white, dark or colored button) | ✅ | ✅ | ✅ |
 | Playback engine choice | ✅ Automatic / VLC / AVFoundation | ✅ Built-in (TV) / hls.js | ✅ AVPlay / HTML5 Video |
 | Channel zapping (previous / next) in live TV, channel list overlay | ✅ | ✅ | ✅ |
 | Seek ±10 s / +30 s, scrubber, remaining time | ✅ | ✅ | ✅ |

@@ -37,7 +37,7 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
   const nextBtn = h("div", { class: "next-btn focusable", onclick: next }, icon("next", 38),
     h("div", { class: "next-text" }, h("div", { class: "next-title" }, t("Sonraki Bölüm")), nextSub), nextCount);
   const nextClose = h("div", { class: "next-close focusable", onclick: dismissNext }, icon("close", 32));
-  const nextCard = h("div", { class: "next-card", "data-row": true }, nextBtn, nextClose);
+  const nextCard = h("div", { class: `next-card next-color-${settings.nextColor}`, "data-row": true }, nextBtn, nextClose);
   const el = h("div", { class: "layer player" }, media.el, statusEl, top, panel, nextCard, side);
 
   let current = item;

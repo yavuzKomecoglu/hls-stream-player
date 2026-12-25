@@ -282,8 +282,17 @@ body.native-video .layer:not(.player) { visibility: hidden; }
 .next-count { font-size: 32px; font-weight: 700; margin-left: 28px; }
 .next-count:empty { display: none; }
 .next-close { flex: none; width: 72px; height: 72px; margin-left: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--glass); }
-.next-btn.focused, .next-close.focused { background: #fff; color: #000; }
-.next-btn.focused .next-sub { color: rgba(0, 0, 0, 0.6); }
+/* Chosen in Advanced Playback. The dark colors need the ring to show which button is focused. */
+.next-color-white { --next-bg: #fff; --next-fg: #000; --next-sub: rgba(0, 0, 0, 0.6); --next-ring: transparent; }
+.next-color-dark { --next-bg: #1c1c22; }
+.next-color-blue { --next-bg: #1d3a5f; }
+.next-color-green { --next-bg: #1d4636; }
+.next-color-purple { --next-bg: #42305f; }
+.next-color-red { --next-bg: #5c2630; }
+.next-btn.focused, .next-close.focused { background: var(--next-bg); color: var(--next-fg, #fff); box-shadow: 0 0 0 3px var(--next-ring, rgba(255, 255, 255, 0.6)); }
+.next-btn.focused .next-sub { color: var(--next-sub, rgba(255, 255, 255, 0.72)); }
+.swatch { display: inline-block; width: 24px; height: 24px; margin-right: 12px; border-radius: 50%; vertical-align: -4px; background: var(--next-bg); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.45); }
+.chip.focused .swatch { box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.3); }
 .side-panel { position: absolute; right: 50px; top: 50px; bottom: 50px; width: 600px; border-radius: 36px; background: var(--glass); display: none; flex-direction: column; overflow: hidden; }
 .player.side-open .side-panel { display: flex; }
 .side-head { padding: 30px 34px 14px; display: flex; align-items: baseline; }

@@ -10,6 +10,9 @@ import { getPref, setPref } from "./store.ts";
 /** "native" is the TV's own pipeline (webOS <video>, Samsung AVPlay); "hlsjs" (webOS) and "html5" (Tizen) are alternatives. */
 export type EngineId = "native" | "hlsjs" | "html5";
 
+/** Background of the "Next Episode" button. All but white are dark shades that do not dazzle in a dark room. */
+export type NextColor = "white" | "dark" | "blue" | "green" | "purple" | "red";
+
 export interface PlaybackSettings {
   /** Retry after a stream error or freeze. */
   reconnect: boolean;
@@ -26,16 +29,24 @@ export interface PlaybackSettings {
   showNext: boolean;
   /** Seconds before the end at which the button (and its countdown) appears. */
   nextSeconds: number;
+  nextColor: NextColor;
 }
 
 export const DEFAULT_PLAYBACK: PlaybackSettings = {
   reconnect: true, retries: 3, delay: 2, freeze: 0, engine: "native", autoNext: true, showNext: true, nextSeconds: 60,
+  nextColor: "white",
 };
 
 export const RETRY_CHOICES = [1, 3, 5, 10, 0];
 export const DELAY_CHOICES = [1, 2, 3, 5, 10];
 export const FREEZE_CHOICES = [0, 10, 20, 30];
 export const NEXT_CHOICES = [15, 30, 60, 90, 120, 180, 300];
+export const NEXT_COLORS: NextColor[] = ["white", "dark", "blue", "green", "purple", "red"];
+
+/** Color names for the settings screen (translated with t() when shown); the colors are `.next-color-*` in styles.css. */
+export const NEXT_COLOR_NAMES: Record<NextColor, string> = {
+  white: msg("Beyaz"), dark: msg("Koyu"), blue: msg("Mavi"), green: msg("Yeşil"), purple: msg("Mor"), red: msg("Kırmızı"),
+};
 
 /** Engine names for the settings screen (translated with t() when shown). */
 export const ENGINE_NAMES: Record<EngineId, string> = {
@@ -68,6 +79,7 @@ export function parsePlayback(json: string | null | undefined): PlaybackSettings
     autoNext: bool(raw.autoNext, d.autoNext),
     showNext: bool(raw.showNext, d.showNext),
     nextSeconds: pick(raw.nextSeconds, NEXT_CHOICES, d.nextSeconds),
+    nextColor: pick(raw.nextColor, NEXT_COLORS, d.nextColor),
   };
 }
 

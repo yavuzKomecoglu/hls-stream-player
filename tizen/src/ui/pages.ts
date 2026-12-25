@@ -4,7 +4,7 @@ import { getPref, setPref } from "../core/store.ts";
 import { LIVE_SORTS, SORT_TITLES, sortItems, sortSeries, VOD_SORTS, type ContentSort } from "../core/sorting.ts";
 import { parseCredentials } from "../core/xtream.ts";
 import { episodeCode } from "../core/progress.ts";
-import { DEFAULT_PLAYBACK, DELAY_CHOICES, ENGINE_HELP, ENGINE_NAMES, FREEZE_CHOICES, loadPlayback, NEXT_CHOICES, RETRY_CHOICES, savePlayback, type PlaybackSettings } from "../core/playback.ts";
+import { DEFAULT_PLAYBACK, DELAY_CHOICES, ENGINE_HELP, ENGINE_NAMES, FREEZE_CHOICES, loadPlayback, NEXT_CHOICES, NEXT_COLOR_NAMES, NEXT_COLORS, RETRY_CHOICES, savePlayback, type PlaybackSettings } from "../core/playback.ts";
 import { ENGINES } from "../platform/media.ts";
 import { applyAdaptive } from "./artwork.ts";
 import { attached, clear, h, icon } from "./dom.ts";
@@ -805,9 +805,10 @@ function pushAdvancedPlayback(): void {
     clear(page);
     page.appendChild(h("h1", null, t("Gelişmiş Oynatma")));
     page.appendChild(h("p", { class: "muted help" }, t("Değişiklikler bir sonraki yayında geçerli olur.")));
-    const row = <T>(key: keyof PlaybackSettings, label: string, values: T[], name: (v: T) => string, help?: string) => {
+    const row = <T>(key: keyof PlaybackSettings, label: string, values: T[], name: (v: T) => string, help?: string, swatch?: (v: T) => string) => {
       const chips = values.map((v) => {
-        const chip = h("div", { class: `chip focusable ${s[key] === v ? "selected" : ""}`, "data-key": `${key}:${String(v)}` }, name(v));
+        const chip = h("div", { class: `chip focusable ${s[key] === v ? "selected" : ""}`, "data-key": `${key}:${String(v)}` },
+          swatch ? h("span", { class: `swatch ${swatch(v)}` }) : null, name(v));
         chip.addEventListener("click", () => {
           s = { ...s, [key]: v };
           savePlayback(s);
@@ -828,6 +829,8 @@ function pushAdvancedPlayback(): void {
     if (s.showNext) {
       page.appendChild(row("nextSeconds", t("Geri sayım süresi"), NEXT_CHOICES, (n) => (n % 60 ? seconds(n) : t("{0} dk", n / 60)),
         t("Buton, bölümün bitmesine bu kadar kala görünür.")));
+      page.appendChild(row("nextColor", t("Buton rengi"), NEXT_COLORS, (c) => t(NEXT_COLOR_NAMES[c]),
+        t("Karanlık odada beyaz parlak geliyorsa koyu bir renk seçin."), (c) => `next-color-${c}`));
     }
     page.appendChild(row("reconnect", t("Otomatik yeniden bağlan"), [true, false], onOff,
       t("Yayın kesilirse veya açılamazsa yeniden dener.")));

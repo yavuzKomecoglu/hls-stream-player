@@ -499,7 +499,7 @@ struct PlayerView: View {
                 .transition(.opacity)
         }
         if let prompt = player.nextPrompt, !showQueue || isMini {
-            NextEpisodeCard(prompt: prompt, compact: isMini, play: { player.playNext() },
+            NextEpisodeCard(prompt: prompt, color: player.nextColor, compact: isMini, play: { player.playNext() },
                             close: player.state == .ended ? nil : { player.dismissNext() })
                 .onHover { hoveringControls = $0 }
                 .onDisappear { hoveringControls = false }
@@ -763,6 +763,7 @@ struct Scrubber: View {
 /// "Next Episode" near the end of a series episode, with the time left until it starts by itself.
 private struct NextEpisodeCard: View {
     let prompt: PlayerController.NextPrompt
+    let color: PlaybackSettings.NextColor
     let compact: Bool
     let play: () -> Void
     let close: (() -> Void)?
@@ -785,11 +786,13 @@ private struct NextEpisodeCard: View {
                         Text(formatTime(countdown)).font(.system(size: compact ? 11.5 : 17, weight: .bold)).monospacedDigit()
                     }
                 }
-                .foregroundStyle(.black)
+                .foregroundStyle(color == .white ? .black : .white)
                 .padding(.horizontal, compact ? 11 : 18)
                 .padding(.vertical, compact ? 7 : 11)
                 .background {
-                    RoundedRectangle(cornerRadius: compact ? 12 : 16).fill(.white).shadow(color: .black.opacity(0.35), radius: 12, y: 4)
+                    RoundedRectangle(cornerRadius: compact ? 12 : 16).fill(background)
+                        .strokeBorder(.white.opacity(color == .white ? 0 : 0.2))
+                        .shadow(color: .black.opacity(0.35), radius: 12, y: 4)
                 }
                 .contentShape(Rectangle())
             }
@@ -806,6 +809,18 @@ private struct NextEpisodeCard: View {
                 .buttonStyle(.plain)
                 .help("Bu bölümü izlemeye devam et (Esc)")
             }
+        }
+    }
+
+    /// Same colors as the TV apps (`.next-color-*` in styles.css).
+    private var background: Color {
+        switch color {
+        case .white: .white
+        case .dark: Color(red: 0x1c / 255, green: 0x1c / 255, blue: 0x22 / 255)
+        case .blue: Color(red: 0x1d / 255, green: 0x3a / 255, blue: 0x5f / 255)
+        case .green: Color(red: 0x1d / 255, green: 0x46 / 255, blue: 0x36 / 255)
+        case .purple: Color(red: 0x42 / 255, green: 0x30 / 255, blue: 0x5f / 255)
+        case .red: Color(red: 0x5c / 255, green: 0x26 / 255, blue: 0x30 / 255)
         }
     }
 }

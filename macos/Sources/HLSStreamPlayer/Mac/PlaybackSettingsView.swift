@@ -17,6 +17,15 @@ struct PlaybackSettingsView: View {
                     }
                 }
                 .disabled(!settings.showNext)
+                Picker("Buton rengi", selection: $settings.nextColor) {
+                    Text("Beyaz").tag(PlaybackSettings.NextColor.white)
+                    Text("Koyu").tag(PlaybackSettings.NextColor.dark)
+                    Text("Mavi").tag(PlaybackSettings.NextColor.blue)
+                    Text("Yeşil").tag(PlaybackSettings.NextColor.green)
+                    Text("Mor").tag(PlaybackSettings.NextColor.purple)
+                    Text("Kırmızı").tag(PlaybackSettings.NextColor.red)
+                }
+                .disabled(!settings.showNext)
             } header: {
                 Text("Sonraki bölüm")
             } footer: {

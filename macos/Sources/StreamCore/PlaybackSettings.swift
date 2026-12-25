@@ -12,6 +12,11 @@ public struct PlaybackSettings: Codable, Equatable, Sendable {
         case avFoundation
     }
 
+    /// Background of the "Next Episode" button. All but white are dark shades that do not dazzle in a dark room.
+    public enum NextColor: String, Codable, CaseIterable, Sendable {
+        case white, dark, blue, green, purple, red
+    }
+
     /// Retry after a stream error or freeze.
     public var reconnect = true
     /// Attempts before giving up; 0 = unlimited.
@@ -27,6 +32,7 @@ public struct PlaybackSettings: Codable, Equatable, Sendable {
     public var showNext = true
     /// Seconds before the end at which the button (and its countdown) appears.
     public var nextSeconds = 60
+    public var nextColor = NextColor.white
 
     public static let retryChoices = [1, 3, 5, 10, 0]
     public static let delayChoices = [1, 2, 3, 5, 10]
@@ -47,6 +53,7 @@ public struct PlaybackSettings: Codable, Equatable, Sendable {
         autoNext = (try? c.decodeIfPresent(Bool.self, forKey: .autoNext)) ?? d.autoNext
         showNext = (try? c.decodeIfPresent(Bool.self, forKey: .showNext)) ?? d.showNext
         nextSeconds = Self.pick(try? c.decodeIfPresent(Int.self, forKey: .nextSeconds), Self.nextChoices, d.nextSeconds)
+        nextColor = (try? c.decodeIfPresent(NextColor.self, forKey: .nextColor)) ?? d.nextColor
     }
 
     private static func pick(_ value: Int??, _ allowed: [Int], _ fallback: Int) -> Int {
