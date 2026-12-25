@@ -8,6 +8,7 @@
 #   release/v1.0.0/HLSStreamPlayer-1.0.0-Tizen.wgt          Samsung Tizen TV widget (unsigned), for Apps2Samsung
 #   release/v1.0.0/demo-playlist.m3u                        demo playlist
 #   release/v1.0.0/SHA256SUMS.txt                           checksums
+#   release/v1.0.0/com.hlsstreamplayer.tv.manifest.json     webOS Homebrew manifest (hash and URL of the .ipk)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -31,4 +32,5 @@ cp "webos/out/com.hlsstreamplayer.tv_${VERSION}_all.ipk" "$OUT/HLSStreamPlayer-$
 cp "tizen/out/HLSStreamPlayer-$VERSION-Tizen.zip" "tizen/out/HLSStreamPlayer-$VERSION-Tizen.wgt" "$OUT/"
 cp demo/demo-playlist.m3u "$OUT/"
 (cd "$OUT" && shasum -a 256 -- * > SHA256SUMS.txt)
+node webos/scripts/webosbrew-manifest.mjs "$OUT/HLSStreamPlayer-$VERSION-webOS.ipk"
 ls -lh "$OUT"

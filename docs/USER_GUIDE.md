@@ -85,20 +85,33 @@ installation. The app is not in the LG Content Store, so it is installed with LG
 > Developer Mode sessions expire after 50 hours unless you press **Extend** in the Developer Mode app
 > (or run `ares-extend-dev`). When it expires, apps installed this way are removed — just install again.
 
-### 2. Install the webOS CLI on your computer
+### 2. Install the app
+
+**With webOS Dev Manager (easiest, no command line):**
+
+1. Download `HLSStreamPlayer-<version>-webOS.ipk` from the
+   [latest release](https://github.com/yavuzKomecoglu/hls-stream-player/releases/latest).
+2. Install [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop/releases/latest) on your computer
+   (Windows, macOS or Linux).
+3. Add your TV in Dev Manager with the IP address and passphrase shown in the Developer Mode app.
+4. Open **Apps**, choose **Install** and select the `.ipk`.
+
+**With LG's command line tools:** follow steps 3 to 5.
+
+### 3. Install the webOS CLI on your computer
 
 ```bash
 npm install -g @webos-tools/cli        # Node.js 18+ required
 ```
 
-### 3. Connect to the TV
+### 4. Connect to the TV
 
 ```bash
 ares-setup-device                      # add → name: tv, IP: <TV IP>, port 9922, user: prisoner
 ares-novacom --device tv --getkey      # enter the passphrase shown in the Developer Mode app
 ```
 
-### 4. Install and launch
+### 5. Install and launch
 
 ```bash
 ares-install --device tv HLSStreamPlayer-<version>-webOS.ipk
@@ -259,7 +272,7 @@ Choose **Add Playlist**, give it a name and pick a type:
 
 | Type | What to enter |
 | --- | --- |
-| **M3U URL** | The playlist address, e.g. `https://example.com/list.m3u`. Optional User-Agent. |
+| **M3U URL** | The playlist address, e.g. `https://example.com/list.m3u`. Optional User-Agent (macOS). |
 | **M3U File** (macOS) | Choose a `.m3u` / `.m3u8` file on your Mac. |
 | **Xtream Codes** | Server (`http://host:port`), username and password. You can also paste a full `get.php?username=…&password=…` link into *Server* — the fields fill in automatically. |
 
@@ -299,12 +312,12 @@ TV's player drops; other formats still use the TV's player.
 ## FAQ & troubleshooting
 
 **Does the app come with channels?**
-No. HLS Stream Player is a player only; it plays playlists that you provide. The only bundled list is the demo,
-which contains public test streams and openly licensed films.
+No. HLS Stream Player is a player only; it plays playlists that you provide. The apps contain no playlist; the separate demo
+list in this repository contains only public test streams and openly licensed films.
 
 **A stream doesn't play.**
 Check that the same URL plays in another player (VLC, Safari). Some providers require a specific User-Agent —
-set it on the playlist. On the TVs (webOS, Tizen) the TV's decoder is used, so a few codecs that macOS plays (e.g. some AC3 / DTS
+on macOS you can set it on the playlist; the TV apps cannot send a custom one. On the TVs (webOS, Tizen) the TV's decoder is used, so a few codecs that macOS plays (e.g. some AC3 / DTS
 tracks on older TVs) may not be supported by the TV hardware. Trying the other engine in
 [Advanced Playback](#advanced-playback) can help.
 

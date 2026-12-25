@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### LG webOS TV
+
+- **webOS Homebrew support:** releases now also contain `com.hlsstreamplayer.tv.manifest.json`, which Homebrew
+  Channel and webOS Dev Manager need to install and update the app from the webOS Homebrew catalog. The catalog
+  entry is in `webos/webosbrew/`.
+
+### Documentation
+
+- Easier installation on LG TVs with webOS Dev Manager.
+- **Corrected:** custom User-Agent and Referer headers work only on macOS; the TV apps do not send them.
+
 ## [1.3.0] — Next Episode
 
 ### macOS · LG webOS TV · Samsung Tizen TV
