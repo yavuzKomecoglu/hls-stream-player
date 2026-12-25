@@ -294,6 +294,7 @@ Changes apply from the next stream on.
 | Auto-play next episode | On / Off — continues with the next episode, and with the next season after the last one | On |
 | Next Episode button | On / Off | On |
 | Countdown duration | 15, 30, 60, 90 s, 2, 3, 5 min before the end — at most the last quarter of the episode | 1 min |
+| Button color | White, Dark, Blue, Green, Purple, Red — the darker colors are easier on the eyes in a dark room | White |
 | Reconnect automatically | On / Off — off shows the error straight away | On |
 | Number of attempts | 1, 3, 5, 10, Unlimited | 3 |
 | Delay between attempts | 1, 2, 3, 5, 10 s | 2 s |

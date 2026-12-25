@@ -4,6 +4,11 @@ All notable changes to this project are documented here. Versions follow [Semant
 
 ## [Unreleased]
 
+### macOS · LG webOS TV · Samsung Tizen TV
+
+- **Next Episode button color:** white (default), dark, blue, green, purple or red, for viewers who find the white
+  button too bright in a dark room. TV: Settings → Playback → Advanced Playback; Mac: Settings → Playback.
+
 ### LG webOS TV
 
 - **webOS Homebrew support:** releases now also contain `com.hlsstreamplayer.tv.manifest.json`, which Homebrew

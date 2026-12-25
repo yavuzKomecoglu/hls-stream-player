@@ -248,6 +248,13 @@
 "Sonraki" = "Next";
 "Bu bölümü izlemeye devam et (Esc)" = "Keep watching this episode (Esc)";
 "Bölüm bitince dizinin sonraki bölümüne, sezon bitince sonraki sezona geçer. Buton, bölümün bitmesine bu kadar kala görünür." = "Continues with the next episode when one ends, and with the next season after the last one. The button appears this long before the episode ends.";
+"Buton rengi" = "Button color";
+"Beyaz" = "White";
+"Koyu" = "Dark";
+"Mavi" = "Blue";
+"Yeşil" = "Green";
+"Mor" = "Purple";
+"Kırmızı" = "Red";
 "Geri sayım süresi" = "Countdown duration";
 "Sonraki Bölüm" = "Next Episode";
 "Sonraki Bölüm butonu" = "Next Episode button";

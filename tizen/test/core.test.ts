@@ -205,8 +205,8 @@ test("advanced playback settings", () => {
   // Missing, corrupt or unknown values fall back to the defaults (same behaviour as before the settings).
   assert.deepEqual(parsePlayback(null), DEFAULT_PLAYBACK);
   assert.deepEqual(parsePlayback("{oops"), DEFAULT_PLAYBACK);
-  assert.deepEqual(parsePlayback(JSON.stringify({ retries: 7, delay: -1, freeze: "x", engine: "vlc", reconnect: "yes", autoNext: 1, showNext: "no", nextSeconds: 7 })), DEFAULT_PLAYBACK);
-  const custom = { reconnect: false, retries: 0, delay: 5, freeze: 20, engine: "hlsjs" as const, autoNext: false, showNext: false, nextSeconds: 180 };
+  assert.deepEqual(parsePlayback(JSON.stringify({ retries: 7, delay: -1, freeze: "x", engine: "vlc", reconnect: "yes", autoNext: 1, showNext: "no", nextSeconds: 7, nextColor: "pink" })), DEFAULT_PLAYBACK);
+  const custom = { reconnect: false, retries: 0, delay: 5, freeze: 20, engine: "hlsjs" as const, autoNext: false, showNext: false, nextSeconds: 180, nextColor: "dark" as const };
   // Settings saved before the "Next Episode" options existed keep their values.
   assert.deepEqual(parsePlayback(JSON.stringify({ retries: 5 })), { ...DEFAULT_PLAYBACK, retries: 5 });
   assert.deepEqual(parsePlayback(JSON.stringify(custom)), custom);

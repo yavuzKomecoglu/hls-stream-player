@@ -151,6 +151,7 @@ final class PlayerController: NSObject {
         guard !nextDismissed, let left = closingSeconds, let next = upcoming else { return nil }
         return NextPrompt(episode: next.item, countdown: settings.autoNext ? left : nil)
     }
+    var nextColor: PlaybackSettings.NextColor { settings.nextColor }
     /// Seconds left once a series episode is about to end.
     private var closingSeconds: Double? {
         guard current?.type == .series, state == .playing || state == .paused || state == .buffering else { return nil }
