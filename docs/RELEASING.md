@@ -32,6 +32,7 @@ Output in `release/v<version>/`:
 | `HLSStreamPlayer-<version>-Tizen.wgt` | the same Tizen app as a plain **unsigned** `.wgt`, for [Apps2Samsung](https://apps2samsung.com) |
 | `demo-playlist.m3u` | the demo playlist |
 | `SHA256SUMS.txt` | checksums of the files above |
+| `com.hlsstreamplayer.tv.manifest.json` | webOS Homebrew manifest: version, download URL and SHA-256 of the `.ipk` |
 
 To ship a team-signed macOS build (widgets enabled), run with `DEVELOPMENT_TEAM=<team id>`. For a build that opens
 without the Gatekeeper warning you also need a *Developer ID Application* certificate and notarization
@@ -55,6 +56,21 @@ Listing it the first time (once a release with the `.wgt` exists): fork
 `Apps2Samsung/tizen-community-packages`, copy the JSON file to `packages/yavuzKomecoglu__hls-stream-player.json`
 and open a pull request; its bot validates the file and downloads the `.wgt`. Only send a new PR when the
 entry itself changes (for example the asset name).
+
+### webOS Homebrew (Homebrew Channel, webOS Dev Manager)
+
+The [webOS Homebrew catalog](https://github.com/webosbrew/apps-repo) lists the app through
+[`webos/webosbrew/com.hlsstreamplayer.tv.yml`](../webos/webosbrew/com.hlsstreamplayer.tv.yml). The entry reads
+`com.hlsstreamplayer.tv.manifest.json` from the **latest GitHub Release**, so **every release must include that
+file** next to the `.ipk` it was made from; without it the catalog cannot offer the app. Do not rebuild or replace
+the `.ipk` afterwards: its SHA-256 is in the manifest. To write the manifest again for an existing `.ipk`:
+
+```bash
+node webos/scripts/webosbrew-manifest.mjs release/v<version>/HLSStreamPlayer-<version>-webOS.ipk
+```
+
+Send a PR to the catalog (`packages/com.hlsstreamplayer.tv.yml`) only when the entry itself changes, such as the
+description or screenshots.
 
 ## 3. Tag and publish
 

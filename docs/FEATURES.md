@@ -14,9 +14,9 @@ share the same design language, playlist engine and library logic; each adds wha
 | Xtream Codes (server + username + password, or paste a `get.php?username=…` link) | ✅ | ✅ | ✅ |
 | Xtream account info (expiry date, allowed connections) | ✅ | ✅ | ✅ |
 | Several playlists side by side, switch any time | ✅ | ✅ | ✅ |
-| Custom User-Agent per playlist | ✅ | ✅ | ✅ |
+| Custom User-Agent per playlist | ✅ | — | — |
 | `#EXTINF` attributes (`tvg-id`, `tvg-name`, `tvg-logo`, `group-title`), `#EXTGRP` | ✅ | ✅ | ✅ |
-| Per-stream headers: `#EXTVLCOPT` user-agent / referrer and Kodi-style `url\|User-Agent=…&Referer=…` | ✅ | ✅ | ✅ |
+| Per-stream headers: `#EXTVLCOPT` user-agent / referrer and Kodi-style `url\|User-Agent=…&Referer=…` | ✅ | — | — |
 | Fast, chunked parsing of very large playlists (tens of thousands of entries) with an on-device cache | ✅ | ✅ | ✅ |
 | Manual refresh, automatic refresh when the cache is older than a day | ✅ | ✅ | ✅ |
 

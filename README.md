@@ -47,7 +47,8 @@ More translations are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 2. **Install**
    - **macOS:** unzip, drag `HLSStreamPlayer.app` to *Applications*. The app is not notarized, so the first time
      right-click it → **Open** (or run `xattr -dr com.apple.quarantine /Applications/HLSStreamPlayer.app`).
-   - **LG TV:** install the `.ipk` with the webOS Developer Mode app and `ares-install` — step by step in the
+   - **LG TV:** turn on LG's Developer Mode and install the `.ipk` with
+     [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop) or `ares-install`. Step by step in the
      [user guide](docs/USER_GUIDE.md#lg-webos-tv).
    - **Samsung TV:** easiest with [Apps2Samsung](https://apps2samsung.com) — search for *HLS Stream Player* or
      install the `Tizen.wgt`; it signs the app with your own free Samsung certificate. Or, with Tizen Studio, unzip
