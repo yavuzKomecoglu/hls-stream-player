@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HLS Stream Player</title>
+  <meta name="description" content="Free, open-source player for your own HLS / M3U playlists and Xtream Codes accounts. For LG and Samsung TVs and the Mac. Try the real app on a TV in a 3D living room.">
+  <meta name="theme-color" content="#17101a">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="HLS Stream Player">
+  <meta property="og:description" content="Free, open-source player for your own playlists on LG TV, Samsung TV and Mac. Try the real app on a TV in a 3D living room.">
+  <meta property="og:url" content="https://yavuzkomecoglu.github.io/hls-stream-player/">
+  <meta property="og:image" content="https://yavuzkomecoglu.github.io/hls-stream-player/img/social.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/icon.png">
+  <link rel="preload" href="fonts/anybody-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <noscript><style>.flat { display: block } .stage { display: none } [data-3d] { display: none }</style></noscript>
+</head>
+<body>
+  <div class="stage" id="stage" aria-hidden="true"></div>
+  <div class="veil" aria-hidden="true"></div>
+
+  <header>
+    <a class="brand" href="#top"><img src="img/icon.png" alt="" width="36" height="36"><span>HLS Stream Player</span></a>
+    <nav>
+      <button id="sound" data-3d type="button" aria-pressed="false" data-t="soundOn">Sound on</button>
+      <button id="lang" type="button" lang="tr">Türkçe</button>
+      <a href="https://github.com/yavuzKomecoglu/hls-stream-player">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="top" data-ch="hero">
+      <div class="copy">
+        <h1><span>HLS</span> <span>Stream</span> <span>Player</span></h1>
+        <p class="lead" data-t="lead">A free, open-source player that turns your own M3U playlist or Xtream Codes account into Live TV, Movies and Series.</p>
+        <p class="actions"><a class="cta" href="#get" data-t="get">Get the app</a><a class="quiet" href="#remote" data-3d data-t="try">Try it on this TV</a></p>
+        <img class="flat" src="img/tv-en.jpg" data-img="tv" alt="Home screen on an LG TV" width="1600" height="900">
+      </div>
+    </section>
+
+    <section id="playlist" data-ch="playlist">
+      <div class="copy">
+        <h2 data-t="listTitle">Your playlist is a text file</h2>
+        <p data-t="listText">Thousands of lines, in whatever order your provider wrote them. The app reads each one, recognises episodes such as S01E02 and puts everything on the right shelf.</p>
+      </div>
+    </section>
+
+    <section id="remote" data-ch="remote">
+      <div class="copy">
+        <h2 data-t="remoteTitle">Take the remote</h2>
+        <p class="mouse" data-3d data-t="remoteText">This is the LG TV app itself, playing a demo playlist. Click the remote, point at the screen, or use your arrow keys, Enter and Esc.</p>
+        <p class="touch" data-3d data-t="remoteTouch">This is the LG TV app itself, playing a demo playlist. Use the keys below or tap the screen.</p>
+        <p class="flat" data-t="remoteFlat">Built for the LG Magic Remote, the Samsung Smart Remote and standard remotes, with large type and quick grids for long channel lists.</p>
+        <div class="keys" data-3d role="group" aria-label="TV remote">
+          <button type="button" data-key="left" aria-label="Left">←</button><button type="button" data-key="up" aria-label="Up">↑</button><button type="button" data-key="down" aria-label="Down">↓</button><button type="button" data-key="right" aria-label="Right">→</button><button type="button" data-key="ok">OK</button><button type="button" data-key="back" data-t="back">Back</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="dark" data-ch="next">
+      <div class="copy">
+        <h2 data-t="darkTitle">Made for watching in the dark</h2>
+        <p data-t="darkText">Near the end of an episode, the Next Episode button counts down to the next one. If white is too bright, pick another color and watch the room.</p>
+        <div class="swatches" role="radiogroup" data-t-label="color" aria-label="Button color"></div>
+        <img class="flat" src="img/next.jpg" alt="Next Episode button with a countdown" width="1600" height="900" loading="lazy">
+      </div>
+    </section>
+
+    <section id="devices" data-ch="devices">
+      <div class="copy">
+        <h2 data-t="devTitle">The same library on your TV and your Mac</h2>
+        <p data-t="devText">LG, Samsung and Mac apps share one design and pick up movies and episodes where you stopped.</p>
+        <p data-t="devMac">The Mac adds a floating mini player, up to four channels side by side, quick search with ⌘K and widgets.</p>
+        <img class="flat" src="img/mac-en.jpg" data-img="mac" alt="Home screen on a Mac" width="1600" height="900" loading="lazy">
+      </div>
+    </section>
+
+    <section id="get" data-ch="get">
+      <div class="copy">
+        <h2 data-t="get">Get the app</h2>
+        <ul class="get">
+          <li><a href="https://github.com/yavuzKomecoglu/hls-stream-player/releases/latest"><b>LG TV</b><span data-t="lg">webOS 4.0 or later, 2018 and newer</span><i data-t="dl">Download</i></a><a class="how" href="https://github.com/yavuzKomecoglu/hls-stream-player/blob/main/docs/USER_GUIDE.md#lg-webos-tv" data-t="how">How to install</a></li>
+          <li><a href="https://github.com/yavuzKomecoglu/hls-stream-player/releases/latest"><b>Samsung TV</b><span data-t="samsung">Tizen 4.0 or later, 2018 and newer</span><i data-t="dl">Download</i></a><a class="how" href="https://github.com/yavuzKomecoglu/hls-stream-player/blob/main/docs/USER_GUIDE.md#samsung-tizen-tv" data-t="how">How to install</a></li>
+          <li><a href="https://github.com/yavuzKomecoglu/hls-stream-player/releases/latest"><b>Mac</b><span data-t="mac">macOS 14 or later, Apple silicon and Intel</span><i data-t="dl">Download</i></a><a class="how" href="https://github.com/yavuzKomecoglu/hls-stream-player/blob/main/docs/USER_GUIDE.md#macos" data-t="how">How to install</a></li>
+        </ul>
+        <p data-t="private">No account, no ads, no analytics. Your playlists and history stay on your device.</p>
+        <p data-t="legal">HLS Stream Player is only a player. It comes without channels, movies or playlists; you add sources you have the right to watch.</p>
+      </div>
+      <footer>
+        <p><a href="https://github.com/yavuzKomecoglu/hls-stream-player" data-t="source">Source code (MIT)</a> <a href="https://github.com/yavuzKomecoglu/hls-stream-player/blob/main/docs/USER_GUIDE.md" data-t="guide">User guide</a> <a href="https://github.com/yavuzKomecoglu/hls-stream-player/issues" data-t="issues">Report a problem</a></p>
+        <p><span data-t="films">Films on the TV:</span> <a href="https://mango.blender.org">Tears of Steel</a>, <a href="https://durian.blender.org">Sintel</a>, <a href="https://peach.blender.org">Big Buck Bunny</a>, <a href="https://orange.blender.org">Elephants Dream</a> © Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY</a>. <span data-t="version">Version</span> {{version}}.</p>
+      </footer>
+    </section>
+  </main>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

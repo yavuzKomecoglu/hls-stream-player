@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/yavuzKomecoglu/hls-stream-player/releases/latest"><b>⬇️ İndir</b></a> ·
+  <a href="https://yavuzkomecoglu.github.io/hls-stream-player/">Web sitesi</a> ·
   <a href="docs/FEATURES.md">Özellikler</a> ·
   <a href="docs/USER_GUIDE.md">Kullanım kılavuzu</a> ·
   <a href="demo/README.md">Demo playlist</a> ·

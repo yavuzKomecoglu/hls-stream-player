@@ -34,3 +34,7 @@ webos/out/
 # Personal planning documents stay local.
 PLAN*.md
 *.local.md
+
+# --- Website --------------------------------------------------------------------
+site/node_modules/
+site/dist/

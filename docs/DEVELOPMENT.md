@@ -233,6 +233,24 @@ TV=<TV-IP>:26101
 Then open `chrome://inspect` → *Configure…* → `localhost:9222` → **inspect**. Logs:
 `~/tizen-studio/tools/sdb -s $TV dlog -v time | grep -i -E "avplay|webapi"`.
 
+## Website
+
+`site/` is the website at <https://yavuzkomecoglu.github.io/hls-stream-player/>: a 3D living room (three.js) whose TV runs the real webOS app in an
+iframe with a demo playlist (`site/public/demo.m3u`). The light in the room is sampled from the picture on the TV.
+
+```bash
+(cd webos && npm ci)      # the site build also builds the webOS app
+cd site && npm ci
+npm run build             # → site/dist/
+npm run serve             # http://127.0.0.1:8790/hls-stream-player/
+```
+
+`src/tvapp.js` drives the app through its own keys and its page structure (tabs, tiles, `.next-card`); after changing
+those in `webos/`, check the site too. Without WebGL the page falls back to screenshots.
+
+`.github/workflows/site.yml` publishes it on every push to `main` that touches `site/`, `webos/` or the screenshots.
+The film clips are cut from Blender open movies (CC BY), credited in the page footer.
+
 ## Localization
 
 Both apps ship in **Turkish and English**. In code, the Turkish text is the key, so call sites stay readable.

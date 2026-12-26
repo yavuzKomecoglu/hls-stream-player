@@ -1,0 +1,17 @@
+{
+  "name": "hls-stream-player-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website of HLS Stream Player",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/anybody": "6.0.0",
+    "@fontsource-variable/hanken-grotesk": "6.0.0",
+    "esbuild": "0.24.2",
+    "three": "0.188.0"
+  }
+}
