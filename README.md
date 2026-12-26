@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/yavuzKomecoglu/hls-stream-player/releases/latest"><b>⬇️ Download</b></a> ·
+  <a href="https://yavuzkomecoglu.github.io/hls-stream-player/">Website</a> ·
   <a href="docs/FEATURES.md">Features</a> ·
   <a href="docs/USER_GUIDE.md">User guide</a> ·
   <a href="demo/README.md">Demo playlist</a> ·
