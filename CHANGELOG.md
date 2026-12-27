@@ -13,6 +13,11 @@ All notable changes to this project are documented here. Versions follow [Semant
 ### LG webOS TV · Samsung Tizen TV
 
 - The series page updates its progress bars and the Continue button when you come back from the player.
+- **Xtream Codes login on older TVs** ([#21](https://github.com/yavuzKomecoglu/hls-stream-player/issues/21)): on
+  webOS 4.x (and probably Tizen 4.0) the username and password were never sent, so adding an account always failed.
+- Adding or refreshing a playlist no longer waits for it to be saved on the TV, which could leave the form on
+  "Loading…" forever. If saving fails, the playlist still works and is downloaded again on the next launch.
+- Cached Xtream lists take less space: only the fields the app uses are stored.
 
 ### LG webOS TV
 

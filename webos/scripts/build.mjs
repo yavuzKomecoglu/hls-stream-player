@@ -13,7 +13,12 @@ cpSync("static", "dist", { recursive: true });
 // so it neither weighs on the app bundle nor trips the compat check below (its newer APIs are feature-detected).
 cpSync("node_modules/hls.js/dist/hls.min.js", "dist/hls.min.js");
 
+// esbuild's own helper for `{ ...a, b }` calls this; it arrived in Chromium 54 and webOS 4.x has 53.
+const POLYFILL = `Object.getOwnPropertyDescriptors||(Object.getOwnPropertyDescriptors=function(o){var r={};` +
+  `Object.getOwnPropertyNames(o).concat(Object.getOwnPropertySymbols(o)).forEach(function(k){r[k]=Object.getOwnPropertyDescriptor(o,k)});return r});`;
+
 const options = {
+  banner: { js: POLYFILL },
   entryPoints: ["src/main.ts"],
   bundle: true,
   outfile: "dist/app.js",
@@ -35,6 +40,12 @@ const UNSUPPORTED = {
   AbortController: "Chromium 66", padStart: "Chromium 57", padEnd: "Chromium 57",
 };
 function checkCompat(code) {
+  // The constructor exists, but before Chromium 61 it only takes a string: an object becomes "[object Object]".
+  const params = code.match(/new URLSearchParams\((?!\)|["'`]|location\.)/);
+  if (params) {
+    console.error(`dist/app.js: pass URLSearchParams a string, objects and lists need Chromium 61`);
+    process.exit(1);
+  }
   const found = Object.keys(UNSUPPORTED).filter((name) => new RegExp(`\\b${name}\\b`).test(code));
   if (found.length) {
     console.error(`dist/app.js uses APIs missing on webOS 4.x (Chromium 53):\n` +

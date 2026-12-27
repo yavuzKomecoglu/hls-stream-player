@@ -17,13 +17,32 @@ export interface XtreamAccount {
   allowedOutputFormats: string[];
 }
 
-/** Raw API responses, cached verbatim so the next launch needs no network. */
+/** API responses as JSON text, cached so the next launch needs no network. Lists keep only `LIST_FIELDS`. */
 export type XtreamCatalog = Record<string, string>;
 
 export const ENDPOINTS = [
   "account", "get_live_categories", "get_live_streams",
   "get_vod_categories", "get_vod_streams", "get_series_categories", "get_series",
 ];
+
+/** The fields `makeLibrary` reads. Panels send many more; dropping them keeps the cache small on TVs with little storage. */
+const CATEGORY_FIELDS = ["category_id", "category_name"];
+const LIST_FIELDS: Record<string, string[]> = {
+  get_live_categories: CATEGORY_FIELDS,
+  get_vod_categories: CATEGORY_FIELDS,
+  get_series_categories: CATEGORY_FIELDS,
+  get_live_streams: ["stream_id", "name", "stream_icon", "category_id", "epg_channel_id", "added"],
+  get_vod_streams: ["stream_id", "name", "stream_icon", "category_id", "container_extension", "added", "year", "releaseDate", "release_date", "rating"],
+  get_series: ["series_id", "name", "cover", "category_id", "plot", "rating", "backdrop_path", "genre", "releaseDate", "release_date", "cast", "last_modified"],
+};
+
+/** Drops unused fields from a list response; anything that is not a JSON list is returned unchanged. */
+export function slimList(action: string, raw: string): string {
+  try {
+    const list = JSON.parse(raw);
+    return Array.isArray(list) ? JSON.stringify(list, LIST_FIELDS[action]) : raw;
+  } catch { return raw; }
+}
 
 /**
  * Accepts "host:port", "http://host:port/" or a full panel link such as
@@ -75,9 +94,11 @@ export class XtreamClient {
   }
 
   private apiUrl(action?: string, extra: Record<string, string> = {}): string {
-    const q = new URLSearchParams({ username: this.credentials.username, password: this.credentials.password, ...extra });
-    if (action) q.set("action", action);
-    return `${this.credentials.server.replace(/\/+$/, "")}/player_api.php?${q.toString()}`;
+    // Not `new URLSearchParams({…})`: before Chromium 61 it turns the object into "[object Object]" (webOS 4.x, Tizen 4.0).
+    const params: Record<string, string> = { username: this.credentials.username, password: this.credentials.password, ...extra };
+    if (action) params.action = action;
+    const query = Object.keys(params).map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(params[k])}`).join("&");
+    return `${this.credentials.server.replace(/\/+$/, "")}/player_api.php?${query}`;
   }
 
   async get(action?: string, extra?: Record<string, string>): Promise<string> {
@@ -109,7 +130,7 @@ export class XtreamClient {
   /** Downloads every list in parallel. Series episodes are fetched later, per series. */
   async fetchCatalog(): Promise<XtreamCatalog> {
     const { raw } = await this.authenticate();
-    const lists = await Promise.all(ENDPOINTS.slice(1).map((a) => this.get(a)));
+    const lists = await Promise.all(ENDPOINTS.slice(1).map((a) => this.get(a).then((raw) => slimList(a, raw))));
     const catalog: XtreamCatalog = { account: raw };
     ENDPOINTS.slice(1).forEach((a, i) => (catalog[a] = lists[i]));
     return catalog;

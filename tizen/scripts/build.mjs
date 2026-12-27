@@ -34,6 +34,12 @@ const UNSUPPORTED = {
   AbortController: "Chromium 66", padStart: "Chromium 57", padEnd: "Chromium 57",
 };
 function checkCompat(code) {
+  // The constructor exists, but before Chromium 61 it only takes a string: an object becomes "[object Object]".
+  const params = code.match(/new URLSearchParams\((?!\)|["'`]|location\.)/);
+  if (params) {
+    console.error(`dist/app.js: pass URLSearchParams a string, objects and lists need Chromium 61`);
+    process.exit(1);
+  }
   const found = Object.keys(UNSUPPORTED).filter((name) => new RegExp(`\\b${name}\\b`).test(code));
   if (found.length) {
     console.error(`dist/app.js uses APIs missing on Tizen 4.0 (Chromium 56):\n` +
