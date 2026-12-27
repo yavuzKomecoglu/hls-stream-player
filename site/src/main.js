@@ -86,8 +86,8 @@ async function start() {
     room.macScreen.material.map = mac[lang];
   };
   const sound = $("#sound");
-  sound.onclick = () => {
-    app.setMuted(!app.muted);
+  sound.onclick = () => app.setMuted(!app.muted);
+  app.onMuted = () => {
     sound.setAttribute("aria-pressed", String(!app.muted));
     sound.dataset.t = app.muted ? "soundOn" : "soundOff";
     sound.textContent = t(sound.dataset.t);
@@ -113,12 +113,14 @@ async function start() {
   };
   const SCENES = { hero: "film", playlist: "browse", remote: "browse", next: "next", devices: "browse", get: "film" };
   const sections = [...document.querySelectorAll("section")];
-  let tall = false, vw = 1, vh = 1, stops = [];
+  const copies = sections.map((s) => s.querySelector(".copy"));
+  let tall = false, vw = 1, vh = 1, stops = [], quality = 1;
 
   function resize() {
-    vw = innerWidth; vh = innerHeight;
+    // The stage is as tall as the window without browser bars, so it stays still while a phone's bars come and go.
+    vw = stage.clientWidth; vh = stage.clientHeight;
     tall = vw / vh < 0.95;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, vw < 800 ? 1.5 : 1.75));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, vw < 800 ? 1.5 : 1.75) * quality);
     renderer.setSize(vw, vh); css.setSize(vw, vh);
     camera.aspect = vw / vh;
     camera.updateProjectionMatrix();
@@ -134,11 +136,11 @@ async function start() {
     }
   }
   resize();
-  addEventListener("resize", resize);
+  addEventListener("resize", () => { if (stage.clientWidth !== vw || stage.clientHeight !== vh) resize(); });
   document.fonts.ready.then(resize);
 
   const pos = new THREE.Vector3(), target = new THREE.Vector3(), eye = new THREE.Vector3(), look = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3();
-  let lampNow = 1, remoteNow = 0, macNow = 0, gain = 1, first = true, chapter = "";
+  let lampNow = 1, remoteNow = 0, macNow = 0, gain = 1, first = true, chapter = "", cue = 0;
   const mouse = new THREE.Vector2(), sway = new THREE.Vector2();
 
   function place(dt) {
@@ -167,7 +169,16 @@ async function start() {
     gain += ((chapter === "next" ? 3 : 1) - gain) * (1 - Math.exp(-dt * 3));
     room.openMac(macNow);
     const now = (k < 0.5 ? from : to).ch;
-    if (now !== chapter) { chapter = now; document.body.dataset.ch = now; if (ready) void app.play(SCENES[now]); }
+    if (now !== chapter) { chapter = now; document.body.dataset.ch = now; clearTimeout(cue); if (ready) cue = setTimeout(() => app.play(SCENES[chapter]), 220); }
+
+    // On phones the text would slide over the TV: it fades out before it gets there.
+    copies.forEach((el, n) => {
+      if (n === copies.length - 1) return;
+      const top = tall ? el.getBoundingClientRect().top / vh : 0;
+      const seen = clamp(1.15 - (top < 0 ? -top * 8 : n ? top * 1.6 : 0));
+      el.style.opacity = seen > 0.99 ? "" : seen.toFixed(2);
+      el.style.visibility = seen ? "" : "hidden";
+    });
 
     const list = sections[1], span = list.offsetHeight - vh;
     const sorted = clamp((y - list.offsetTop + vh * 0.35) / (span + vh * 0.35));
@@ -255,10 +266,13 @@ async function start() {
   for (const b of document.querySelectorAll("[data-key]")) b.onclick = () => press(b.dataset.key);
 
   // Run ------------------------------------------------------------------------------------------
-  let clock = 0, last = performance.now(), ready = false;
+  let clock = 0, last = performance.now(), ready = false, frames = 0, busy = 0;
   renderer.setAnimationLoop((now) => {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now; clock += dt;
+    // Slow device: draw the room in fewer pixels. The TV's picture is not affected.
+    if (ready && dt < 0.1) { frames++; busy += dt; }
+    if (frames === 60) { if (busy > 60 / 40 && quality > 0.5) { quality *= 0.8; resize(); } frames = busy = 0; }
     place(dt);
     if (now - sampled > 80) { sampled = now; sample(); }
     tvOn += ((ready ? 1 : 0) - tvOn) * (1 - Math.exp(-dt * 2.2));

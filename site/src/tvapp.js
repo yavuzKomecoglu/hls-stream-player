@@ -46,7 +46,22 @@ export class TvApp {
     const win = this.frame.contentWindow, app = this;
     win.close = () => {};
     const play = win.HTMLMediaElement.prototype.play;
-    win.HTMLMediaElement.prototype.play = function () { this.muted = app.muted; return play.call(this); };
+    // Phones open a playing video full screen unless it is marked inline before it starts.
+    const create = this.doc.createElement;
+    this.doc.createElement = function (...args) {
+      const el = create.apply(this, args);
+      if (el.localName === "video") { el.playsInline = true; el.setAttribute("webkit-playsinline", ""); el.disablePictureInPicture = true; el.muted = app.muted; }
+      return el;
+    };
+    win.HTMLMediaElement.prototype.play = function () {
+      this.muted = app.muted;
+      return play.call(this).catch((e) => {
+        // Sound is only allowed right after a tap on some phones: go on silently instead of stopping.
+        if (e.name !== "NotAllowedError" || this.muted) throw e;
+        app.setMuted(true);
+        return play.call(this);
+      });
+    };
     const style = this.doc.createElement("style");
     style.textContent = QUIET_CSS;
     this.doc.head.appendChild(style);
@@ -134,6 +149,7 @@ export class TvApp {
   setMuted(muted) {
     this.muted = muted;
     if (this.video) this.video.muted = muted;
+    this.onMuted?.(muted);
   }
 
   /** Same setting as Advanced Playback › Button color, applied at once. */
