@@ -76,13 +76,37 @@ export class AppState {
       src = { ...src, location: { kind: "xtream", credentials: client.credentials } };
     }
     const payload = await this.download(src);
-    this.build(src, payload);
-    src = { ...src, lastUpdated: Date.now(), account: accountOf(payload) };
-    await store.savePayload(src.id, payload);
+    const library = this.build(src, payload);
+    src = { ...src, account: accountOf(payload) };
     this.sources = [...this.sources, src];
     store.saveSources(this.sources);
+    this.selectedId = src.id;
+    store.setPref("selected", src.id);
+    // Show the list that was just built; waiting for the cache kept the form on "Loading…" when saving never finished.
+    this.resetFor(src);
+    this.library = library;
+    this.loading = false;
+    this.emit();
+    void this.cache(src.id, payload);
+  }
+
+  private resetFor(source: PlaylistSource): void {
+    this.user = store.loadState(source.id);
+    this.seriesCache.clear();
+    this.movieCache.clear();
     this.library = null;
-    this.select(src.id);
+    this.error = null;
+  }
+
+  /**
+   * Caches a downloaded playlist in the background. `lastUpdated` is set only once it is stored, so if saving
+   * fails (e.g. storage full) the playlist works for this session and is downloaded again on the next launch.
+   */
+  private async cache(id: string, payload: Payload): Promise<void> {
+    const lastUpdated = Date.now();
+    try { await store.savePayload(id, payload); } catch { return; }
+    this.sources = this.sources.map((s) => (s.id === id ? { ...s, lastUpdated } : s));
+    store.saveSources(this.sources);
   }
 
   removeSource(source: PlaylistSource): void {
@@ -100,12 +124,8 @@ export class AppState {
     if (this.loadingId === source.id) return;
     this.loadingId = source.id;
     try {
-      this.user = store.loadState(source.id);
-      this.seriesCache.clear();
-      this.movieCache.clear();
-      this.library = null;
+      this.resetFor(source);
       this.loading = true;
-      this.error = null;
       this.emit();
       const cached = await store.loadPayload(source.id).catch(() => null);
       if (this.selectedId !== source.id) return;
@@ -125,11 +145,11 @@ export class AppState {
     try {
       const payload = await this.download(source);
       const lib = this.build(source, payload);
-      await store.savePayload(source.id, payload);
-      this.sources = this.sources.map((s) => (s.id === source.id ? { ...s, lastUpdated: Date.now(), account: accountOf(payload) ?? s.account } : s));
+      this.sources = this.sources.map((s) => (s.id === source.id ? { ...s, lastUpdated: undefined, account: accountOf(payload) ?? s.account } : s));
       store.saveSources(this.sources);
       if (this.selectedId === source.id) this.library = lib;
       this.error = null;
+      void this.cache(source.id, payload);
     } catch (e) {
       // Keep showing the cached library if we have one.
       if (!this.library) this.error = e instanceof Error ? e.message : String(e);

@@ -115,6 +115,9 @@ export function setPref(key: string, value: string | null): void {
 
 export type Payload = { kind: "m3u"; text: string } | { kind: "xtream"; catalog: XtreamCatalog };
 
+/** A database that never answers must not keep the app on the loading screen; the playlist is downloaded again instead. */
+const LOAD_TIMEOUT = 12_000;
+
 function db(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open("hlsstreamplayer", 1);
@@ -124,28 +127,38 @@ function db(): Promise<IDBDatabase> {
   });
 }
 
-export async function loadPayload(id: string): Promise<Payload | null> {
+/** Runs one request in its own transaction and settles when the transaction does. */
+async function run<T>(mode: IDBTransactionMode, request: (payloads: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   const d = await db();
-  return new Promise((resolve) => {
-    const req = d.transaction("payloads").objectStore("payloads").get(id);
-    req.onsuccess = () => resolve((req.result as Payload) ?? null);
-    req.onerror = () => resolve(null);
+  try {
+    return await new Promise<T>((resolve, reject) => {
+      const tx = d.transaction("payloads", mode);
+      const req = request(tx.objectStore("payloads"));
+      tx.oncomplete = () => resolve(req.result);
+      // Running out of storage while committing only fires `abort`, not `error`.
+      tx.onabort = tx.onerror = () => reject(tx.error ?? req.error ?? new Error("IndexedDB transaction aborted"));
+    });
+  } finally {
+    d.close();
+  }
+}
+
+/** The cached playlist; null when there is none. Rejects when the database fails or does not answer in time. */
+export function loadPayload(id: string, timeout = LOAD_TIMEOUT): Promise<Payload | null> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("IndexedDB timeout")), timeout);
+    run<Payload | undefined>("readonly", (payloads) => payloads.get(id))
+      .then((v) => { clearTimeout(timer); resolve(v ?? null); }, (e) => { clearTimeout(timer); reject(e); });
   });
 }
 
+/** May take long or never settle on a TV with a broken database: do not make the user wait for it. */
 export async function savePayload(id: string, payload: Payload): Promise<void> {
-  const d = await db();
-  return new Promise((resolve, reject) => {
-    const tx = d.transaction("payloads", "readwrite");
-    tx.objectStore("payloads").put(payload, id);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
-  });
+  await run("readwrite", (payloads) => payloads.put(payload, id));
 }
 
 export async function deletePayload(id: string): Promise<void> {
-  const d = await db();
-  d.transaction("payloads", "readwrite").objectStore("payloads").delete(id);
   ls()?.removeItem(`hsp.state.${id}`);
   changed();
+  try { await run("readwrite", (payloads) => payloads.delete(id)); } catch { /* only a leftover cache entry */ }
 }

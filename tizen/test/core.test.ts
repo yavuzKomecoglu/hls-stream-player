@@ -363,3 +363,52 @@ test("watched marks: old saves and size limit", () => {
   for (const url of ["a", "b", "a", "c"]) m = markWatched(m, url, 1, 2);
   assert.deepEqual(Object.keys(m.watched!), ["a", "c"], "the oldest is dropped");
 });
+
+import { slimList } from "../src/core/xtream.ts";
+
+test("xtream requests send the credentials without the URLSearchParams object form", async () => {
+  const urls: string[] = [];
+  const { fetcher } = XtreamClient;
+  const Native = globalThis.URLSearchParams;
+  // Chromium 53 / 56 turn an object into "[object Object]".
+  globalThis.URLSearchParams = class extends Native { constructor(init?: unknown) { super(String(init ?? "")); } } as typeof Native;
+  XtreamClient.fetcher = async (u) => { urls.push(u); return new Response("{}"); };
+  try {
+    const client = new XtreamClient({ server: "http://panel.example.com:8080/", username: "us er", password: "p&s=1+ü" });
+    await client.get();
+    await client.get("get_series_info", { series_id: "7" });
+  } finally {
+    XtreamClient.fetcher = fetcher;
+    globalThis.URLSearchParams = Native;
+  }
+  const login = "http://panel.example.com:8080/player_api.php?username=us%20er&password=p%26s%3D1%2B%C3%BC";
+  assert.deepEqual(urls, [login, `${login}&series_id=7&action=get_series_info`]);
+  assert.equal(new URL(urls[0]).searchParams.get("password"), "p&s=1+ü");
+});
+
+test("slimmed xtream lists build the same library", () => {
+  const extra = { num: 1, direct_source: "http://x", custom_sid: null, tmdb: { name: "nested" } };
+  const raw: Record<string, string> = {
+    account: JSON.stringify({ user_info: { auth: 1, status: "Active" } }),
+    get_live_categories: JSON.stringify([{ category_id: "1", category_name: "Ulusal", parent_id: 0 }]),
+    get_live_streams: JSON.stringify([{ ...extra, stream_id: 1, name: "TRT 1", stream_icon: "http://i/1.png", category_id: "1", epg_channel_id: "trt1", added: "1700000000" }]),
+    get_vod_categories: JSON.stringify([{ category_id: "2", category_name: "Film", parent_id: 0 }]),
+    get_vod_streams: JSON.stringify([
+      { ...extra, stream_id: 2, name: "A", stream_icon: "http://i/2.png", category_id: "2", container_extension: "mkv", added: "1700000001", year: "2010", rating: "7,5" },
+      { ...extra, stream_id: 3, name: "B", category_id: "2", releaseDate: "2011-01-01" },
+      { ...extra, stream_id: 4, name: "C", category_id: "2", release_date: "2012-01-01" },
+    ]),
+    get_series_categories: JSON.stringify([{ category_id: "3", category_name: "Dizi", parent_id: 0 }]),
+    get_series: JSON.stringify([
+      { ...extra, series_id: 5, name: "S", cover: "http://i/5.png", category_id: "3", plot: "P", rating: "8", backdrop_path: ["http://i/b.jpg"], genre: "G", releaseDate: "2013-01-01", cast: "X", last_modified: "1700000002" },
+      { ...extra, series_id: 6, name: "T", category_id: "3", release_date: "2014-01-01" },
+    ]),
+  };
+  const slim: Record<string, string> = {};
+  for (const k of Object.keys(raw)) slim[k] = k === "account" ? raw[k] : slimList(k, raw[k]);
+  const client = new XtreamClient({ server: "http://p", username: "u", password: "p" });
+  assert.deepEqual(client.makeLibrary(slim), client.makeLibrary(raw));
+  assert.ok(slim.get_vod_streams.indexOf("direct_source") < 0);
+  assert.equal(slimList("get_series", "<html>"), "<html>");
+  assert.equal(slimList("get_series", '{"error":1}'), '{"error":1}');
+});
