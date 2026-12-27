@@ -56,13 +56,37 @@ export interface MediaEngine {
 const noop = () => { /* replaced by the player */ };
 const noEvents = (): MediaEvents => ({ playing: noop, waiting: noop, time: noop, meta: noop, error: noop, ended: noop });
 
+/** HLS playlists (.m3u8, or output=m3u8 / ts→m3u8 style URLs). */
+export const isHlsUrl = (url: string): boolean => /m3u8/i.test(url);
+
 // <video> -------------------------------------------------------------------------------------
+
+/**
+ * `type` of a <source> that makes webOS open the stream at `startAt` seconds (LG's "mediaOption"), so the TV does
+ * not start the file from the beginning and then seek. Undefined off webOS and for formats without a known MIME type.
+ * https://webostv.developer.lge.com/develop/guides/resuming-media-with-mediaoption
+ */
+export function resumeType(url: string, startAt: number, userAgent = navigator.userAgent): string | undefined {
+  if (!/web0s/i.test(userAgent)) return undefined;
+  const path = url.split(/[?#]/)[0];
+  const mime = isHlsUrl(url) ? "application/vnd.apple.mpegurl"
+    : /\.(mp4|m4v)$/i.test(path) ? "video/mp4"
+    : /\.mkv$/i.test(path) ? "video/x-matroska" : undefined;
+  const option = { option: { transmission: { playTime: { start: Math.round(startAt * 1000) } } } };
+  return mime && `${mime};mediaOption=${encodeURIComponent(JSON.stringify(option))}`;
+}
 
 export class VideoEngine implements MediaEngine {
   readonly el: HTMLVideoElement;
   readonly native = false;
   on = noEvents();
   fit: Fit = "contain";
+  /** URL given to the <video>; empty when nothing is loaded (its events are then leftovers). */
+  private source = "";
+  /** Resume position the stream has not reached yet; 0 when there is none. */
+  private resumeAt = 0;
+  /** The resume position was passed as a mediaOption, so the page must not seek unless the TV ignored it. */
+  private opensAtResume = false;
 
   constructor() {
     const v = document.createElement("video");
@@ -70,9 +94,9 @@ export class VideoEngine implements MediaEngine {
     v.autoplay = true;
     v.addEventListener("playing", () => this.on.playing());
     v.addEventListener("waiting", () => this.on.waiting());
-    v.addEventListener("timeupdate", () => this.on.time());
-    v.addEventListener("loadedmetadata", () => this.on.meta());
-    v.addEventListener("error", () => { if (v.getAttribute("src")) this.videoError(); });
+    v.addEventListener("timeupdate", () => { this.checkResume(); this.on.time(); });
+    v.addEventListener("loadedmetadata", () => { if (!this.opensAtResume) this.seekToResume(); this.on.meta(); });
+    v.addEventListener("error", () => { if (this.source) this.videoError(); });
     v.addEventListener("ended", () => this.on.ended());
     this.el = v;
   }
@@ -80,17 +104,57 @@ export class VideoEngine implements MediaEngine {
   /** A <video> error; the hls.js engine reports its own errors instead. */
   protected videoError(): void { this.on.error(); }
 
-  get currentTime(): number { return this.el.currentTime; }
+  /** The resume position counts as current until it is reached, so closing or reconnecting early keeps it. */
+  get currentTime(): number { return this.resumeAt || this.el.currentTime; }
   get duration(): number { return this.el.duration; }
-  get url(): string { return this.el.currentSrc || this.el.getAttribute("src") || ""; }
+  get url(): string { return this.source; }
 
   load(url: string, startAt?: number): void {
-    const v = this.el;
-    v.src = url;
-    v.load();
-    const p = v.play() as Promise<void> | undefined;
+    this.unload();
+    this.source = url;
+    this.resumeAt = startAt && startAt > 0 ? startAt : 0;
+    const type = this.resumeAt ? resumeType(url, this.resumeAt) : undefined;
+    if (type) this.openAtResume(url, type); else this.openPlain(url);
+  }
+
+  private openPlain(url: string): void {
+    this.opensAtResume = false;
+    this.el.src = url;
+    this.begin();
+  }
+
+  private openAtResume(url: string, type: string): void {
+    this.opensAtResume = true;
+    const s = document.createElement("source");
+    // The TV refused the type or could not open the stream: open it the plain way, which also reports real errors.
+    s.addEventListener("error", () => {
+      if (s.parentNode !== this.el) return;
+      this.el.removeChild(s);
+      this.openPlain(url);
+    });
+    s.src = url;
+    s.type = type;
+    this.el.appendChild(s);
+    this.begin();
+  }
+
+  private begin(): void {
+    this.el.load();
+    const p = this.el.play() as Promise<void> | undefined;
     p?.catch?.(() => { /* autoplay may resolve later via canplay */ });
-    if (startAt && startAt > 0) v.addEventListener("loadedmetadata", () => { try { v.currentTime = startAt; } catch { /* not seekable */ } }, { once: true } as AddEventListenerOptions);
+  }
+
+  private seekToResume(): void {
+    const at = this.resumeAt;
+    this.resumeAt = 0;
+    if (at) try { this.el.currentTime = at; } catch { /* not seekable */ }
+  }
+
+  /** Once the picture moves: playing near the start instead of the resume position means mediaOption was ignored. */
+  private checkResume(): void {
+    const now = this.el.currentTime;
+    if (!this.resumeAt || !this.opensAtResume || !now) return;
+    if (now < this.resumeAt / 2) this.seekToResume(); else this.resumeAt = 0;
   }
 
   play(): void { void this.el.play(); }
@@ -99,6 +163,7 @@ export class VideoEngine implements MediaEngine {
   seek(seconds: number): void {
     const d = this.el.duration;
     if (!isFinite(d) || d <= 0) return;
+    this.resumeAt = 0;
     this.el.currentTime = Math.max(0, Math.min(d - 1, seconds));
   }
 
@@ -131,10 +196,20 @@ export class VideoEngine implements MediaEngine {
     this.el.style.objectFit = fit;
   }
 
-  stop(): void {
-    this.el.pause();
-    this.el.removeAttribute("src");
-    this.el.load();
+  stop(): void { this.unload(); }
+
+  /** Empties the <video>, so the TV frees its decoder before anything else is opened. */
+  protected unload(): void {
+    const v = this.el;
+    const loaded = !!this.source || !!v.getAttribute("src");
+    this.source = "";
+    this.resumeAt = 0;
+    this.opensAtResume = false;
+    if (!loaded) return;
+    v.pause();
+    v.removeAttribute("src");
+    while (v.firstChild) v.removeChild(v.firstChild);
+    v.load();
   }
 }
 
@@ -162,9 +237,7 @@ function loadHlsJs(): Promise<HlsCtor | null> {
   return hlsScript;
 }
 
-/** HLS playlists (.m3u8, or output=m3u8 / ts→m3u8 style URLs); other formats stay on <video>. */
-export const isHlsUrl = (url: string): boolean => /m3u8/i.test(url);
-
+/** hls.js for HLS; other formats stay on <video>. */
 export class HlsEngine extends VideoEngine {
   private hls: HlsType | null = null;
   private hlsUrl = "";
@@ -178,6 +251,7 @@ export class HlsEngine extends VideoEngine {
 
   load(url: string, startAt?: number): void {
     this.release();
+    this.unload();
     const gen = ++this.generation;
     if (!isHlsUrl(url)) { super.load(url, startAt); return; }
     void loadHlsJs().then((Hls) => {
