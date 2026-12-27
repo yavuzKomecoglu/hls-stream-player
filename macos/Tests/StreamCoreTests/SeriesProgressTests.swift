@@ -156,4 +156,44 @@ import Testing
         #expect(merged.history[0].finished == true)
         #expect(merged.resumePositions.isEmpty)
     }
+
+    @Test func watchedEpisodesKeepAFullBar() {
+        let (a, b) = (episode(1, 1), episode(1, 2))
+        var state = UserState()
+        #expect(state.progressBar(for: a) == nil)
+        state.recordWatched(a)
+        state.setResumePosition(600, duration: 2400, for: a)
+        #expect(state.progressBar(for: a) == 0.25)
+        state.setResumePosition(2400, duration: 2400, for: a)
+        #expect(state.progressBar(for: a) == 1)
+        #expect(state.progressBar(for: b) == nil)
+        // Opened again: a short look keeps the full bar, watching on shows the new position.
+        state.recordWatched(a)
+        state.setResumePosition(10, duration: 2400, for: a)
+        #expect(state.progressBar(for: a) == 1)
+        state.setResumePosition(1200, duration: 2400, for: a)
+        #expect(state.progressBar(for: a) == 0.5)
+        // The bar outlives the history.
+        state.setResumePosition(2400, duration: 2400, for: a)
+        state.history = []
+        #expect(state.progressBar(for: a) == 1)
+    }
+
+    @Test func watchedMarksMigrateMergeAndStayLimited() {
+        let (a, b) = (episode(1, 1), episode(1, 2))
+        var old = UserState(), new = UserState()
+        old.recordWatched(a)
+        old.setResumePosition(2400, duration: 2400, for: a)
+        old.watched = nil  // saved by an older version
+        new.recordWatched(b)
+        new.setResumePosition(2400, duration: 2400, for: b)
+        let merged = SyncMerge.merge(old, new)
+        #expect(merged.progressBar(for: a) == 1)
+        #expect(merged.progressBar(for: b) == 1)
+        old.migrateWatched()
+        #expect(old.progressBar(for: a) == 1)
+        var state = UserState()
+        for (i, key) in ["a", "b", "c"].enumerated() { state.markWatched(key, at: Date(timeIntervalSince1970: Double(i)), limit: 2) }
+        #expect(state.watched?.keys.sorted() == ["b", "c"])
+    }
 }

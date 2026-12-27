@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### macOS · LG webOS TV · Samsung Tizen TV
+
+- **Watched episodes keep a full progress bar** ([#17](https://github.com/yavuzKomecoglu/hls-stream-player/issues/17)):
+  the bar disappeared once an episode or movie was watched to the end, while one left shortly before the end kept
+  it. Episodes finished with earlier versions get their bar back if they are still in the watch history.
+
+### LG webOS TV · Samsung Tizen TV
+
+- The series page updates its progress bars and the Continue button when you come back from the player.
+
 ## [1.3.1] — Next Episode button color
 
 ### macOS · LG webOS TV · Samsung Tizen TV

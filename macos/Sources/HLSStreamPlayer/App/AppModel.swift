@@ -236,11 +236,8 @@ final class AppModel {
 
     func resumePosition(for item: PlaylistItem) -> Double? { userState.resumePositions[item.stateKey] }
 
-    /// Bar fill for a movie / episode with a saved position; a nominal bar until its duration is known.
-    func progressBar(for item: PlaylistItem) -> Double? {
-        guard resumePosition(for: item) != nil else { return nil }
-        return userState.progress(of: item) ?? 0.3
-    }
+    /// Bar fill for a movie / episode: its saved position, or full once watched.
+    func progressBar(for item: PlaylistItem) -> Double? { userState.progressBar(for: item) }
 
     /// Where the viewer left off in a series: the episode label and bar on its card.
     func seriesProgress(for series: Series) -> SeriesProgress? {

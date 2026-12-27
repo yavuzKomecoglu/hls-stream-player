@@ -40,6 +40,8 @@ public struct UserState: Codable, Sendable {
     public var resumePositions: [String: Double] = [:]   // stateKey -> seconds
     /// Known durations of items with a resume position (progress bars in widgets); optional for old files.
     public var durations: [String: Double]? = nil
+    /// When each movie / episode was last played to the end (full progress bars); optional for old files.
+    public var watched: [String: Date]? = nil
 
     public init() {}
 
@@ -55,14 +57,31 @@ public struct UserState: Codable, Sendable {
         if history.count > limit { history.removeLast(history.count - limit) }
     }
 
-    /// Stores a resume position, dropping it when the item is (almost) finished. The item's history entry
-    /// remembers whether it was finished, which a missing position alone cannot tell (it is also dropped
-    /// for the first 30 seconds).
+    /// Marks an item as watched to the end. Kept apart from the history, which is short and shared with live channels.
+    mutating func markWatched(_ key: String, at date: Date = Date(), limit: Int = 1000) {
+        var all = watched ?? [:]
+        all[key] = max(date, all[key] ?? .distantPast)
+        if all.count > limit {
+            for (old, _) in all.sorted(by: { $0.value < $1.value }).prefix(all.count - limit) { all[old] = nil }
+        }
+        watched = all
+    }
+
+    /// Files from before `watched` existed: take over what the history still knows.
+    mutating func migrateWatched() {
+        guard watched == nil else { return }
+        for entry in history where entry.finished == true { markWatched(entry.item.stateKey, at: entry.watchedAt) }
+    }
+
+    /// Stores a resume position, dropping it when the item is (almost) finished; the item is then marked as
+    /// watched, which a missing position alone cannot tell (it is also dropped for the first 30 seconds).
+    /// Its history entry remembers whether the last viewing was finished.
     public mutating func setResumePosition(_ seconds: Double, duration: Double, for item: PlaylistItem) {
         let finished = duration > 0 && seconds > duration * 0.95
         if let index = history.firstIndex(where: { $0.item.stateKey == item.stateKey }) {
             history[index].finished = finished ? true : nil
         }
+        if finished { markWatched(item.stateKey) }
         if seconds < 30 || finished {
             resumePositions.removeValue(forKey: item.stateKey)
             durations?.removeValue(forKey: item.stateKey)
@@ -77,6 +96,13 @@ public struct UserState: Codable, Sendable {
         guard let position = resumePositions[item.stateKey] else { return nil }
         let duration = durations?[item.stateKey] ?? (item.duration > 0 ? Double(item.duration) : 0)
         return duration > 0 ? min(position / duration, 1) : nil
+    }
+
+    /// Bar fill for a movie / episode card: how far into it, full once it was watched to the end, nil when
+    /// neither. Watching something again shows the new position. A nominal bar stands in until the duration is known.
+    public func progressBar(for item: PlaylistItem) -> Double? {
+        guard resumePositions[item.stateKey] != nil else { return watched?[item.stateKey] != nil ? 1 : nil }
+        return progress(of: item) ?? 0.3
     }
 }
 
@@ -115,7 +141,9 @@ public final class Store: @unchecked Sendable {
 
     public func loadState(for id: UUID) -> UserState {
         guard let data = try? Data(contentsOf: stateURL(id)) else { return UserState() }
-        return (try? decoder.decode(UserState.self, from: data)) ?? UserState()
+        var state = (try? decoder.decode(UserState.self, from: data)) ?? UserState()
+        state.migrateWatched()
+        return state
     }
 
     public func saveState(_ state: UserState, for id: UUID) {

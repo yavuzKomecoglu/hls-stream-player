@@ -1,6 +1,6 @@
 import { libraryFromPlaylist, findSeries, seriesOf } from "../core/library.ts";
 import { parseM3U } from "../core/m3u.ts";
-import { itemFraction, lastEpisodes, seriesProgress, type SeriesProgress } from "../core/progress.ts";
+import { lastEpisodes, progressBar, seriesProgress, type SeriesProgress } from "../core/progress.ts";
 import type { ContentType, Library, MovieInfo, PlaylistItem, Season, Series } from "../core/models.ts";
 import * as store from "../core/store.ts";
 import { t } from "../core/i18n.ts";
@@ -150,12 +150,8 @@ export class AppState {
   toggleFavorite(item: PlaylistItem): void { this.update((s) => store.toggleFavorite(s, item)); }
   recordWatched(item: PlaylistItem): void { this.update((s) => store.recordWatched(s, item)); }
   resumePosition(item: PlaylistItem): number | undefined { return this.user.resume[item.url]; }
-  /** Bar fill for a movie / episode with a saved position; a nominal bar until its duration is known. */
-  progressBar(item: PlaylistItem): number | undefined {
-    if (this.user.resume[item.url] === undefined) return undefined;
-    const f = itemFraction(this.user, item);
-    return f !== undefined ? f : 0.3;
-  }
+  /** Bar fill for a movie / episode: its saved position, or full once watched. */
+  progressBar(item: PlaylistItem): number | undefined { return progressBar(this.user, item); }
 
   /** Where the viewer left off in a series: the episode label and bar on its card. */
   seriesProgress(show: Series): SeriesProgress | undefined {
@@ -170,9 +166,9 @@ export class AppState {
 
   clearHistory(): void { this.update((s) => ({ ...s, history: [] })); }
 
-  saveResume(seconds: number, duration: number, item: PlaylistItem): void {
+  saveResume(seconds: number, duration: number, item: PlaylistItem, ended = false): void {
     if (item.type === "live") return;
-    this.user = store.withResume(this.user, seconds, duration, item);
+    this.user = store.withResume(this.user, seconds, duration, item, ended);
     if (this.selectedId) store.saveState(this.selectedId, this.user);
   }
 
