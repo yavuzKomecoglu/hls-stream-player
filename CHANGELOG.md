@@ -14,6 +14,14 @@ All notable changes to this project are documented here. Versions follow [Semant
 
 - The series page updates its progress bars and the Continue button when you come back from the player.
 
+### LG webOS TV
+
+- **Choppy video after "Resume"** ([#16](https://github.com/yavuzKomecoglu/hls-stream-player/issues/16)): with the
+  built-in engine, HLS, MP4 and MKV streams now open directly at the saved position instead of starting from the
+  beginning and then seeking. The previous stream is also released before another one opens in the same player.
+- If the connection drops while a resumed video is still opening, the app now reconnects at the saved position
+  instead of the beginning.
+
 ## [1.3.1] — Next Episode button color
 
 ### macOS · LG webOS TV · Samsung Tizen TV
