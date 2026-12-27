@@ -25,6 +25,8 @@ export interface UserState {
   resume: Record<string, number>;
   /** Durations reported by the player for items with a resume position (progress bars); absent in old saves. */
   durations?: Record<string, number>;
+  /** When each movie / episode was last played to the end, oldest first (full progress bars); absent in old saves. */
+  watched?: Record<string, number>;
 }
 
 export const emptyState = (): UserState => ({ favorites: {}, history: [], resume: {} });
@@ -42,14 +44,31 @@ export function recordWatched(s: UserState, item: PlaylistItem, now = Date.now()
   return { ...s, history: [{ item: plain(item), watchedAt: now }, ...s.history.filter((h) => h.item.url !== item.url)].slice(0, limit) };
 }
 
+/** Marks an item as watched to the end. Kept apart from the history, which is short and shared with live channels. */
+export function markWatched(s: UserState, url: string, now = Date.now(), limit = 1000): UserState {
+  const watched = { ...s.watched };
+  delete watched[url];  // re-added as the newest
+  watched[url] = now;
+  const urls = Object.keys(watched);
+  for (let i = 0; i < urls.length - limit; i++) delete watched[urls[i]];
+  return { ...s, watched };
+}
+
+/** Saves from before `watched` existed: take over what the history still knows. */
+export function migrateWatched(s: UserState): UserState {
+  if (s.watched) return s;
+  return s.history.filter((h) => h.finished).reverse().reduce<UserState>((acc, h) => markWatched(acc, h.item.url, h.watchedAt), { ...s, watched: {} });
+}
+
 /**
- * Stores a resume position, dropping it when the item is (almost) finished. The item's history entry remembers
- * whether it was finished, which a missing position alone cannot tell (it is also dropped for the first 30 s).
+ * Stores a resume position, dropping it when the item is (almost) finished; the item is then marked as watched,
+ * which a missing position alone cannot tell (it is also dropped for the first 30 s). Its history entry remembers
+ * whether the last viewing was finished. `ended`: played to the end, even if the player reports no duration.
  */
-export function withResume(s: UserState, seconds: number, duration: number, item: PlaylistItem): UserState {
+export function withResume(s: UserState, seconds: number, duration: number, item: PlaylistItem, ended = false): UserState {
   const resume = { ...s.resume };
   const durations = { ...s.durations };
-  const finished = duration > 0 && seconds > duration * 0.95;
+  const finished = ended || (duration > 0 && seconds > duration * 0.95);
   if (seconds < 30 || finished) {
     delete resume[item.url];
     delete durations[item.url];
@@ -58,7 +77,8 @@ export function withResume(s: UserState, seconds: number, duration: number, item
     if (duration > 0) durations[item.url] = duration;
   }
   const history = s.history.map((h) => (h.item.url !== item.url || !!h.finished === finished ? h : { ...h, finished: finished || undefined }));
-  return { ...s, resume, durations, history };
+  const next = { ...s, resume, durations, history };
+  return finished ? markWatched(next, item.url) : next;
 }
 
 // localStorage (small JSON) ---------------------------------------------------------------
@@ -71,7 +91,7 @@ export function loadSources(): PlaylistSource[] {
 }
 export function saveSources(sources: PlaylistSource[]): void { ls()?.setItem("hsp.sources", JSON.stringify(sources)); }
 export function loadState(id: string): UserState {
-  try { return { ...emptyState(), ...JSON.parse(ls()?.getItem(`hsp.state.${id}`) || "{}") }; } catch { return emptyState(); }
+  try { return migrateWatched({ ...emptyState(), ...JSON.parse(ls()?.getItem(`hsp.state.${id}`) || "{}") }); } catch { return emptyState(); }
 }
 export function saveState(id: string, s: UserState): void { ls()?.setItem(`hsp.state.${id}`, JSON.stringify(s)); }
 export function getPref(key: string): string | null { return ls()?.getItem(`hsp.pref.${key}`) ?? null; }

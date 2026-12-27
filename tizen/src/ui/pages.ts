@@ -32,6 +32,8 @@ export interface Layer {
   /** Back key; return true when handled inside the layer (otherwise the layer is popped). */
   onBack?: () => boolean;
   onClose?: () => void;
+  /** The layer above was closed and this one is visible again. */
+  onShow?: () => void;
   lastFocus?: HTMLElement | null;
 }
 
@@ -53,6 +55,7 @@ export function popLayer(): void {
   const top = layers[layers.length - 1];
   if (top) {
     top.el.style.display = "";
+    top.onShow?.();
     if (top.lastFocus && document.body.contains(top.lastFocus)) focus(top.lastFocus); else focusFirst(top.el);
   }
 }
@@ -123,12 +126,18 @@ export function emptyArtwork(title: string, showTitle = true): HTMLElement {
   }, icon("imageOff", 48), showTitle ? h("span", null, title) : null);
 }
 
+/** The red bar at the bottom of a card's artwork; nothing without progress. */
+function progressBar(fraction: number | undefined): HTMLElement | null {
+  return fraction === undefined ? null
+    : h("div", { class: "progress" }, h("div", { style: { width: `${Math.max(3, Math.min(100, fraction * 100))}%` } }));
+}
+
 export function posterCard(title: string, image: string | undefined, opts: { subtitle?: string; progress?: number; badge?: string; favorite?: boolean; glyph?: string } = {}): HTMLElement {
   return h("div", { class: "card poster focusable" },
     h("div", { class: "art" },
       img(image, "img", () => emptyArtwork(title), POSTER),
       opts.badge ? h("div", { class: opts.progress !== undefined ? "episode-badge above-progress" : "episode-badge" }, opts.badge) : null,
-      opts.progress !== undefined ? h("div", { class: "progress" }, h("div", { style: { width: `${Math.max(3, Math.min(100, opts.progress * 100))}%` } })) : null,
+      progressBar(opts.progress),
       opts.favorite ? h("div", { class: "fav" }, icon("star", 18)) : null,
     ),
     h("div", { class: "title" }, title),
@@ -960,8 +969,9 @@ export function pushSeriesDetail(series: Series): void {
   const page = h("div", { class: "page detail-page", "data-vscroll": true, "data-pad-top": "0" });
   page.appendChild(backdrop(series.backdrop, series.logo));
   page.appendChild(h("div", { class: "center" }, h("div", { class: "spinner" }), h("p", { class: "muted" }, t("Bölümler yükleniyor…"))));
-  pushLayer(screenLayer(page));
-  app.loadEpisodes(series).then((show) => { if (attached(page)) renderSeries(page, show); }, (e) => {
+  const layer = screenLayer(page);
+  pushLayer(layer);
+  app.loadEpisodes(series).then((show) => { if (attached(page)) renderSeries(layer, page, show); }, (e) => {
     if (!attached(page)) return;
     clear(page);
     page.appendChild(h("div", { class: "center" }, emptyState(t("Bölümler yüklenemedi"), e instanceof Error ? e.message : String(e)),
@@ -970,13 +980,31 @@ export function pushSeriesDetail(series: Series): void {
   });
 }
 
-function renderSeries(page: HTMLElement, show: Series): void {
+function renderSeries(layer: Layer, page: HTMLElement, show: Series): void {
   clear(page);
   const all = show.seasons.reduce((acc, s) => acc.concat(s.episodes), [] as PlaylistItem[]);
   // Where the series card says the viewer left off (the next episode after a finished one), or the first episode.
-  const last = app.seriesProgress(show);
-  const next = (last && all.find((e) => e.url === last.episode.url)) ?? all[0];
+  const nextUp = () => {
+    const last = app.seriesProgress(show);
+    const episode = (last && all.find((e) => e.url === last.episode.url)) ?? all[0];
+    return { episode, label: last && episode ? t("Devam Et · {0}", episodeLabel(episode)) : t("İzlemeye Başla") };
+  };
+  let next = nextUp();
   const play = (ep: PlaylistItem) => openPlayer(ep, show.seasons.find((s) => s.episodes.indexOf(ep) >= 0)?.episodes ?? [ep], app.resumePosition(ep));
+
+  const playNext = next.episode ? primaryButton(next.label, "play", () => play(next.episode), "autofocus") : null;
+  let cards: { ep: PlaylistItem; el: HTMLElement }[] = [];
+  // Back from the player: update the bars and the button in place, so focus and scroll stay where they were.
+  layer.onShow = () => {
+    next = nextUp();
+    const label = playNext?.querySelector("span");
+    if (label) label.textContent = next.label;
+    cards.forEach(({ ep, el }) => {
+      const art = el.querySelector(".art")!, old = art.querySelector(".progress"), bar = progressBar(app.progressBar(ep));
+      if (old) art.removeChild(old);
+      if (bar) art.appendChild(bar);
+    });
+  };
 
   const top = h("div", { class: "series-hero", "data-reveal": true },
     backdrop(show.backdrop, show.logo),
@@ -988,11 +1016,11 @@ function renderSeries(page: HTMLElement, show: Series): void {
         meta([show.year, show.genre, t("{0} sezon", show.seasons.length), t("{0} bölüm", all.length), rating(show.rating)]),
         show.plot ? h("p", { class: "plot" }, show.plot) : null,
         h("div", { class: "actions", "data-row": true },
-          next ? primaryButton(last ? t("Devam Et · {0}", episodeLabel(next)) : t("İzlemeye Başla"), "play", () => play(next), "autofocus") : null,
+          playNext,
           glassButton(null, app.isSeriesFavorite(show) ? "star" : "starOutline", () => {
             app.toggleSeriesFavorite(show);
             toast(app.isSeriesFavorite(show) ? t("Favorilere eklendi") : t("Favorilerden çıkarıldı"));
-            renderSeries(page, show);
+            renderSeries(layer, page, show);
           }),
         ),
         show.cast ? h("div", { class: "credit" }, h("span", null, t("Oyuncular ")), show.cast) : null,
@@ -1005,9 +1033,11 @@ function renderSeries(page: HTMLElement, show: Series): void {
   const showSeason = (n: number) => {
     seasonChips.querySelectorAll(".chip").forEach((c) => c.classList.toggle("selected", (c as HTMLElement).dataset.n === String(n)));
     clear(episodesHost);
+    cards = [];
     const season = show.seasons.find((s) => s.number === n);
     if (!season) { episodesHost.appendChild(emptyState(t("Bölüm bulunamadı"))); return; }
-    episodesHost.appendChild(shelf(t("Sezon {0}", n), season.episodes.map((ep) => onSelect(episodeCard(ep, show), () => play(ep)))));
+    cards = season.episodes.map((ep) => ({ ep, el: episodeCard(ep, show) }));
+    episodesHost.appendChild(shelf(t("Sezon {0}", n), cards.map(({ ep, el }) => onSelect(el, () => play(ep)))));
   };
   const seasonChips = h("div", { class: "chips", "data-row": true, "data-hscroll": true }, show.seasons.map((s) => {
     const c = h("div", { class: "chip focusable", "data-n": String(s.number) }, t("Sezon {0}", s.number));
@@ -1017,19 +1047,18 @@ function renderSeries(page: HTMLElement, show: Series): void {
   }));
   if (show.seasons.length > 1) page.appendChild(h("div", { "data-reveal": true }, seasonChips));
   page.appendChild(episodesHost);
-  if (show.seasons.length) showSeason(next?.season ?? show.seasons[0].number); else episodesHost.appendChild(emptyState(t("Bölüm bulunamadı")));
+  if (show.seasons.length) showSeason(next.episode?.season ?? show.seasons[0].number); else episodesHost.appendChild(emptyState(t("Bölüm bulunamadı")));
   focusFirst(page);
 }
 
 function episodeCard(ep: PlaylistItem, show: Series): HTMLElement {
   let title = ep.name.startsWith(show.name) ? ep.name.substring(show.name.length) : ep.name;
   title = title.replace(/^[\s\-–|:.]+/, "").replace(/^S\d{1,3}\s*E\d{1,4}/i, "").replace(/^[\s\-–|:.]+/, "").trim() || t("Bölüm {0}", ep.episode ?? 0);
-  const progress = app.progressBar(ep);
   return h("div", { class: "card episode focusable" },
     h("div", { class: "art" },
       img(ep.logo ?? show.backdrop ?? show.logo, "img", () => emptyArtwork(show.name, false), EPISODE),
       h("div", { class: "play-glyph" }, icon("play", 36)),
-      progress !== undefined ? h("div", { class: "progress" }, h("div", { style: { width: `${Math.max(3, Math.min(100, progress * 100))}%` } })) : null,
+      progressBar(app.progressBar(ep)),
     ),
     h("div", { class: "eyebrow small" }, t("BÖLÜM {0}", ep.episode ?? "")),
     h("div", { class: "title strong" }, title),

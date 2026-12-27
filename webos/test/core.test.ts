@@ -328,3 +328,38 @@ test("category filter matches the full name, accent-insensitively", () => {
   assert.equal(filterCategories(groups, "tr").length, 3);
   assert.equal(filterCategories(groups, "  ").length, 4);
 });
+
+import { progressBar } from "../src/core/progress.ts";
+import { markWatched, migrateWatched } from "../src/core/store.ts";
+
+test("progress bar: watched episodes keep a full bar", () => {
+  const a = ep(1, 1), b = ep(1, 2);
+  assert.equal(progressBar(emptyState(), a), undefined);
+  assert.equal(progressBar(watched(a, 600, 2400), a), 0.25);
+  assert.equal(progressBar(watched(a, 600, 0), a), 0.3, "duration unknown");
+  let s = watched(a, 2400, 2400);
+  assert.equal(progressBar(s, a), 1);
+  assert.equal(progressBar(s, b), undefined);
+  // The end was reached but the TV reports no duration any more.
+  assert.equal(progressBar(withResume(recordWatched(emptyState(), b), 0, 0, b, true), b), 1);
+  // Opened again: a short look keeps the full bar, watching on shows the new position.
+  s = watched(a, 10, 2400, s);
+  assert.equal(progressBar(s, a), 1);
+  s = watched(a, 1200, 2400, s);
+  assert.equal(progressBar(s, a), 0.5);
+  // The bar outlives the history, which holds 100 entries including live channels.
+  s = watched(a, 2400, 2400, s);
+  for (let i = 0; i < 100; i++) s = recordWatched(s, { ...b, id: `c${i}`, url: `http://live/${i}`, type: "live" });
+  assert.ok(!s.history.some((h) => h.item.url === a.url));
+  assert.equal(progressBar(JSON.parse(JSON.stringify(s)), a), 1);
+});
+
+test("watched marks: old saves and size limit", () => {
+  const { watched: _, ...old } = watched(ep(1, 2), 60, 2400, watched(ep(1, 1), 2400, 2400));
+  const s = migrateWatched(old);
+  assert.deepEqual(Object.keys(s.watched!), [ep(1, 1).url]);
+  assert.equal(migrateWatched(s), s);
+  let m = emptyState();
+  for (const url of ["a", "b", "a", "c"]) m = markWatched(m, url, 1, 2);
+  assert.deepEqual(Object.keys(m.watched!), ["a", "c"], "the oldest is dropped");
+});

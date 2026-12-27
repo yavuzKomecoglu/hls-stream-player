@@ -41,6 +41,16 @@ export function itemFraction(s: UserState, item: PlaylistItem): number | undefin
 }
 
 /**
+ * Bar fill for a movie / episode card: how far into it, full once it was watched to the end, undefined when neither.
+ * Watching something again shows the new position. A nominal bar stands in until the duration is known.
+ */
+export function progressBar(s: UserState, item: PlaylistItem): number | undefined {
+  if (s.resume[item.url] === undefined) return s.watched && s.watched[item.url] ? 1 : undefined;
+  const f = itemFraction(s, item);
+  return f !== undefined ? f : 0.3;
+}
+
+/**
  * The label and bar for a series card; undefined when the series was never started or is fully watched.
  *
  * - The last watched episode is in progress: that episode and how far into it.

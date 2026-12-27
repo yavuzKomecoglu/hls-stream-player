@@ -245,9 +245,11 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
   }
 
   function saveProgress(finished = false) {
-    if (current.type === "live" || !media.currentTime) return;
-    if (finished && isFinite(media.duration) && media.duration > 0) { app.saveResume(media.duration, media.duration, current); return; }
-    app.saveResume(media.currentTime, isFinite(media.duration) ? media.duration : 0, current);
+    if (current.type === "live") return;
+    const duration = isFinite(media.duration) ? media.duration : 0;
+    // After the end the TV may report any position (or none): it must not undo "watched".
+    if (finished || state === "ended") { app.saveResume(duration, duration, current, true); return; }
+    if (media.currentTime) app.saveResume(media.currentTime, duration, current);
   }
 
   // Progress is saved every ~15 s of playback (time events arrive a few times per second).
@@ -265,7 +267,7 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
     ended: () => {
       if (current.type === "live") { failure(t("Yayın bağlantısı kesildi.")); return; }
       setState("ended");
-      app.saveResume(media.duration, media.duration, current);
+      saveProgress(true);
       if (current.type === "series" && settings.autoNext && !nextDismissed && upcoming()) next();
       else updateNext();
     },

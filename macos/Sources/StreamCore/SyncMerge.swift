@@ -94,6 +94,12 @@ public enum SyncMerge {
             if let d = (tb > ta ? b : a).durations?[key] ?? a.durations?[key] ?? b.durations?[key] { durations[key] = d }
         }
         out.durations = durations.isEmpty ? nil : durations
+
+        // Watched on either device counts; the other one may run a version that only marks its history.
+        for var state in [a, b] {
+            state.migrateWatched()
+            for (key, date) in state.watched ?? [:] { out.markWatched(key, at: date) }
+        }
         return out
     }
 }
