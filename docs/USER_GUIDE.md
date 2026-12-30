@@ -63,7 +63,8 @@ Trackpad: swipe horizontally to zap or seek, scroll vertically for volume, pinch
 
 ### Settings (⌘,)
 
-*General → Language* switches between System, Türkçe and English (takes effect after a restart). *Playback* holds the
+*General → Language* switches between System, Türkçe and English (takes effect after a restart); *General → In-app
+animations* turns page transitions and hover effects off. *Playback* holds the
 Advanced Playback options (see [below](#advanced-playback)). *Mac Features* turns the
 live island, menu bar icon, Spotlight indexing, widgets, new-episode checks and smart pause on or off. *About*
 shows the version.
@@ -281,6 +282,8 @@ Want to try the app first? Add the [demo playlist](../demo/README.md):
 
 You can add several playlists and switch between them from the sidebar (macOS) or the playlist name at the top
 left (TVs). Settings → *Playlists* lets you refresh or delete them.
+
+If an older TV feels slow, switch off the transitions and focus effects in *Settings → Animations*.
 
 ---
 

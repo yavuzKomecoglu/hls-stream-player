@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### macOS · LG webOS TV · Samsung Tizen TV
+
+- **Launch animation:** the app icon opens into the app in 0.7 seconds. The app loads underneath at the same time, so
+  starting does not take longer.
+- **Transitions inside the app:** pages, detail screens and categories fade and slide in briefly. They can be switched
+  off, together with the focus / hover effects: TV: Settings → Animations; Mac: Settings → General. On the Mac,
+  "Reduce motion" in System Settings switches off all of them, including the launch animation.
+
 ## [1.3.2] — Fixes for older TVs, Resume and watched episodes
 
 ### macOS · LG webOS TV · Samsung Tizen TV

@@ -1,4 +1,5 @@
 import { focus, focused, installPointer, isEditing, move, startEditing, stopEditing } from "./ui/nav.ts";
+import { applyMotion, installMotion } from "./ui/motion.ts";
 import { focusFirst, layers, popLayer, pushLayer, tabsLayer, welcomeLayer } from "./ui/pages.ts";
 import { app } from "./ui/state.ts";
 import { getPref } from "./core/store.ts";
@@ -93,6 +94,8 @@ applyLanguage();
 // webOS no DB8-style mirror is needed: settings are read straight away.
 async function start(): Promise<void> {
   registerKeys();
+  applyMotion();
+  installMotion();
   hadSources = app.sources.length > 0;
   installPointer();
   showBase();

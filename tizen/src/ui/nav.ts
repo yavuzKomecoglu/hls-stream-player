@@ -10,6 +10,8 @@
  *   its edge jump to the neighbouring pane, landing on what was focused there last.
  * - Lists (`data-list`): ↑/↓ step through the list in DOM order — cheap even with thousands of rows.
  */
+import { motionOn } from "./motion.ts";
+
 export type Direction = "left" | "right" | "up" | "down";
 
 type Remembering = HTMLElement & { __last?: HTMLElement };
@@ -192,6 +194,12 @@ function animateScroll(el: HTMLElement, prop: "scrollLeft" | "scrollTop", to: nu
   if (Math.abs(from - to) < 1) return;
   const prev = animations.get(el);
   if (prev) cancelAnimationFrame(prev);
+  if (!motionOn()) {
+    animations.delete(el);
+    el[prop] = to;
+    el.dispatchEvent(new CustomEvent("navscroll"));
+    return;
+  }
   const start = performance.now();
   const duration = 220;
   const step = (now: number) => {

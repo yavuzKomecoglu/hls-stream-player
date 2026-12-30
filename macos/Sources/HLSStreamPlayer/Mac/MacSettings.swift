@@ -18,6 +18,9 @@ final class MacSettings {
     var remoteControl = MacSettings.bool("mac.remoteControl", true) { didSet { save("mac.remoteControl", remoteControl) } }
     var trackpadGestures = MacSettings.bool("mac.trackpadGestures", true) { didSet { save("mac.trackpadGestures", trackpadGestures) } }
 
+    /// Page transitions and other in-app effects (Settings › Genel); see `motionEnabled`.
+    var animations = MacSettings.bool("app.animations", true) { didSet { save("app.animations", animations) } }
+
     /// Set by the active Focus filter (not persisted: the system re-applies it).
     var focusMutesToasts = false
     var focusStartSection: LibrarySection?

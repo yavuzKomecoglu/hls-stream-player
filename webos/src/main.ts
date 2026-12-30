@@ -1,4 +1,5 @@
 import { focus, focused, installPointer, isEditing, move, startEditing, stopEditing } from "./ui/nav.ts";
+import { applyMotion, installMotion } from "./ui/motion.ts";
 import { focusFirst, layers, popLayer, pushLayer, tabsLayer, welcomeLayer } from "./ui/pages.ts";
 import { KEY } from "./ui/player.ts";
 import { app } from "./ui/state.ts";
@@ -100,6 +101,8 @@ async function start(): Promise<void> {
   if (p) await p.restore();
   applyLanguage();
   app.reload();
+  applyMotion();
+  installMotion();
   hadSources = app.sources.length > 0;
   installPointer();
   showBase();

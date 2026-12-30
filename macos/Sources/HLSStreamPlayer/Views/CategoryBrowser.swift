@@ -19,6 +19,7 @@ struct CategoryBrowser<Content: View>: View {
                 Rectangle().fill(Theme.stroke).frame(width: 1).ignoresSafeArea(edges: .top)
             }
             content(selection)
+                .fadeOnChange(of: selection)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 // Grids start below the field; the featured hero still runs up under it and the toolbar.
                 .safeAreaInset(edge: .top, spacing: 0) { ContentSearchField(section: section, selection: selection) }

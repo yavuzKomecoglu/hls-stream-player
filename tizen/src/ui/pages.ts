@@ -13,6 +13,7 @@ import {
   ALL, categoryIndex, expandedGroups, FEATURED, featuredCategoryNames, isCategory, isPinned, noteCategoryOpened,
   pinnedCategories, recentCategories, searchScope, selectCategory, selectedCategory, togglePin, type BrowseSection,
 } from "./categories.ts";
+import { animate, motionOn, setMotion } from "./motion.ts";
 import { focus, focused, startEditing } from "./nav.ts";
 import { openPlayer } from "./player.ts";
 import { app } from "./state.ts";
@@ -45,6 +46,8 @@ export function pushLayer(layer: Layer): void {
   if (top) { top.lastFocus = focused(); top.el.style.display = "none"; }
   layers.push(layer);
   root().appendChild(layer.el);
+  // Not the player: video must show at once, and TVs draw it on a plane that does not follow the animation.
+  if (top && !layer.el.classList.contains("player")) animate(layer.el, "layer-in");
 }
 
 export function popLayer(): void {
@@ -55,6 +58,7 @@ export function popLayer(): void {
   const top = layers[layers.length - 1];
   if (top) {
     top.el.style.display = "";
+    animate(top.el, "layer-back");
     top.onShow?.();
     if (top.lastFocus && document.body.contains(top.lastFocus)) focus(top.lastFocus); else focusFirst(top.el);
   }
@@ -370,8 +374,12 @@ export function tabsLayer(): Layer {
   );
   const el = h("div", { class: "layer tabs-layer" }, page, bar);
 
-  let lastKey = "";
+  let lastKey = "", lastView = "";
   const render = () => {
+    // Another tab, or its content replacing the spinner; not a mere refresh of what is already there.
+    const view = `${tab}|${!!app.library}`;
+    if (lastView && view !== lastView) animate(page, "page-in");
+    lastView = view;
     tabButtons.forEach((b, id) => b.classList.toggle("selected", id === tab));
     (bar.querySelector(".brand-name") as HTMLElement).textContent = app.selected?.name ?? "HLS Stream Player";
     (bar.querySelector(".status") as HTMLElement).textContent = app.loading ? t("Yükleniyor…") : "";
@@ -509,6 +517,7 @@ function categoryBrowser(page: HTMLElement, lib: Library, section: BrowseSection
     selectCategory(section, id);
     railList.querySelectorAll(".rail-row").forEach((r) => r.classList.toggle("selected", (r as HTMLElement).dataset.id === id));
     renderContent();
+    animate(host, "page-in");
   };
 
   // Rail ------------------------------------------------------------------------------------
@@ -789,6 +798,7 @@ function settingsPage(page: HTMLElement): void {
   }
   page.appendChild(list);
   page.appendChild(playbackSetting());
+  page.appendChild(motionSetting());
   page.appendChild(languageSetting());
   page.appendChild(h("div", { class: "about", "data-reveal": true },
     h("h2", null, t("Hakkında")),
@@ -857,6 +867,22 @@ function pushAdvancedPlayback(): void {
   };
   pushLayer(screenLayer(page));
   render();
+}
+
+/** "Animations": On / Off chips, applied at once. */
+function motionSetting(): HTMLElement {
+  const chips = [true, false].map((on) => {
+    const chip = h("div", { class: `chip focusable ${on === motionOn() ? "selected" : ""}` }, on ? t("Açık") : t("Kapalı"));
+    chip.addEventListener("click", () => {
+      setMotion(on);
+      chips.forEach((c) => c.classList.toggle("selected", c === chip));
+    });
+    return chip;
+  });
+  return h("div", { class: "language-setting", "data-reveal": true },
+    h("h2", null, t("Animasyonlar")),
+    h("p", { class: "muted" }, t("Ekranlar ve menüler arasındaki geçiş efektleri. TV yavaş kalıyorsa kapatın.")),
+    h("div", { class: "chips", "data-row": true }, chips));
 }
 
 /** Language names are shown in their own language; "System" follows the TV's UI language. */

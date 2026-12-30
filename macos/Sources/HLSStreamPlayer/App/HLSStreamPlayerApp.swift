@@ -19,6 +19,8 @@ struct HLSStreamPlayerApp: App {
                 .environment(model)
                 .environment(player)
                 .frame(minWidth: 1000, minHeight: 640)
+                .followsMotionSetting()
+                .background(LaunchIntro())
         }
         .defaultSize(width: 1360, height: 860)
         .commands {
@@ -82,6 +84,7 @@ struct HLSStreamPlayerApp: App {
                 .environment(model)
                 .environment(player)
                 .preferredColorScheme(.dark)
+                .followsMotionSetting()
         }
         .defaultSize(width: 1280, height: 720)
         .windowStyle(.hiddenTitleBar)
@@ -90,6 +93,7 @@ struct HLSStreamPlayerApp: App {
             MultiviewView()
                 .environment(model)
                 .frame(minWidth: 800, minHeight: 470)
+                .followsMotionSetting()
         }
         .defaultSize(width: 1280, height: 760)
 

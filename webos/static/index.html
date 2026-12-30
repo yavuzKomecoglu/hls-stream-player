@@ -8,7 +8,16 @@
 </head>
 <body>
   <div id="app"></div>
+  <!-- Launch animation: plain CSS over the app while it loads, so it neither waits for the app nor delays it. -->
+  <div id="intro">
+    <div class="intro-ring"></div>
+    <img class="intro-icon" src="intro-icon.jpg" alt="">
+    <img class="intro-name" src="intro-name.png" alt="">
+  </div>
   <script>
+    document.getElementById("intro").addEventListener("animationend", function (e) {
+      if (e.target === this) this.parentNode.removeChild(this);
+    });
     // Last-resort error screen (plain ES5 so it runs on every webOS version): if app.js fails before the
     // first screen, show the error instead of leaving the TV on a blank page after the splash.
     window.onerror = function (message, source, line) {

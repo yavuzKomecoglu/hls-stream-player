@@ -56,9 +56,10 @@ extension Locale {
     }()
 }
 
-/// "Genel" tab of the Settings window: the language picker.
+/// "Genel" tab of the Settings window: the language picker and in-app animations.
 struct GeneralSettingsView: View {
     @State private var choice = AppLanguage.stored
+    @Bindable private var settings = MacSettings.shared
     private let launchChoice = AppLanguage.atLaunch
 
     var body: some View {
@@ -83,6 +84,13 @@ struct GeneralSettingsView: View {
                 }
             } footer: {
                 Text("“Sistem” seçiliyken uygulama, sistem dili Türkçe ise Türkçe, değilse İngilizce görünür.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Section {
+                Toggle("Uygulama içi animasyonlar", isOn: $settings.animations)
+            } footer: {
+                Text("Sayfa geçişleri ve üzerine gelme efektleri. Sistem Ayarları › Erişilebilirlik'te “Hareketi azalt” açıksa animasyonlar zaten kapalıdır.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

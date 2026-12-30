@@ -231,6 +231,8 @@ export const EN: Record<string, Entry> = {
   "TV'nin kendi oynatıcısı; donanımla çözer. Önerilen.": "The TV's own player with hardware decoding. Recommended.",
   "HLS (.m3u8) yayınlarını hls.js ile oynatır; diğer biçimler TV oynatıcısıyla açılır.": "Plays HLS (.m3u8) streams with hls.js; other formats open in the TV's player.",
   "HTML5 video oynatıcısı; AVPlay'in açamadığı yayınlar için deneyin.": "The HTML5 video player; try it for streams AVPlay can't open.",
+  "Animasyonlar": "Animations",
+  "Ekranlar ve menüler arasındaki geçiş efektleri. TV yavaş kalıyorsa kapatın.": "Transition effects between screens and menus. Turn them off if the TV feels slow.",
   "Varsayılanlara Dön": "Reset to Defaults",
   "Varsayılan ayarlar geri yüklendi": "Defaults restored",
 };

@@ -183,6 +183,7 @@ body { background: radial-gradient(ellipse 1400px 700px at 50% 0, rgba(42, 46, 6
 .source-detail { font-size: 19px; opacity: 0.7; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .language-setting { padding: 30px var(--pad) 0; }
 .language-setting h2 { font-size: 36px; margin-bottom: 6px; }
+.language-setting .muted { font-size: 20px; margin-bottom: 4px; }
 .language-setting .chips { padding-left: 0; padding-right: 0; overflow: visible; }
 .about { padding: 30px var(--pad); }
 .about h2 { font-size: 36px; margin-bottom: 18px; }
@@ -340,3 +341,40 @@ body.native-video .layer:not(.player) { visibility: hidden; }
 .setting-row .chips { padding: 12px 0 0; }
 .setting-row .muted { font-size: 20px; margin-top: 6px; }
 .status-note { position: absolute; top: 162px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 24px; font-weight: 600; color: rgba(255, 255, 255, 0.85); text-shadow: 0 1px 4px #000; }
+
+/* Launch animation (index.html) ------------------------------------------------------------
+   Starts exactly like the webOS splash screen, then the icon dips and flies towards the viewer. Only opacity and
+   transform change, so it stays smooth on the compositor while the app starts underneath; 0.7 s in total. */
+#intro { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: #08080c; z-index: 200; pointer-events: none;
+  animation: intro-out 0.28s ease-in 0.42s both; }
+.intro-icon { position: absolute; left: 810px; top: 340px; width: 300px; height: 300px; border-radius: 76px; animation: intro-icon 0.7s both; }
+.intro-name { position: absolute; left: 620px; top: 670px; width: 680px; height: 95px; animation: intro-out 0.18s ease-out 0.1s both; }
+.intro-ring { position: absolute; left: 810px; top: 340px; width: 300px; height: 300px; border-radius: 50%; border: 4px solid rgba(150, 130, 255, 0.8);
+  animation: intro-ring 0.5s ease-out 0.2s both; }
+@keyframes intro-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes intro-icon {
+  0% { transform: scale(1); animation-timing-function: ease-out; }
+  32% { transform: scale(0.86); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6); }
+  100% { transform: scale(2.2); }
+}
+@keyframes intro-ring { from { opacity: 0.9; transform: scale(0.8); } to { opacity: 0; transform: scale(3.2); } }
+@media (prefers-reduced-motion: reduce) { #intro { display: none; } }
+
+/* In-app animations (motion.ts); switched off in Settings › Animations ---------------------- */
+.layer-in { animation: layer-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.layer-in-again { animation: layer-in-again 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.layer-back { animation: layer-back 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.layer-back-again { animation: layer-back-again 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.page-in { animation: page-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.page-in-again { animation: page-in-again 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes layer-in { from { opacity: 0; transform: translateY(36px); } }
+@keyframes layer-in-again { from { opacity: 0; transform: translateY(36px); } }
+@keyframes layer-back { from { opacity: 0; transform: translateY(-20px); } }
+@keyframes layer-back-again { from { opacity: 0; transform: translateY(-20px); } }
+@keyframes page-in { from { opacity: 0; transform: translateY(20px); } }
+@keyframes page-in-again { from { opacity: 0; transform: translateY(20px); } }
+.player.side-open .side-panel { animation: side-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.player.next-shown .next-card { animation: side-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes side-in { from { opacity: 0; transform: translateX(60px); } }
+.no-motion *, .no-motion *::before, .no-motion *::after { transition: none !important; }
+.no-motion .player .side-panel, .no-motion .player .next-card { animation: none !important; }

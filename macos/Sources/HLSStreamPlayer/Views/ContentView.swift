@@ -115,14 +115,18 @@ struct ContentView: View {
         ZStack {
             AppBackground()
             if let library = model.library {
-                switch section ?? .home {
-                case .home: HomePage(library: library)
-                case .live: LiveTVPage(library: library, search: appliedSearch)
-                case .movies: MoviesPage(library: library, search: appliedSearch)
-                case .series: SeriesPage(library: library, search: appliedSearch)
-                case .favorites: FavoritesPage(search: appliedSearch)
-                case .history: HistoryPage(search: appliedSearch)
+                Group {
+                    switch section ?? .home {
+                    case .home: HomePage(library: library)
+                    case .live: LiveTVPage(library: library, search: appliedSearch)
+                    case .movies: MoviesPage(library: library, search: appliedSearch)
+                    case .series: SeriesPage(library: library, search: appliedSearch)
+                    case .favorites: FavoritesPage(search: appliedSearch)
+                    case .history: HistoryPage(search: appliedSearch)
+                    }
                 }
+                .pageEntrance()
+                .id(section ?? .home)
             } else {
                 LoadingState()
             }
@@ -164,14 +168,17 @@ struct ContentView: View {
         ZStack {
             AppBackground()
             if let library = model.library {
-                switch route {
-                case .movie(let item): MovieDetailView(item: item)
-                case .series(let series): SeriesDetailView(series: series)
-                case .movieCategory(let name):
-                    PosterGridPage(title: name, items: library.movies.first { $0.name == name }?.items ?? [], search: appliedSearch)
-                case .seriesCategory(let name):
-                    SeriesGridPage(title: name, series: library.series.first { $0.name == name }?.series ?? [], search: appliedSearch)
+                Group {
+                    switch route {
+                    case .movie(let item): MovieDetailView(item: item)
+                    case .series(let series): SeriesDetailView(series: series)
+                    case .movieCategory(let name):
+                        PosterGridPage(title: name, items: library.movies.first { $0.name == name }?.items ?? [], search: appliedSearch)
+                    case .seriesCategory(let name):
+                        SeriesGridPage(title: name, series: library.series.first { $0.name == name }?.series ?? [], search: appliedSearch)
+                    }
                 }
+                .pageEntrance()
             }
         }
     }
