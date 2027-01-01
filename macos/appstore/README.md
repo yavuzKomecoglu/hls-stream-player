@@ -3,11 +3,13 @@
 [`listing.md`](listing.md) has the texts and the notes for App Review, [`screenshots/`](screenshots) the pictures (2560 × 1600, made by
 `scripts/render-appstore.sh`).
 
-1. **Package.** `DEVELOPMENT_TEAM=<team id> macos/scripts/build-appstore.sh --package`. Xcode must be signed in to the team
-   (Settings → Accounts). It registers the App IDs `com.hlsstreamplayer.mac` and `.widgets` and creates certificates.
+1. **Package.** Xcode must be signed in to the team (Settings → Accounts); under *Manage Certificates* create **Apple Distribution** and
+   **Mac Installer Distribution**. Then `DEVELOPMENT_TEAM=<team id> macos/scripts/build-appstore.sh --package`. It registers the App IDs
+   `com.hlsstreamplayer.mac` and `.widgets`, and signs in a way that also works when the account's name has accented letters.
 2. **App record.** [App Store Connect](https://appstoreconnect.apple.com) → Apps → **+** → New App: macOS, name *YVZ HLS Stream Player: M3U*, primary
    language English (U.S.), bundle ID `com.hlsstreamplayer.mac`, SKU `hls-stream-player-mac`.
-3. **Upload.** The same script with `--upload`. Every upload needs a new `BUILD_NUMBER`.
+3. **Upload.** The same script with `--upload` and an App Store Connect API key (`ASC_KEY`, `ASC_KEY_ID`, `ASC_ISSUER`; never commit the
+   `.p8` file). Every upload needs a new `BUILD_NUMBER`.
 4. **Fill in** the listing in both languages and the screenshots.
    - Category: Entertainment; second: Photo & Video. Price: free.
    - Support URL: `https://github.com/yavuzKomecoglu/hls-stream-player/issues`; marketing URL: the website.
