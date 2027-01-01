@@ -42,11 +42,13 @@
 "Bitince" = "Bitince";
 "Bitiş: %@" = "Bitiş: %@";
 "Bu bölüm bitince" = "Bu bölüm bitince";
+"Bu dosya bir HLS Stream Player yedeği değil." = "Bu dosya bir HLS Stream Player yedeği değil.";
 "Bu içerik açılamadı." = "Bu içerik açılamadı.";
 "Bu odak açıkken HLS Stream Player'ın hangi bölümle açılacağını ve çentik bildirimlerini ayarlar." = "Bu odak açıkken HLS Stream Player'ın hangi bölümle açılacağını ve çentik bildirimlerini ayarlar.";
 "Bu playlist'te dizi bulunmuyor." = "Bu playlist'te dizi bulunmuyor.";
 "Bu playlist'te film bulunmuyor." = "Bu playlist'te film bulunmuyor.";
 "Bu uygulama, herkesin kendi HLS ve M3U yayın listelerini sade ve şık bir arayüzle izleyebilmesi için açık kaynak olarak geliştirilmiştir. İyi seyirler yo :)" = "Bu uygulama, herkesin kendi HLS ve M3U yayın listelerini sade ve şık bir arayüzle izleyebilmesi için açık kaynak olarak geliştirilmiştir. İyi seyirler yo :)";
+"Bu yedek daha yeni bir sürümle alınmış. Önce uygulamayı güncelleyin." = "Bu yedek daha yeni bir sürümle alınmış. Önce uygulamayı güncelleyin.";
 "BÖLÜM" = "BÖLÜM";
 "BÖLÜM %lld" = "BÖLÜM %lld";
 "Bölüm" = "Bölüm";
@@ -79,6 +81,7 @@
 "Doldur" = "Doldur";
 "Donan canlı yayını yeniden başlat" = "Donan canlı yayını yeniden başlat";
 "Dosya" = "Dosya";
+"Dosyası bulunamadığı için eklenmeyenler: %@" = "Dosyası bulunamadığı için eklenmeyenler: %@";
 "Duraklat" = "Duraklat";
 "Durdur" = "Durdur";
 "Düzen" = "Düzen";
@@ -114,6 +117,7 @@
 "Filmler ve Bölümler" = "Filmler ve Bölümler";
 "Filmlerde ara  ⌘F" = "Filmlerde ara  ⌘F";
 "M3U dosyasını veya adresini buraya bırakın" = "M3U dosyasını veya adresini buraya bırakın";
+"Playlist'ler, favoriler, geçmiş ve kaldığınız yerler" = "Playlist'ler, favoriler, geçmiş ve kaldığınız yerler";
 "Uygulama içi animasyonlar" = "Uygulama içi animasyonlar";
 "Sayfa geçişleri ve üzerine gelme efektleri. Sistem Ayarları › Erişilebilirlik'te “Hareketi azalt” açıksa animasyonlar zaten kapalıdır." = "Sayfa geçişleri ve üzerine gelme efektleri. Sistem Ayarları › Erişilebilirlik'te “Hareketi azalt” açıksa animasyonlar zaten kapalıdır.";
 "Genel" = "Genel";
@@ -255,6 +259,13 @@
 "Beyaz" = "Beyaz";
 "Koyu" = "Koyu";
 "Mavi" = "Mavi";
+"Yedek kaydedilemedi" = "Yedek kaydedilemedi";
+"Yedek yüklendi" = "Yedek yüklendi";
+"Yedek yüklenemedi" = "Yedek yüklenemedi";
+"Yedek; playlist adreslerinizi ve Xtream şifrelerinizi okunabilir halde içerir. Başkalarıyla paylaşmayın." = "Yedek; playlist adreslerinizi ve Xtream şifrelerinizi okunabilir halde içerir. Başkalarıyla paylaşmayın.";
+"Yedekle…" = "Yedekle…";
+"Yedekteki playlist'ler, favoriler ve kaldığınız yerler mevcut olanlara eklenir; hiçbir şey silinmez." = "Yedekteki playlist'ler, favoriler ve kaldığınız yerler mevcut olanlara eklenir; hiçbir şey silinmez.";
+"Yedekten Yükle…" = "Yedekten Yükle…";
 "Yeşil" = "Yeşil";
 "Mor" = "Mor";
 "Kırmızı" = "Kırmızı";

@@ -283,6 +283,10 @@ Want to try the app first? Add the [demo playlist](../demo/README.md):
 You can add several playlists and switch between them from the sidebar (macOS) or the playlist name at the top
 left (TVs). Settings → *Playlists* lets you refresh or delete them.
 
+**Backup (macOS):** *Settings → Playlists → Back Up…* saves your playlists, favorites, history and resume positions to a
+JSON file; *Restore…* (also on the welcome screen) adds them to what is there and deletes nothing. The file contains
+your playlist addresses and Xtream passwords in readable form, so keep it private.
+
 If an older TV feels slow, switch off the transitions and focus effects in *Settings → Animations*.
 
 ---

@@ -357,6 +357,17 @@ final class AppModel {
     /// Merges what another device sent into this one and returns the union (which goes back to it).
     func applySync(_ remote: [SyncPayload.Entry]) -> ([SyncPayload.Entry], SyncResult) {
         let merged = SyncMerge.merge(local: syncEntries(), remote: remote)
+        return (merged, adopt(merged))
+    }
+
+    /// Adds a backup to this Mac's playlists; also returns the local-file playlists whose file is gone.
+    func restore(_ backup: Backup) -> (SyncResult, missing: [String]) {
+        let (merged, missing) = backup.merged(into: syncEntries()) { FileManager.default.fileExists(atPath: $0.path) }
+        return (adopt(merged), missing)
+    }
+
+    /// Saves merged playlists and user states as this Mac's own.
+    private func adopt(_ merged: [SyncPayload.Entry]) -> SyncResult {
         var added = 0
         for entry in merged {
             if !sources.contains(where: { $0.id == entry.source.id }) {
@@ -368,10 +379,9 @@ final class AppModel {
         }
         store.saveSources(sources)
         if selectedSourceID == nil { selectedSourceID = sources.first?.id }
-        let result = SyncResult(playlists: merged.count, added: added,
-                                favorites: merged.reduce(0) { $0 + $1.state.favorites.count },
-                                history: merged.reduce(0) { $0 + $1.state.history.count })
-        return (merged, result)
+        return SyncResult(playlists: merged.count, added: added,
+                          favorites: merged.reduce(0) { $0 + $1.state.favorites.count },
+                          history: merged.reduce(0) { $0 + $1.state.history.count })
     }
 
     private func persistState() {

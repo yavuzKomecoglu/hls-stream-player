@@ -211,9 +211,17 @@ struct SettingsView: View {
                 Button("Sil", systemImage: "trash", role: .destructive) { if let s = selected { model.removeSource(s) } }
                     .disabled(selected == nil)
             }
+
+            Divider()
+            HStack {
+                Text("Playlist'ler, favoriler, geçmiş ve kaldığınız yerler").font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                Button("Yedekle…") { BackupActions.save(model) }.disabled(model.sources.isEmpty)
+                Button("Yedekten Yükle…") { BackupActions.restore(model) }
+            }
         }
         .padding(20)
-        .frame(width: 560, height: 360)
+        .frame(width: 560, height: 400)
         .sheet(isPresented: $showAdd) { AddPlaylistSheet() }
         .alert("Yeniden Adlandır", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Ad", text: $newName)

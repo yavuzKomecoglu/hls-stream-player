@@ -271,6 +271,7 @@ struct LoadingState: View {
 }
 
 struct WelcomeView: View {
+    @Environment(AppModel.self) private var model
     let addPlaylist: () -> Void
 
     var body: some View {
@@ -286,6 +287,8 @@ struct WelcomeView: View {
                     .foregroundStyle(Theme.secondaryText)
                 Button(action: addPlaylist) { Label("Playlist Ekle", systemImage: "plus") }
                     .buttonStyle(PrimaryButtonStyle())
+                Button("Yedekten Yükle…") { BackupActions.restore(model) }
+                    .buttonStyle(GlassButtonStyle())
             }
             .padding(40)
         }
