@@ -11,6 +11,27 @@ All notable changes to this project are documented here. Versions follow [Semant
 - **Transitions inside the app:** pages, detail screens and categories fade and slide in briefly. They can be switched
   off, together with the focus / hover effects: TV: Settings → Animations; Mac: Settings → General. On the Mac,
   "Reduce motion" in System Settings switches off all of them, including the launch animation.
+- **TV guide:** channel cards, the channel list and the player show what is on now, and a guide screen shows three hours
+  for all channels (Mac: TV Guide in the sidebar, ⌘G; TVs: Live TV → TV Guide). It uses the XMLTV file named in an M3U
+  playlist, plain or gzipped, or the Xtream panel's guide. Each playlist can have its own guide address and a time shift.
+- **Transfer between Mac and TV:** playlists, favorites, watch history and resume positions move between the Mac and an
+  LG or Samsung TV on the same network, encrypted and with a 6-digit code, so long addresses need not be typed with the
+  remote. Mac: Settings → TV; TV: Transfer with Mac.
+- **Search forgives typos:** when few titles match, close spellings follow ("galatasray" finds Galatasaray).
+- **New version notice:** the apps look up the latest version number on GitHub once a day and tell you about a new one.
+  They download nothing by themselves, and the check can be switched off in Settings.
+
+### macOS
+
+- **Backup and restore:** Settings → Playlists saves playlists, favorites, history and resume positions to a file and
+  adds them back. The file contains playlist addresses and passwords in readable form.
+- **Open M3U files:** drop an `.m3u` / `.m3u8` file or a link on the window, or use Open With in Finder.
+- **Homebrew:** the app can be installed and updated with `brew`, see the user guide.
+
+### Samsung Tizen TV
+
+- **User-Agent:** AVPlay now sends the User-Agent of a playlist or of its entries, which some providers require. (LG TVs
+  offer no way to set it.)
 
 ## [1.3.2] — Fixes for older TVs, Resume and watched episodes
 

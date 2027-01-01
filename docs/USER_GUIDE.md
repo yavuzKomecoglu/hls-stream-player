@@ -321,6 +321,20 @@ Where the guide comes from:
 Channels are matched by `tvg-id`, otherwise by name ("TR: Channel One FHD" finds "Channel One"). If programmes appear at
 the wrong time, correct them with *Time shift* in the same place.
 
+## Transfer between Mac and TV
+
+Your playlists, favorites, watch history and resume positions can move between the Mac app and the TV apps, so you do
+not have to type long addresses with the remote. Both devices must be on the same network.
+
+1. On the Mac open *Settings → TV* and choose **Start Transfer**. It shows the Mac's address and a 6-digit code.
+2. On the TV choose **Transfer with Mac** (on the welcome screen or in *Settings*) and enter both.
+3. Choose **Get from Mac** to bring the Mac's playlists to the TV, or **Send to Mac** for the other way.
+
+Nothing is deleted: both sides are merged, and for each movie or episode the device that played it last decides where
+you left off. Playlists that are files on the Mac stay on the Mac. The transfer is encrypted and is possible only while
+that settings page is open; after five wrong codes it stops. If the Mac cannot be reached and its firewall is on, allow
+incoming connections for HLS Stream Player in *System Settings → Network → Firewall*.
+
 ## Advanced Playback
 
 Optional settings for the next episode and for unstable streams. On the TVs: *Settings → Playback → Advanced Playback*; on the Mac: *Settings (⌘,) → Playback*.

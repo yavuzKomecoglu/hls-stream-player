@@ -10,6 +10,7 @@
 "%@ noktasından devam" = "Resume at %@";
 "%@%lld sn · %@" = "%@%lld s · %@";
 "%lld dk" = "%lld min";
+"%lld playlist TV'ye gönderildi." = "%lld playlists sent to the TV.";
 "%lld sn" = "%lld s";
 "%lld. kanal yok" = "No channel %lld";
 "%lld. kanal yok." = "There is no channel %lld.";
@@ -21,6 +22,7 @@
 "Ad" = "Name";
 "Adada bildirim balonları" = "Notification bubbles on the island";
 "AirPlay ile Apple TV'ye veya TV'ye gönder" = "Send to Apple TV or a TV with AirPlay";
+"Aktarımı Başlat" = "Start Transfer";
 "Altyazı" = "Subtitles";
 "Altyazı Dosyası Ekle…" = "Add Subtitle File…";
 "Ana Sayfa" = "Home";
@@ -127,8 +129,12 @@
 "Filmlerde ara  ⌘F" = "Search movies  ⌘F";
 "Güncellemeleri Denetle" = "Check for Updates";
 "Günde bir kez GitHub'daki son sürüm numarasına bakar; kendiliğinden hiçbir şey indirmez." = "Looks up the latest version number on GitHub once a day; never downloads anything by itself.";
+"Kod" = "Code";
 "M3U dosyasını veya adresini buraya bırakın" = "Drop an M3U file or link here";
+"Mac bir ağa bağlı değil." = "The Mac is not connected to a network.";
+"Mac'in adresi" = "Mac's address";
 "Playlist'ler, favoriler, geçmiş ve kaldığınız yerler" = "Playlists, favorites, history and resume positions";
+"Playlist'lerinizi, favorilerinizi ve izleme geçmişinizi aynı ağdaki LG veya Samsung TV'nize aktarın; TV'de uzun adresler yazmanız gerekmez. TV'de: Ayarlar › Mac ile Aktar." = "Transfer your playlists, favorites and watch history to an LG or Samsung TV on the same network, without typing long addresses on the TV. On the TV: Settings › Transfer with Mac.";
 "Programlar yanlış saatte görünüyorsa 30 dakikalık adımlarla düzeltin." = "If programmes appear at the wrong time, correct them in steps of 30 minutes.";
 "Rehber adresi (XMLTV)" = "Guide address (XMLTV)";
 "Rehber alınamadı" = "Couldn't load the guide";
@@ -137,6 +143,10 @@
 "Saat kaydırma: yok" = "Time shift: none";
 "TV Rehberi · %@" = "TV Guide · %@";
 "TV Rehberi" = "TV Guide";
+"TV bekleniyor… Aktarım bu kodla şifrelenir." = "Waiting for the TV… The transfer is encrypted with this code.";
+"TV ile Aktarım" = "Transfer with a TV";
+"TV" = "TV";
+"TV'den alındı — %@" = "Received from the TV — %@";
 "Tüm Kanallar" = "All Channels";
 "Uygulama içi animasyonlar" = "In-app animations";
 "Sayfa geçişleri ve üzerine gelme efektleri. Sistem Ayarları › Erişilebilirlik'te “Hareketi azalt” açıksa animasyonlar zaten kapalıdır." = "Page transitions and hover effects. Animations are already off when “Reduce motion” is on in System Settings › Accessibility.";
@@ -373,6 +383,7 @@
 "Çentik bildirimlerini sessize al" = "Silence notch notifications";
 "Çentik ve menü çubuğu" = "Notch and menu bar";
 "Çok fazla hatalı kod denemesi — kumanda 5 dakika kapalı." = "Too many wrong code attempts — the remote is off for 5 minutes.";
+"Çok fazla hatalı kod girildi. Yeni bir kodla yeniden başlatın." = "Too many wrong codes. Start again with a new code.";
 "Çoklu İzleme" = "Multiview";
 "Çoklu İzlemeye Ekle" = "Add to Multiview";
 "Çoklu İzlemeyi Aç" = "Open Multiview";

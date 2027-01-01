@@ -104,3 +104,19 @@ test("storage errors and timeouts are reported", async () => {
   opens = "hang";
   await assert.rejects(loadPayload("a", 10), /timeout/);
 });
+
+test("transfer: the Mac's playlists are added, the first one is opened", async () => {
+  const app = new AppState();
+  const item = { id: "http://example.com/1.ts", url: "http://example.com/1.ts", name: "TRT 1", group: "", duration: -1, type: "live" as const };
+  const state = { favorites: { [item.url]: item }, history: [], resume: {} };
+  app.applyTransfer([{ source: source(), state }]);
+  await settle();
+  assert.equal(app.selectedId, "a");
+  assert.ok(app.library);
+  assert.ok(app.isFavorite(item));
+  // Again, from another device: nothing twice, what is open stays open.
+  app.applyTransfer([{ source: { ...source(), id: "b" }, state: { favorites: {}, history: [{ item, watchedAt: 5 }], resume: {} } }]);
+  assert.deepEqual(loadSources().map((s) => s.id), ["a"]);
+  assert.ok(app.isFavorite(item));
+  assert.equal(app.user.history.length, 1);
+});

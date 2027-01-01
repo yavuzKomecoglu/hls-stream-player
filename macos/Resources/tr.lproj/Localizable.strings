@@ -10,6 +10,7 @@
 "%@ noktasından devam" = "%@ noktasından devam";
 "%@%lld sn · %@" = "%@%lld sn · %@";
 "%lld dk" = "%lld dk";
+"%lld playlist TV'ye gönderildi." = "%lld playlist TV'ye gönderildi.";
 "%lld sn" = "%lld sn";
 "%lld. kanal yok" = "%lld. kanal yok";
 "%lld. kanal yok." = "%lld. kanal yok.";
@@ -21,6 +22,7 @@
 "Ad" = "Ad";
 "Adada bildirim balonları" = "Adada bildirim balonları";
 "AirPlay ile Apple TV'ye veya TV'ye gönder" = "AirPlay ile Apple TV'ye veya TV'ye gönder";
+"Aktarımı Başlat" = "Aktarımı Başlat";
 "Altyazı" = "Altyazı";
 "Altyazı Dosyası Ekle…" = "Altyazı Dosyası Ekle…";
 "Ana Sayfa" = "Ana Sayfa";
@@ -127,8 +129,12 @@
 "Filmlerde ara  ⌘F" = "Filmlerde ara  ⌘F";
 "Güncellemeleri Denetle" = "Güncellemeleri Denetle";
 "Günde bir kez GitHub'daki son sürüm numarasına bakar; kendiliğinden hiçbir şey indirmez." = "Günde bir kez GitHub'daki son sürüm numarasına bakar; kendiliğinden hiçbir şey indirmez.";
+"Kod" = "Kod";
 "M3U dosyasını veya adresini buraya bırakın" = "M3U dosyasını veya adresini buraya bırakın";
+"Mac bir ağa bağlı değil." = "Mac bir ağa bağlı değil.";
+"Mac'in adresi" = "Mac'in adresi";
 "Playlist'ler, favoriler, geçmiş ve kaldığınız yerler" = "Playlist'ler, favoriler, geçmiş ve kaldığınız yerler";
+"Playlist'lerinizi, favorilerinizi ve izleme geçmişinizi aynı ağdaki LG veya Samsung TV'nize aktarın; TV'de uzun adresler yazmanız gerekmez. TV'de: Ayarlar › Mac ile Aktar." = "Playlist'lerinizi, favorilerinizi ve izleme geçmişinizi aynı ağdaki LG veya Samsung TV'nize aktarın; TV'de uzun adresler yazmanız gerekmez. TV'de: Ayarlar › Mac ile Aktar.";
 "Programlar yanlış saatte görünüyorsa 30 dakikalık adımlarla düzeltin." = "Programlar yanlış saatte görünüyorsa 30 dakikalık adımlarla düzeltin.";
 "Rehber adresi (XMLTV)" = "Rehber adresi (XMLTV)";
 "Rehber alınamadı" = "Rehber alınamadı";
@@ -137,6 +143,10 @@
 "Saat kaydırma: yok" = "Saat kaydırma: yok";
 "TV Rehberi · %@" = "TV Rehberi · %@";
 "TV Rehberi" = "TV Rehberi";
+"TV bekleniyor… Aktarım bu kodla şifrelenir." = "TV bekleniyor… Aktarım bu kodla şifrelenir.";
+"TV ile Aktarım" = "TV ile Aktarım";
+"TV" = "TV";
+"TV'den alındı — %@" = "TV'den alındı — %@";
 "Tüm Kanallar" = "Tüm Kanallar";
 "Uygulama içi animasyonlar" = "Uygulama içi animasyonlar";
 "Sayfa geçişleri ve üzerine gelme efektleri. Sistem Ayarları › Erişilebilirlik'te “Hareketi azalt” açıksa animasyonlar zaten kapalıdır." = "Sayfa geçişleri ve üzerine gelme efektleri. Sistem Ayarları › Erişilebilirlik'te “Hareketi azalt” açıksa animasyonlar zaten kapalıdır.";
@@ -373,6 +383,7 @@
 "Çentik bildirimlerini sessize al" = "Çentik bildirimlerini sessize al";
 "Çentik ve menü çubuğu" = "Çentik ve menü çubuğu";
 "Çok fazla hatalı kod denemesi — kumanda 5 dakika kapalı." = "Çok fazla hatalı kod denemesi — kumanda 5 dakika kapalı.";
+"Çok fazla hatalı kod girildi. Yeni bir kodla yeniden başlatın." = "Çok fazla hatalı kod girildi. Yeni bir kodla yeniden başlatın.";
 "Çoklu İzleme" = "Çoklu İzleme";
 "Çoklu İzlemeye Ekle" = "Çoklu İzlemeye Ekle";
 "Çoklu İzlemeyi Aç" = "Çoklu İzlemeyi Aç";

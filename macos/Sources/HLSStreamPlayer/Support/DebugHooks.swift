@@ -183,6 +183,12 @@ enum DebugHooks {
                 server.stop()
             }
         }
+        if env["HSP_TV_TRANSFER"] != nil {
+            let transfer = MacServices.shared.tvTransfer
+            transfer.start()
+            print("[debug] TV transfer code: \(transfer.code)")
+            fflush(stdout)
+        }
         if env["HSP_SHOW_ADD"] != nil {
             NotificationCenter.default.post(name: .showAddPlaylist, object: nil)
         }

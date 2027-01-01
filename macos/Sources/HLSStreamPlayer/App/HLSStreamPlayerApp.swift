@@ -118,6 +118,8 @@ struct HLSStreamPlayerApp: App {
                     .tabItem { Label("Oynatma", systemImage: "play.rectangle") }
                 MacFeaturesSettings()
                     .tabItem { Label("Mac Özellikleri", systemImage: "macbook") }
+                TVTransferSettingsView(controller: services.tvTransfer)
+                    .tabItem { Label("TV", systemImage: "tv") }
                 SyncSettingsView(server: services.syncServer)
                     .tabItem { Label("iPhone ile Eşitle", systemImage: "iphone.and.arrow.forward") }
                 RemoteSettingsView(server: services.remoteServer)
@@ -125,7 +127,7 @@ struct HLSStreamPlayerApp: App {
                 AboutView()
                     .tabItem { Label("Hakkında", systemImage: "info.circle") }
             }
-            .frame(width: 620, height: 460)
+            .frame(width: 700, height: 460)
         }
     }
 }

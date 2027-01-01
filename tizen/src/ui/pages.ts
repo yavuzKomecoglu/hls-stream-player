@@ -21,6 +21,7 @@ import { guide, nowLine } from "./guide.ts";
 import { pushGuide, pushGuideSettings } from "./guidePage.ts";
 import { openPlayer } from "./player.ts";
 import { app } from "./state.ts";
+import { pushTransfer } from "./transferPage.ts";
 import { fmtNum, getLanguage, LANGUAGE_PREFS, locale, msg, t, type LanguagePref } from "../core/i18n.ts";
 
 declare const APP_VERSION: string;
@@ -287,11 +288,11 @@ function meta(parts: (string | undefined)[]): HTMLElement | null {
   return text ? h("div", { class: "meta" }, text) : null;
 }
 
-function primaryButton(text: string, glyph: string | null, action: () => void, cls = ""): HTMLElement {
+export function primaryButton(text: string, glyph: string | null, action: () => void, cls = ""): HTMLElement {
   return onSelect(h("div", { class: `btn primary focusable ${cls}` }, glyph ? icon(glyph, 28) : null, h("span", null, text)), action);
 }
 
-function glassButton(text: string | null, glyph: string | null, action: () => void, cls = ""): HTMLElement {
+export function glassButton(text: string | null, glyph: string | null, action: () => void, cls = ""): HTMLElement {
   return onSelect(h("div", { class: `btn glass focusable ${text ? "" : "round"} ${cls}` }, glyph ? icon(glyph, 28) : null, text ? h("span", null, text) : null), action);
 }
 
@@ -814,6 +815,7 @@ function settingsPage(page: HTMLElement): void {
     ));
   }
   page.appendChild(list);
+  page.appendChild(h("div", { class: "chips", "data-row": true, "data-reveal": true }, glassButton(t("Mac ile Aktar"), "tv", pushTransfer)));
   page.appendChild(playbackSetting());
   page.appendChild(motionSetting());
   page.appendChild(languageSetting());
@@ -1140,7 +1142,7 @@ export function welcomeLayer(): Layer {
     h("h1", null, t("HLS Stream Player'a Hoş Geldiniz")),
     h("p", null, t("Başlamak için Xtream Codes hesabınızı ya da M3U playlist adresinizi ekleyin.")),
     h("p", null, t("Canlı yayınlar, filmler ve diziler otomatik olarak ayrılır.")),
-    primaryButton(t("Playlist Ekle"), "add", pushAddPlaylist, "autofocus"),
+    h("div", { class: "actions", "data-row": true }, primaryButton(t("Playlist Ekle"), "add", pushAddPlaylist, "autofocus"), glassButton(t("Mac ile Aktar"), "tv", pushTransfer)),
   );
   return { el };
 }
