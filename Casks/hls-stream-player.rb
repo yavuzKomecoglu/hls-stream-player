@@ -1,7 +1,7 @@
 # `version` and `sha256` are written by scripts/package-release.sh (see docs/RELEASING.md).
 cask "hls-stream-player" do
-  version "1.3.2"
-  sha256 "be2a7b89598e6caef22e1917607f9c2e4612ff0480b82b8732c1e7d1e3227446"
+  version "1.4.0"
+  sha256 "aba9becdfb7031c0ccfc514aa28bbab9f8256233cdca203f3dd465d45151a3a7"
 
   url "https://github.com/yavuzKomecoglu/hls-stream-player/releases/download/v#{version}/HLSStreamPlayer-#{version}-macOS.zip"
   name "HLS Stream Player"
