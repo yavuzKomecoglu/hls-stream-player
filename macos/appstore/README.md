@@ -5,7 +5,7 @@
 
 1. **Package.** `DEVELOPMENT_TEAM=<team id> macos/scripts/build-appstore.sh --package`. Xcode must be signed in to the team
    (Settings → Accounts). It registers the App IDs `com.hlsstreamplayer.mac` and `.widgets` and creates certificates.
-2. **App record.** [App Store Connect](https://appstoreconnect.apple.com) → Apps → **+** → New App: macOS, name *HLS Stream Player*, primary
+2. **App record.** [App Store Connect](https://appstoreconnect.apple.com) → Apps → **+** → New App: macOS, name *YVZ HLS Stream Player: M3U*, primary
    language English (U.S.), bundle ID `com.hlsstreamplayer.mac`, SKU `hls-stream-player-mac`.
 3. **Upload.** The same script with `--upload`. Every upload needs a new `BUILD_NUMBER`.
 4. **Fill in** the listing in both languages and the screenshots.

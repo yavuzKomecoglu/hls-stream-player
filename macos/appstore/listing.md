@@ -1,12 +1,13 @@
 # App Store listing
 
-All texts fit Apple's length limits. "IPTV" and provider brand names are left out on purpose.
+All texts fit Apple's length limits. "IPTV" and provider brand names are left out on purpose. The store name starts with
+YVZ because another developer's app is already called "HLS Stream Player"; on the Mac the app keeps its short name.
 
 ## English (U.S.)
 
 | Field | Text |
 | --- | --- |
-| Name | HLS Stream Player |
+| Name | YVZ HLS Stream Player: M3U |
 | Subtitle | Play your own M3U playlists |
 | Keywords | `m3u8,tv,live,guide,epg,xmltv,video,series,movies,multiview,mini,subtitles,library,channels` |
 | Promotional text | New: a three-hour TV guide, encrypted transfer of your playlists to LG and Samsung TVs, and a search that forgives typos. |
@@ -53,7 +54,7 @@ No account, no ads, no analytics. Everything stays on your Mac. Free and open so
 
 | Field | Text |
 | --- | --- |
-| Name | HLS Stream Player |
+| Name | YVZ HLS Stream Player: M3U |
 | Subtitle | Kendi M3U listelerinizi açın |
 | Keywords | `m3u8,tv,canlı,rehber,epg,xmltv,video,dizi,film,çoklu,mini,altyazı,kitaplık,kanal,oynatıcı` |
 | Promotional text | Yeni: üç saatlik TV rehberi, listelerinizi LG ve Samsung TV'nize şifreli aktarma ve yazım hatalarını hoş gören arama. |
