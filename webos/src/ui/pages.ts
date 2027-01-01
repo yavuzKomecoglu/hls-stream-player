@@ -6,7 +6,7 @@ import { search } from "../core/search.ts";
 import { parseCredentials } from "../core/xtream.ts";
 import { episodeCode } from "../core/progress.ts";
 import { DEFAULT_PLAYBACK, DELAY_CHOICES, ENGINE_HELP, ENGINE_NAMES, FREEZE_CHOICES, loadPlayback, NEXT_CHOICES, NEXT_COLOR_NAMES, NEXT_COLORS, RETRY_CHOICES, savePlayback, type PlaybackSettings } from "../core/playback.ts";
-import { ENGINES } from "../platform/media.ts";
+import { ENGINES, SENDS_USER_AGENT } from "../platform/media.ts";
 import { applyAdaptive } from "./artwork.ts";
 import { attached, clear, h, icon } from "./dom.ts";
 import { filterCategories, type CategoryEntry } from "../core/categories.ts";
@@ -1119,6 +1119,7 @@ export function pushAddPlaylist(): void {
   const user = field(t("Kullanıcı adı"));
   const pass = field(t("Şifre"), "", "password");
   const url = field(t("M3U adresi"), t("http://sunucu:8080/get.php?username=…&type=m3u_plus"));
+  const agent = field("User-Agent", t("İsteğe bağlı; sağlayıcınız istiyorsa"));
   const error = h("div", { class: "error" });
   const hint = h("p", { class: "muted" }, t("İpucu: Sağlayıcınızın verdiği get.php?username=…&password=… linkini Sunucu alanına yapıştırırsanız bilgiler otomatik dolar."));
   const typingHelp = h("p", { class: "muted help" }, t("Yazmak için alanı seçip OK'a basın (veya tıklayın). Klavyede Enter ile sonraki alana geçin; Geri klavyeyi kapatır."));
@@ -1139,6 +1140,7 @@ export function pushAddPlaylist(): void {
     clear(fields);
     fields.appendChild(name.el);
     if (xtream) { fields.appendChild(server.el); fields.appendChild(user.el); fields.appendChild(pass.el); fields.appendChild(hint); } else fields.appendChild(url.el);
+    if (SENDS_USER_AGENT) fields.appendChild(agent.el);
   };
   xtreamChip.addEventListener("click", () => { xtream = true; renderFields(); });
   m3uChip.addEventListener("click", () => { xtream = false; renderFields(); });
@@ -1160,6 +1162,8 @@ export function pushAddPlaylist(): void {
       if (!/^https?:\/\//i.test(u)) { error.textContent = t("Geçerli bir http(s) adresi girin."); return; }
       source = { id, name: name.input.value.trim() || u.replace(/^https?:\/\//, "").split("/")[0], location: { kind: "remote", url: u } };
     }
+    const userAgent = agent.input.value.trim();
+    if (userAgent) source = { ...source, userAgent };
     busy = true;
     (addBtn.querySelector("span") as HTMLElement).textContent = t("Yükleniyor…");
     try {

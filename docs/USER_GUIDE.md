@@ -273,7 +273,7 @@ Choose **Add Playlist**, give it a name and pick a type:
 
 | Type | What to enter |
 | --- | --- |
-| **M3U URL** | The playlist address, e.g. `https://example.com/list.m3u`. Optional User-Agent (macOS). |
+| **M3U URL** | The playlist address, e.g. `https://example.com/list.m3u`. Optional User-Agent (macOS, Samsung). |
 | **M3U File** (macOS) | Choose a `.m3u` / `.m3u8` file on your Mac. |
 | **Xtream Codes** | Server (`http://host:port`), username and password. You can also paste a full `get.php?username=…&password=…` link into *Server* — the fields fill in automatically. |
 
@@ -321,7 +321,8 @@ list in this repository contains only public test streams and openly licensed fi
 
 **A stream doesn't play.**
 Check that the same URL plays in another player (VLC, Safari). Some providers require a specific User-Agent —
-on macOS you can set it on the playlist; the TV apps cannot send a custom one. On the TVs (webOS, Tizen) the TV's decoder is used, so a few codecs that macOS plays (e.g. some AC3 / DTS
+on macOS and Samsung TVs you can enter it when adding the playlist (on Samsung it is sent with the streams, by the
+AVPlay engine; the list itself is downloaded with the TV's own). LG TVs cannot send a custom one. On the TVs (webOS, Tizen) the TV's decoder is used, so a few codecs that macOS plays (e.g. some AC3 / DTS
 tracks on older TVs) may not be supported by the TV hardware. Trying the other engine in
 [Advanced Playback](#advanced-playback) can help.
 

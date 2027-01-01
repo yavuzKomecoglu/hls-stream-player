@@ -111,7 +111,7 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
     started = false;
     userPaused = false;
     setState("opening");
-    media.load(url, at);
+    media.load(url, at, target.userAgent ?? app.selected?.userAgent);
   }
 
   /** `finished`: the current episode counts as watched although its credits were skipped. */
