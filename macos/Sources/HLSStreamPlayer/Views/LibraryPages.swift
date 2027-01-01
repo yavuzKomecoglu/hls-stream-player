@@ -300,11 +300,9 @@ struct LiveTVPage: View {
     private func items(_ selection: String) -> ArraySlice<PlaylistItem> {
         let inCategory = CategorySelection.isCategory(selection) && (search.isEmpty || !model.searchAllCategories)
         var base = inCategory ? library.live.first { $0.name == selection }?.items ?? [] : library.allLive[...]
-        if !search.isEmpty {
-            let query = SearchText.fold(search.trimmingCharacters(in: .whitespaces))
-            base = base.filter { SearchText.matches($0.searchKey, query) }[...]
-        }
-        return model.liveSort == .provider ? base : base.sorted(by: model.liveSort)[...]
+        // Sorted first: a search puts close spellings after the exact results.
+        if model.liveSort != .provider { base = base.sorted(by: model.liveSort)[...] }
+        return search.isEmpty ? base : SearchText.search(base, search)[...]
     }
 
     private func channelGrid(_ selection: String) -> some View {
@@ -513,9 +511,9 @@ struct PosterGridPage<Accessory: View>: View {
     @ViewBuilder var accessory: () -> Accessory
 
     var body: some View {
-        let query = SearchText.fold(search.trimmingCharacters(in: .whitespaces))
-        let filtered = search.isEmpty ? items : items.filter { SearchText.matches($0.searchKey, query) }[...]
-        let visible = model.movieSort == .provider ? filtered : filtered.sorted(by: model.movieSort)[...]
+        // Sorted first: a search puts close spellings after the exact results.
+        let sorted = model.movieSort == .provider ? items : items.sorted(by: model.movieSort)[...]
+        let visible = search.isEmpty ? sorted : SearchText.search(sorted, search)[...]
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 PageHeader(title: title, subtitle: String(localized: "\(visible.count) film")).padding(.top, 18)
@@ -542,9 +540,7 @@ struct SeriesGridPage<Accessory: View>: View {
     @ViewBuilder var accessory: () -> Accessory
 
     var body: some View {
-        let query = SearchText.fold(search.trimmingCharacters(in: .whitespaces))
-        let filtered = search.isEmpty ? series : series.filter { SearchText.matches($0.searchKey, query) }
-        let visible = filtered.sorted(by: model.seriesSort)
+        let visible = SearchText.search(series.sorted(by: model.seriesSort), search)
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 PageHeader(title: title, subtitle: String(localized: "\(visible.count) dizi")).padding(.top, 18)

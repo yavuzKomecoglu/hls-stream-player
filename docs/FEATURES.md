@@ -31,6 +31,7 @@ share the same design language, playlist engine and library logic; each adds wha
 | Home page: featured series / movie, "Continue watching", shelves per category | ✅ | ✅ | ✅ |
 | Category column with its own search; "Featured" and "All" views | ✅ | ✅ | ✅ |
 | Search inside the current section and global search | ✅ | ✅ | ✅ |
+| Search forgives typing errors and word order ("galatasray", "haber trt") | ✅ | ✅ | ✅ |
 | Sort options per section: provider order, date added, A→Z, Z→A, plus year and rating for movies & series | ✅ | ✅ | ✅ |
 | Favorites and watch history | ✅ | ✅ | ✅ |
 | Resume movies and episodes where you stopped | ✅ | ✅ | ✅ |

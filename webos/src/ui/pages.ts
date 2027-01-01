@@ -1,7 +1,8 @@
-import { fold, matches, UNCATEGORIZED, urlExtension, type Library, type MovieInfo, type PlaylistItem, type Series } from "../core/models.ts";
+import { UNCATEGORIZED, urlExtension, type Library, type MovieInfo, type PlaylistItem, type Series } from "../core/models.ts";
 import type { PlaylistSource } from "../core/store.ts";
 import { getPref, setPref } from "../core/store.ts";
 import { LIVE_SORTS, SORT_TITLES, sortItems, sortSeries, VOD_SORTS, type ContentSort } from "../core/sorting.ts";
+import { search } from "../core/search.ts";
 import { parseCredentials } from "../core/xtream.ts";
 import { episodeCode } from "../core/progress.ts";
 import { DEFAULT_PLAYBACK, DELAY_CHOICES, ENGINE_HELP, ENGINE_NAMES, FREEZE_CHOICES, loadPlayback, NEXT_CHOICES, NEXT_COLOR_NAMES, NEXT_COLORS, RETRY_CHOICES, savePlayback, type PlaybackSettings } from "../core/playback.ts";
@@ -667,10 +668,9 @@ function categoryBrowser(page: HTMLElement, lib: Library, section: BrowseSection
   };
 
   const searchResults = () => {
-    const q = fold(contentQuery);
     const inCategory = isCategory(selection) && !searchScope.all;
     const base = itemsOf(inCategory ? selection : null);
-    const found = (base as { key?: string; name: string }[]).filter((i) => matches(i, q)) as PlaylistItem[] | Series[];
+    const found = search(base as { key?: string; name: string }[], contentQuery) as PlaylistItem[] | Series[];
     host.appendChild(header(`“${contentQuery}”`, countOf(section, found.length)));
     if (isCategory(selection)) {
       const scope = (all: boolean, text: string) => {
@@ -757,7 +757,7 @@ function searchPage(page: HTMLElement, lib: Library): void {
     clearTimeout(timer);
     timer = window.setTimeout(() => {
       clear(results);
-      const q = fold(input.value.trim());
+      const q = input.value.trim();
       if (!q) return;
       const cats: [BrowseSection, string, CategoryEntry][] = [];
       for (const [section, kind] of [["movies", t("Film")], ["series", t("Dizi")], ["live", t("Canlı TV")]] as [BrowseSection, string][]) {
@@ -769,9 +769,9 @@ function searchPage(page: HTMLElement, lib: Library): void {
           c.addEventListener("click", () => openSection?.(section, e.name));
           return c;
         }))));
-      const ch = lib.allLive.filter((i) => matches(i, q)).slice(0, 60);
-      const mv = lib.allMovies.filter((i) => matches(i, q)).slice(0, 60);
-      const sr = lib.allSeries.filter((s) => matches(s, q)).slice(0, 60);
+      const ch = search(lib.allLive, q).slice(0, 60);
+      const mv = search(lib.allMovies, q).slice(0, 60);
+      const sr = search(lib.allSeries, q).slice(0, 60);
       if (!cats.length && !ch.length && !mv.length && !sr.length) results.appendChild(emptyState(t("Sonuç yok")));
       if (ch.length) results.appendChild(shelf(t("Kanallar"), ch.map((i) => channelButton(i, ch))));
       if (mv.length) results.appendChild(shelf(t("Filmler"), mv.map(movieCard)));

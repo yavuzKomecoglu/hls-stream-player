@@ -832,7 +832,7 @@ private struct QueuePanel: View {
     @State private var filter = ""
 
     private var items: [PlaylistItem] {
-        filter.isEmpty ? player.queue : player.queue.filter { SearchText.matches($0.searchKey, SearchText.fold(filter)) }
+        SearchText.search(player.queue, filter)
     }
 
     var body: some View {

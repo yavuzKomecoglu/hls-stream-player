@@ -282,6 +282,7 @@ tests (and copy TypeScript changes to `tizen/`, which shares the webOS files):
 | Xtream client | `StreamCore/Xtream.swift` | `src/core/xtream.ts` |
 | Live / movie / series detection | `StreamCore/ContentClassifier.swift` | `src/core/classifier.ts` |
 | Library & series grouping | `StreamCore/MediaLibrary.swift` | `src/core/library.ts` |
+| Typo-tolerant search | `StreamCore/FuzzySearch.swift` | `src/core/search.ts` |
 | Sorting | `StreamCore/Sorting.swift` | `src/core/sorting.ts` |
 | Category grouping | `StreamCore/CategoryGrouping.swift` | `src/core/categories.ts` |
 | Placeholder artwork colors | `Support/EmptyArtwork.swift` | `src/ui/pages.ts` (`artworkHue`) |

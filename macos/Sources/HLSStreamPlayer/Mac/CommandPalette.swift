@@ -170,7 +170,9 @@ private final class PaletteSearch {
                     if k.hasPrefix(folded) { prefix.append(element) } else if other.count < limit { other.append(element) }
                     if prefix.count >= limit { break }
                 }
-                return Array((prefix + other).prefix(limit))
+                let exact = Array((prefix + other).prefix(limit))
+                // Few hits: close spellings after them (the search returns the exact ones first again).
+                return exact.count >= limit ? exact : exact + SearchText.search(list, query, key: key).dropFirst(exact.count).prefix(limit - exact.count)
             }
             return (top(library.allLive, \.searchKey, limit: 7), top(library.allMovies, \.searchKey, limit: 6), top(library.allSeries, \.searchKey, limit: 6))
         }.value
