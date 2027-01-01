@@ -11,18 +11,25 @@ cd "$(dirname "$0")/.."
 OUT="dist/appstore"
 MODE="${1:-}"
 
+# The App Store version has its own VLCKit, without cryptography besides the system's.
+[ -d Vendor/AppStore/VLCKit.xcframework ] || { echo "Run scripts/build-vlckit-appstore.sh first" >&2; exit 1; }
 [ -d Vendor/VLCKit.xcframework ] || scripts/fetch-vlckit.sh
+trap 'xcodegen generate --quiet' EXIT # back to the usual VLCKit
 xcodegen generate --quiet
+sed -i '' -e 's,Vendor/VLCKit\.xcframework,Vendor/AppStore/VLCKit.xcframework,g' -e 's,\$(PROJECT_DIR)/Vendor",$(PROJECT_DIR)/Vendor/AppStore",g' HLSStreamPlayer.xcodeproj/project.pbxproj
+grep -q "Vendor/AppStore/VLCKit.xcframework" HLSStreamPlayer.xcodeproj/project.pbxproj
 mkdir -p "$OUT"
-COMMON=(-project HLSStreamPlayer.xcodeproj -scheme HLSStreamPlayer -configuration AppStore -derivedDataPath .xcbuild
+COMMON=(-project HLSStreamPlayer.xcodeproj -scheme HLSStreamPlayer -configuration AppStore -derivedDataPath .xcbuild/appstore
   ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO)
 [ -z "${BUILD_NUMBER:-}" ] || COMMON+=(CURRENT_PROJECT_VERSION="$BUILD_NUMBER")
+check_crypto() { find "$1" -type f -perm +111 -not -name "*.sh" -print0 | xargs -0 scripts/check-crypto.py; }
 FILTER="error:|warning: .*HLSStreamPlayer/|(BUILD|ARCHIVE|EXPORT) (SUCCEEDED|FAILED)"
 
 if [ -z "$MODE" ]; then
   rm -rf "$OUT/HLSStreamPlayer.app"
   xcodebuild "${COMMON[@]}" CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= build | grep -E "$FILTER"
-  mv .xcbuild/Build/Products/AppStore/HLSStreamPlayer.app "$OUT/"
+  mv .xcbuild/appstore/Build/Products/AppStore/HLSStreamPlayer.app "$OUT/"
+  check_crypto "$OUT/HLSStreamPlayer.app"
   echo "Built $OUT/HLSStreamPlayer.app"
   exit
 fi
@@ -60,7 +67,7 @@ xcodebuild -exportArchive -archivePath "$OUT/HLSStreamPlayer.xcarchive" -exportP
 # Xcode's signature asks for the certificate's name. If that has accented letters, codesign writes them in another
 # Unicode form than the certificate, the signature never matches itself and App Store Connect rejects the upload
 # ("App sandbox not enabled", ITMS-90296). So everything is signed again with the team ID instead of the name.
-WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
+WORK=$(mktemp -d); trap 'rm -rf "$WORK"; xcodegen generate --quiet' EXIT
 pkgutil --expand-full "$OUT/package/"*.pkg "$WORK/pkg"
 APP=$(find "$WORK/pkg" -maxdepth 4 -name "HLSStreamPlayer.app" -print -quit)
 # The profile must list the certificate used here.
@@ -84,6 +91,7 @@ sign() {
 }
 for part in "$APP"/Contents/Frameworks/*.framework "$APP"/Contents/PlugIns/*.appex "$APP"; do sign "$part"; done
 codesign --verify --deep --strict --verbose=1 "$APP"
+check_crypto "$APP"
 productbuild --component "$APP" /Applications --sign "$PKG_CERT" "$OUT/HLSStreamPlayer.pkg"
 ls -lh "$OUT/HLSStreamPlayer.pkg"
 

@@ -1,13 +1,16 @@
 HLS Stream Player is open source under the MIT License:
 https://github.com/yavuzKomecoglu/hls-stream-player
 
-It plays video with VLCKit and libVLC, (c) VideoLAN and the VLC authors, used unmodified as a dynamic framework
+It plays video with VLCKit and libVLC, (c) VideoLAN and the VLC authors, used as a dynamic framework
 (HLSStreamPlayer.app/Contents/Frameworks/VLCKit.framework) under the GNU Lesser General Public License,
 version 2.1 or later. The license text follows.
 
 Source code of VLCKit:  https://code.videolan.org/videolan/VLCKit
 Source code of libVLC:  https://code.videolan.org/videolan/vlc
-The binary in use and the version it was built from: https://github.com/rursache/VLCKitSPM/releases/tag/v4.0.0a19
+The version from GitHub uses this binary, unmodified: https://github.com/rursache/VLCKitSPM/releases/tag/v4.0.0a19
+The version from the Mac App Store uses the same VLCKit, built with changes: it leaves out network protocols and ciphers
+and uses the encryption of macOS instead. The changes (January 2027) and the script that builds it:
+https://github.com/yavuzKomecoglu/hls-stream-player/tree/main/macos/vlckit-appstore
 You may replace the framework with your own build: build the app from the source code above.
 
 libVLC contains further open source libraries, among them FFmpeg (LGPL 2.1 or later), live555 (LGPL), libass (ISC),
