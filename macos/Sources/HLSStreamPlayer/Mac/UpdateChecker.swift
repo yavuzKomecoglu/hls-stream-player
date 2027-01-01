@@ -3,7 +3,7 @@ import Observation
 import StreamCore
 
 /// Looks for a newer release once a day (Settings › General, on by default) and shows it in the toolbar, in the
-/// About tab and once as a toast. Downloading is left to the user.
+/// About tab and once as a toast. Downloading is left to the user. The App Store updates its own version of the app.
 @MainActor
 @Observable
 final class UpdateChecker {
@@ -22,9 +22,10 @@ final class UpdateChecker {
     }
 
     /// The newer version, if one is known.
-    var available: String? { latest.flatMap { UpdateCheck.isNewer($0, than: Self.current) ? $0 : nil } }
+    var available: String? { AppInfo.isAppStore ? nil : latest.flatMap { UpdateCheck.isNewer($0, than: Self.current) ? $0 : nil } }
 
     func start() {
+        guard !AppInfo.isAppStore else { return }
         Task {
             while true {
                 let last = defaults.object(forKey: "update.checked") as? Date

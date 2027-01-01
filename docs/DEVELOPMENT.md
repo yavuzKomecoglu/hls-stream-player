@@ -239,6 +239,16 @@ TV=<TV-IP>:26101
 Then open `chrome://inspect` → *Configure…* → `localhost:9222` → **inspect**. Logs:
 `~/tizen-studio/tools/sdb -s $TV dlog -v time | grep -i -E "avplay|webapi"`.
 
+## Mac App Store version
+
+`macos/scripts/build-appstore.sh` builds the `AppStore` configuration from `macos/project.yml`: the same app in the App Sandbox
+(`HLSStreamPlayer-AppStore.entitlements`), compiled with `APPSTORE`. `AppInfo.isAppStore` leaves out the update check (the store
+updates the app) and the settings for the unreleased iPhone / Apple Watch apps. Picked M3U files are read again after a restart
+through bookmarks (`StreamCore/FileAccess.swift`). Listing texts, review notes and steps: [`macos/appstore/`](../macos/appstore/README.md).
+
+The sandboxed version keeps its data in its own container, so it starts empty for people who used the GitHub version; they move
+with Settings → Playlists → Back Up / Restore.
+
 ## Website
 
 `site/` is the website at <https://yavuzkomecoglu.github.io/hls-stream-player/>: a 3D living room (three.js) whose TV runs the real webOS app in an

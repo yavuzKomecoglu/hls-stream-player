@@ -3,6 +3,12 @@ import SwiftUI
 
 enum AppInfo {
     static let name = "HLS Stream Player"
+    /// The Mac App Store version: see the AppStore configuration in project.yml.
+    #if APPSTORE
+    static let isAppStore = true
+    #else
+    static let isAppStore = false
+    #endif
     static var aboutMessage: String { String(localized: "Bu uygulama, herkesin kendi HLS ve M3U yayın listelerini sade ve şık bir arayüzle izleyebilmesi için açık kaynak olarak geliştirilmiştir. İyi seyirler yo :)") }
     static var version: String {
         let info = Bundle.main.infoDictionary
@@ -38,7 +44,11 @@ struct AboutView: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 380)
                 .padding(.top, 4)
-            updateRow.padding(.top, 6)
+            if !AppInfo.isAppStore { updateRow.padding(.top, 6) }
+            Button("Açık Kaynak Lisansları") {
+                if let url = Bundle.main.url(forResource: "ThirdPartyLicenses", withExtension: "txt") { NSWorkspace.shared.open(url) }
+            }
+            .buttonStyle(.link)
         }
         .padding(30)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -164,6 +164,7 @@ struct AddPlaylistSheet: View {
 
         do {
             try await model.addSource(PlaylistSource(name: finalName, location: location, userAgent: ua.isEmpty ? nil : ua))
+            if case .file(let url) = location { FileAccess.remember(url) }
             dismiss()
         } catch {
             errorMessage = error.localizedDescription

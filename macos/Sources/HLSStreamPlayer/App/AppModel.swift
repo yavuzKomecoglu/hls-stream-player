@@ -117,6 +117,7 @@ final class AppModel {
         sources.removeAll { $0.id == source.id }
         store.saveSources(sources)
         store.removeAll(for: source.id)
+        if case .file(let url) = source.location { FileAccess.forget(url) }
         if selectedSourceID == source.id {
             library = nil
             selectedSourceID = sources.first?.id
