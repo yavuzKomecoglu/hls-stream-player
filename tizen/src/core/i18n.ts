@@ -127,6 +127,10 @@ export const EN: Record<string, Entry> = {
   "Playlist'ler": "Playlists",
   "Playlist Ekle": "Add Playlist",
   "Seçili": "Selected",
+  "Yeni sürümleri denetle": "Check for new versions",
+  "Günde bir kez GitHub'daki son sürüm numarasına bakar; kendiliğinden hiçbir şey indirmez.": "Looks up the latest version number on GitHub once a day; never downloads anything by itself.",
+  "Yeni sürüm: {0}. İndirmek için: {1}": "New version: {0}. Download it from {1}",
+  "Yeni sürüm çıktı: {0} (ayrıntılar Ayarlar'da)": "New version available: {0} (see Settings)",
   "Hakkında": "About",
   "Sürüm {0}": "Version {0}",
   "Bu uygulama, herkesin kendi HLS ve M3U yayın listelerini sade ve şık bir arayüzle izleyebilmesi için açık kaynak olarak geliştirilmiştir. İyi seyirler yo :)":

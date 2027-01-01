@@ -62,6 +62,7 @@
 "Deneme" = "Deneme";
 "Deneme sayısı" = "Deneme sayısı";
 "Denemeler arası bekleme" = "Denemeler arası bekleme";
+"Denetlenemedi. İnternet bağlantınızı kontrol edin." = "Denetlenemedi. İnternet bağlantınızı kontrol edin.";
 "Detaylar" = "Detaylar";
 "Devam Et (%@)" = "Devam Et (%@)";
 "Devam Et · %@" = "Devam Et · %@";
@@ -86,6 +87,7 @@
 "Eklenme tarihi" = "Eklenme tarihi";
 "Ekle…" = "Ekle…";
 "Ekran kilitlenince, kapak kapanınca ve uykuda duraklat" = "Ekran kilitlenince, kapak kapanınca ve uykuda duraklat";
+"En son sürümü kullanıyorsunuz." = "En son sürümü kullanıyorsunuz.";
 "En son yarım bıraktığınız film veya bölümü kaldığı yerden oynatır." = "En son yarım bıraktığınız film veya bölümü kaldığı yerden oynatır.";
 "Eşitleme başlatılamadı: %@" = "Eşitleme başlatılamadı: %@";
 "Eşitleme kodu" = "Eşitleme kodu";
@@ -113,6 +115,8 @@
 "Filmler" = "Filmler";
 "Filmler ve Bölümler" = "Filmler ve Bölümler";
 "Filmlerde ara  ⌘F" = "Filmlerde ara  ⌘F";
+"Güncellemeleri Denetle" = "Güncellemeleri Denetle";
+"Günde bir kez GitHub'daki son sürüm numarasına bakar; kendiliğinden hiçbir şey indirmez." = "Günde bir kez GitHub'daki son sürüm numarasına bakar; kendiliğinden hiçbir şey indirmez.";
 "Uygulama içi animasyonlar" = "Uygulama içi animasyonlar";
 "Sayfa geçişleri ve üzerine gelme efektleri. Sistem Ayarları › Erişilebilirlik'te “Hareketi azalt” açıksa animasyonlar zaten kapalıdır." = "Sayfa geçişleri ve üzerine gelme efektleri. Sistem Ayarları › Erişilebilirlik'te “Hareketi azalt” açıksa animasyonlar zaten kapalıdır.";
 "Genel" = "Genel";
@@ -254,6 +258,8 @@
 "Beyaz" = "Beyaz";
 "Koyu" = "Koyu";
 "Mavi" = "Mavi";
+"Yeni sürüm: %@" = "Yeni sürüm: %@";
+"Yeni sürümleri denetle" = "Yeni sürümleri denetle";
 "Yeşil" = "Yeşil";
 "Mor" = "Mor";
 "Kırmızı" = "Kırmızı";
@@ -350,6 +356,7 @@
 "Önceki kanal (↑)" = "Önceki kanal (↑)";
 "Öne Çıkanlar" = "Öne Çıkanlar";
 "Örn. Ev Listesi" = "Örn. Ev Listesi";
+"İndirme Sayfasını Aç" = "İndirme Sayfasını Aç";
 "İpucu: Sağlayıcınızın verdiği get.php?username=…&password=… linkini Sunucu alanına yapıştırabilirsiniz." = "İpucu: Sağlayıcınızın verdiği get.php?username=…&password=… linkini Sunucu alanına yapıştırabilirsiniz.";
 "İsteğe bağlı" = "İsteğe bağlı";
 "İzle" = "İzle";

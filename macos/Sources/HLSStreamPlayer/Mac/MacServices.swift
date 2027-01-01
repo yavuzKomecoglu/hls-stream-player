@@ -27,6 +27,8 @@ final class MacServices {
     @ObservationIgnored private(set) lazy var remoteServer = RemoteServer(services: self)
     @ObservationIgnored private(set) lazy var seriesWatcher = SeriesWatcher(services: self)
 
+    @ObservationIgnored private(set) lazy var updates = UpdateChecker(services: self)
+
     /// Captured from the first SwiftUI view that appears (windows can only be opened through it).
     @ObservationIgnored var openWindowAction: OpenWindowAction?
     @ObservationIgnored private var started = false
@@ -54,6 +56,7 @@ final class MacServices {
         widgets.start()
         handoff.start()
         seriesWatcher.start()
+        updates.start()
         applyHotKeySetting()
         applyRemoteSetting()
         observeSettings()

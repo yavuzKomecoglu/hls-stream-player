@@ -138,6 +138,14 @@ struct ContentView: View {
             if (section ?? .home).hasCategoryBrowser {
                 ToolbarItem(placement: .navigation) { CategoryRailToggle() }
             }
+            if let version = MacServices.shared.updates.available {
+                ToolbarItem {
+                    Button { MacServices.shared.updates.openDownloadPage() } label: {
+                        Label("Yeni sürüm: \(version)", systemImage: "arrow.down.circle.fill")
+                    }
+                    .help("Yeni sürüm: \(version)")
+                }
+            }
             switch section ?? .home {
             case .live: ToolbarItem { sortMenu(\.liveSort, ContentSort.liveOptions) }
             case .movies: ToolbarItem { sortMenu(\.movieSort, ContentSort.vodOptions) }

@@ -24,6 +24,8 @@ enum AppInfo {
 
 /// "Hakkında" tab of the Settings window.
 struct AboutView: View {
+    private let updates = MacServices.shared.updates
+
     var body: some View {
         VStack(spacing: 14) {
             Image(nsImage: NSApp.applicationIconImage)
@@ -36,8 +38,24 @@ struct AboutView: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 380)
                 .padding(.top, 4)
+            updateRow.padding(.top, 6)
         }
         .padding(30)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    @ViewBuilder private var updateRow: some View {
+        if let version = updates.available {
+            Text("Yeni sürüm: \(version)").font(.headline)
+            Button("İndirme Sayfasını Aç") { updates.openDownloadPage() }.buttonStyle(.borderedProminent)
+        } else {
+            Button("Güncellemeleri Denetle") { Task { await updates.check() } }.disabled(updates.status == .checking)
+            switch updates.status {
+            case .idle: EmptyView()
+            case .checking: ProgressView().controlSize(.small)
+            case .upToDate: Text("En son sürümü kullanıyorsunuz.").font(.caption).foregroundStyle(.secondary)
+            case .failed: Text("Denetlenemedi. İnternet bağlantınızı kontrol edin.").font(.caption).foregroundStyle(.secondary)
+            }
+        }
     }
 }
