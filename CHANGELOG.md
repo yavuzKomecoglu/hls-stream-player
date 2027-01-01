@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.4.0] — TV guide, Mac ↔ TV transfer and more
 
 ### macOS · LG webOS TV · Samsung Tizen TV
 
