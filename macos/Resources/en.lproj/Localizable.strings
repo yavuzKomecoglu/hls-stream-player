@@ -64,6 +64,7 @@
 "Deneme" = "Trial";
 "Deneme sayısı" = "Number of attempts";
 "Denemeler arası bekleme" = "Delay between attempts";
+"Denetlenemedi. İnternet bağlantınızı kontrol edin." = "Couldn't check. Check your internet connection.";
 "Detaylar" = "Details";
 "Devam Et (%@)" = "Resume (%@)";
 "Devam Et · %@" = "Resume · %@";
@@ -89,6 +90,7 @@
 "Eklenme tarihi" = "Date added";
 "Ekle…" = "Add…";
 "Ekran kilitlenince, kapak kapanınca ve uykuda duraklat" = "Pause when the screen locks, the lid closes or the Mac sleeps";
+"En son sürümü kullanıyorsunuz." = "You have the latest version.";
 "En son yarım bıraktığınız film veya bölümü kaldığı yerden oynatır." = "Resumes the movie or episode you most recently left unfinished.";
 "Eşitleme başlatılamadı: %@" = "Couldn’t start sync: %@";
 "Eşitleme kodu" = "Sync code";
@@ -116,6 +118,8 @@
 "Filmler" = "Movies";
 "Filmler ve Bölümler" = "Movies and Episodes";
 "Filmlerde ara  ⌘F" = "Search movies  ⌘F";
+"Güncellemeleri Denetle" = "Check for Updates";
+"Günde bir kez GitHub'daki son sürüm numarasına bakar; kendiliğinden hiçbir şey indirmez." = "Looks up the latest version number on GitHub once a day; never downloads anything by itself.";
 "M3U dosyasını veya adresini buraya bırakın" = "Drop an M3U file or link here";
 "Playlist'ler, favoriler, geçmiş ve kaldığınız yerler" = "Playlists, favorites, history and resume positions";
 "Uygulama içi animasyonlar" = "In-app animations";
@@ -266,6 +270,8 @@
 "Yedekle…" = "Back Up…";
 "Yedekteki playlist'ler, favoriler ve kaldığınız yerler mevcut olanlara eklenir; hiçbir şey silinmez." = "The playlists, favorites and resume positions in the backup are added to yours; nothing is deleted.";
 "Yedekten Yükle…" = "Restore…";
+"Yeni sürüm: %@" = "New version: %@";
+"Yeni sürümleri denetle" = "Check for new versions";
 "Yeşil" = "Green";
 "Mor" = "Purple";
 "Kırmızı" = "Red";
@@ -362,6 +368,7 @@
 "Önceki kanal (↑)" = "Previous channel (↑)";
 "Öne Çıkanlar" = "Featured";
 "Örn. Ev Listesi" = "e.g. Home List";
+"İndirme Sayfasını Aç" = "Open Download Page";
 "İpucu: Sağlayıcınızın verdiği get.php?username=…&password=… linkini Sunucu alanına yapıştırabilirsiniz." = "Tip: You can paste the get.php?username=…&password=… link from your provider into the Server field.";
 "İsteğe bağlı" = "Optional";
 "İzle" = "Watch";

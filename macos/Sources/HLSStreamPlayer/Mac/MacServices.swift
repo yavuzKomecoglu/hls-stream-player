@@ -29,6 +29,7 @@ final class MacServices {
 
     /// A playlist file or link dropped on the window or opened from Finder; the "Add Playlist" sheet picks it up.
     var offeredPlaylist: URL?
+    @ObservationIgnored private(set) lazy var updates = UpdateChecker(services: self)
 
     /// Captured from the first SwiftUI view that appears (windows can only be opened through it).
     @ObservationIgnored var openWindowAction: OpenWindowAction?
@@ -57,6 +58,7 @@ final class MacServices {
         widgets.start()
         handoff.start()
         seriesWatcher.start()
+        updates.start()
         applyHotKeySetting()
         applyRemoteSetting()
         observeSettings()

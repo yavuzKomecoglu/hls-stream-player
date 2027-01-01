@@ -99,6 +99,11 @@ The ad-hoc signed release build runs everything else.
 - Samsung's on-screen keyboard: **Done** moves to the next field, **Return** closes it.
 - Playlists, favorites and settings **survive app updates** (Tizen keeps app storage until uninstall).
 
+## Updates
+
+On every platform the app says when a newer release is on GitHub and where to get it; it never downloads or installs
+anything by itself. *Settings → Check for new versions* switches the daily check off.
+
 ## Languages
 
 English and Turkish on every platform. The apps follow the system (macOS) or TV (webOS, Tizen) language — Turkish
@@ -108,4 +113,5 @@ systems get Turkish, everything else English — and the language can be changed
 
 No account, no telemetry, no analytics, no ads, no backend. Playlists, favorites and history are stored only on
 your device (`~/Library/Application Support/HLS Stream Player` on macOS, app storage on the TVs). Network requests
-go only to the playlist / stream / artwork URLs you add.
+go only to the playlist / stream / artwork URLs you add, and once a day to GitHub for the number of the latest release
+(nothing about you is sent; switch it off in Settings).

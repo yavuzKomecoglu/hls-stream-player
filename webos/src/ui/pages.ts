@@ -3,6 +3,7 @@ import type { PlaylistSource } from "../core/store.ts";
 import { getPref, setPref } from "../core/store.ts";
 import { LIVE_SORTS, SORT_TITLES, sortItems, sortSeries, VOD_SORTS, type ContentSort } from "../core/sorting.ts";
 import { search } from "../core/search.ts";
+import { knownUpdate, RELEASES_PAGE, setUpdateCheck, updateCheckOn } from "../core/update.ts";
 import { parseCredentials } from "../core/xtream.ts";
 import { episodeCode } from "../core/progress.ts";
 import { DEFAULT_PLAYBACK, DELAY_CHOICES, ENGINE_HELP, ENGINE_NAMES, FREEZE_CHOICES, loadPlayback, NEXT_CHOICES, NEXT_COLOR_NAMES, NEXT_COLORS, RETRY_CHOICES, savePlayback, type PlaybackSettings } from "../core/playback.ts";
@@ -72,13 +73,13 @@ export function focusFirst(container: ParentNode): void {
 }
 
 let toastTimer = 0;
-export function toast(text: string): void {
+export function toast(text: string, ms = 1800): void {
   let el = document.getElementById("toast");
   if (!el) { el = h("div", { id: "toast" }); document.body.appendChild(el); }
   el.textContent = text;
   el.className = "show";
   clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => (el!.className = ""), 1800);
+  toastTimer = window.setTimeout(() => (el!.className = ""), ms);
 }
 
 // Components --------------------------------------------------------------------------------
@@ -801,6 +802,7 @@ function settingsPage(page: HTMLElement): void {
   page.appendChild(playbackSetting());
   page.appendChild(motionSetting());
   page.appendChild(languageSetting());
+  page.appendChild(updateSetting());
   page.appendChild(h("div", { class: "about", "data-reveal": true },
     h("h2", null, t("Hakkında")),
     h("div", { class: "about-card focusable" },
@@ -884,6 +886,28 @@ function motionSetting(): HTMLElement {
     h("h2", null, t("Animasyonlar")),
     h("p", { class: "muted" }, t("Ekranlar ve menüler arasındaki geçiş efektleri. TV yavaş kalıyorsa kapatın.")),
     h("div", { class: "chips", "data-row": true }, chips));
+}
+
+/** Settings section: whether to look for new releases, and the newer one when there is one. */
+function updateSetting(): HTMLElement {
+  const text = h("p", { class: "muted" });
+  const describeUpdate = () => {
+    const version = knownUpdate(APP_VERSION);
+    text.textContent = version ? t("Yeni sürüm: {0}. İndirmek için: {1}", version, RELEASES_PAGE)
+      : t("Günde bir kez GitHub'daki son sürüm numarasına bakar; kendiliğinden hiçbir şey indirmez.");
+  };
+  describeUpdate();
+  const chips = [true, false].map((on) => {
+    const chip = h("div", { class: `chip focusable ${on === updateCheckOn() ? "selected" : ""}` }, on ? t("Açık") : t("Kapalı"));
+    chip.addEventListener("click", () => {
+      setUpdateCheck(on);
+      chips.forEach((c) => c.classList.toggle("selected", c === chip));
+      describeUpdate();
+    });
+    return chip;
+  });
+  return h("div", { class: "language-setting", "data-reveal": true },
+    h("h2", null, t("Yeni sürümleri denetle")), text, h("div", { class: "chips", "data-row": true }, chips));
 }
 
 /** Language names are shown in their own language; "System" follows the TV's UI language. */
