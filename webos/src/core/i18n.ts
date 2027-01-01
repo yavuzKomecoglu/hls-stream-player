@@ -165,6 +165,7 @@ export const EN: Record<string, Entry> = {
   "http://sunucu.com:8080": "http://server.com:8080",
   "Kullanıcı adı": "Username",
   "Şifre": "Password",
+  "İsteğe bağlı; sağlayıcınız istiyorsa": "Optional; if your provider requires it",
   "M3U adresi": "M3U URL",
   "http://sunucu:8080/get.php?username=…&type=m3u_plus": "http://server:8080/get.php?username=…&type=m3u_plus",
   "İpucu: Sağlayıcınızın verdiği get.php?username=…&password=… linkini Sunucu alanına yapıştırırsanız bilgiler otomatik dolar.":

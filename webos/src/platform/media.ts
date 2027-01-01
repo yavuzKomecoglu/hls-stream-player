@@ -32,7 +32,8 @@ export interface MediaEngine {
   /** True when the picture is on the video plane behind the page (page must be transparent). */
   readonly native: boolean;
   on: MediaEvents;
-  load(url: string, startAt?: number): void;
+  /** `userAgent` is used only where `SENDS_USER_AGENT` says so. */
+  load(url: string, startAt?: number, userAgent?: string): void;
   play(): void;
   pause(): void;
   seek(seconds: number): void;
@@ -55,6 +56,9 @@ export interface MediaEngine {
 
 const noop = () => { /* replaced by the player */ };
 const noEvents = (): MediaEvents => ({ playing: noop, waiting: noop, time: noop, meta: noop, error: noop, ended: noop });
+
+/** webOS has no documented way to set request headers for its player, so the option is not offered. */
+export const SENDS_USER_AGENT = false;
 
 /** HLS playlists (.m3u8, or output=m3u8 / ts→m3u8 style URLs). */
 export const isHlsUrl = (url: string): boolean => /m3u8/i.test(url);

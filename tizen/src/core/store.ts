@@ -7,6 +7,8 @@ export interface PlaylistSource {
   id: string;
   name: string;
   location: Location;
+  /** Sent with the streams where the TV's player can (see `SENDS_USER_AGENT` in platform/media.ts). */
+  userAgent?: string;
   lastUpdated?: number;
   account?: XtreamAccount;
 }
