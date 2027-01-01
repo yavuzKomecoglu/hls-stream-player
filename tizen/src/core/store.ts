@@ -1,4 +1,5 @@
 import type { PlaylistItem } from "./models.ts";
+import type { GuideData } from "./xmltv.ts";
 import type { XtreamAccount, XtreamCatalog, XtreamCredentials } from "./xtream.ts";
 
 export type Location = { kind: "remote"; url: string } | { kind: "xtream"; credentials: XtreamCredentials };
@@ -7,6 +8,10 @@ export interface PlaylistSource {
   id: string;
   name: string;
   location: Location;
+  /** XMLTV guide entered by hand; otherwise the list's or the panel's own guide is used. */
+  epgUrl?: string;
+  /** Hours added to the guide's times. */
+  epgShift?: number;
   lastUpdated?: number;
   account?: XtreamAccount;
 }
@@ -115,6 +120,17 @@ function db(): Promise<IDBDatabase> {
   });
 }
 
+/** The guide is kept next to the playlist it belongs to. */
+export interface CachedGuide { url: string; at: number; data: GuideData }
+const guideKey = (id: string) => `guide:${id}`;
+
+export async function loadGuide(id: string): Promise<CachedGuide | null> {
+  return (await run<CachedGuide | undefined>("readonly", (payloads) => payloads.get(guideKey(id)))) ?? null;
+}
+export async function saveGuide(id: string, guide: CachedGuide): Promise<void> {
+  await run("readwrite", (payloads) => payloads.put(guide, guideKey(id)));
+}
+
 /** Runs one request in its own transaction and settles when the transaction does. */
 async function run<T>(mode: IDBTransactionMode, request: (payloads: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   const d = await db();
@@ -148,4 +164,5 @@ export async function savePayload(id: string, payload: Payload): Promise<void> {
 export async function deletePayload(id: string): Promise<void> {
   ls()?.removeItem(`hsp.state.${id}`);
   try { await run("readwrite", (payloads) => payloads.delete(id)); } catch { /* only a leftover cache entry */ }
+  try { await run("readwrite", (payloads) => payloads.delete(guideKey(id))); } catch { /* same */ }
 }

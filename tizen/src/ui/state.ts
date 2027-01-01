@@ -109,6 +109,12 @@ export class AppState {
     store.saveSources(this.sources);
   }
 
+  updateSource(id: string, change: Partial<PlaylistSource>): void {
+    this.sources = this.sources.map((s) => (s.id === id ? { ...s, ...change } : s));
+    store.saveSources(this.sources);
+    this.emit();
+  }
+
   removeSource(source: PlaylistSource): void {
     this.sources = this.sources.filter((s) => s.id !== source.id);
     store.saveSources(this.sources);

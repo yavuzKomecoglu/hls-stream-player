@@ -14,6 +14,8 @@
 "%lld. kanal yok" = "No channel %lld";
 "%lld. kanal yok." = "There is no channel %lld.";
 "10 sn geri (←)" = "Back 10 s (←)";
+"2 saat geri" = "2 h back";
+"2 saat ileri" = "2 h ahead";
 "2 veya 4 kanalı aynı anda izleyin · ⇧⌘M" = "Watch 2 or 4 channels at once · ⇧⌘M";
 "30 sn ileri (→)" = "Forward 30 s (→)";
 "Ad" = "Name";
@@ -24,6 +26,7 @@
 "Ana Sayfa" = "Home";
 "Ara" = "Search";
 "Arama kapsamı" = "Search scope";
+"Ayarlar › Playlist'ler › Rehber… ile bir XMLTV adresi ekleyebilirsiniz." = "You can add an XMLTV address in Settings › Playlists › Guide….";
 "Ayarlar…" = "Settings…";
 "Aynı Wi-Fi ağındaki iPhone'dan ve ona bağlı Apple Watch'tan bu Mac'teki oynatıcıyı yönetin: duraklat, kanal değiştir, ses, uyku zamanlayıcısı, favori kanalı aç. iPhone'da: Ayarlar › Mac Kumandası." = "Control the player on this Mac from an iPhone on the same Wi-Fi network and its paired Apple Watch: pause, change channels, volume, sleep timer, open a favorite channel. On iPhone: Settings › Mac Remote.";
 "Aç" = "Open";
@@ -38,11 +41,15 @@
 "Baştan Başla" = "Start Over";
 "Bildirimler açık" = "Notifications on";
 "Bildirimler sessiz" = "Notifications silenced";
+"Bilgi yok" = "No information";
 "Birden fazla kanalı aynı anda izlemek için Çoklu İzleme penceresini açar." = "Opens the Multiview window to watch several channels at once.";
 "Bitince" = "At end";
 "Bitiş: %@" = "Expires: %@";
+"Boş bırakırsanız listede yazan rehber kullanılır." = "Leave empty to use the guide named in the playlist.";
+"Boş bırakırsanız panelin kendi rehberi kullanılır." = "Leave empty to use the panel's own guide.";
 "Bu bölüm bitince" = "When this episode ends";
 "Bu içerik açılamadı." = "This content couldn’t be opened.";
+"Bu listede rehber yok" = "This playlist has no guide";
 "Bu odak açıkken HLS Stream Player'ın hangi bölümle açılacağını ve çentik bildirimlerini ayarlar." = "Sets which section HLS Stream Player opens with and the notch notifications while this Focus is on.";
 "Bu playlist'te dizi bulunmuyor." = "This playlist has no series.";
 "Bu playlist'te film bulunmuyor." = "This playlist has no movies.";
@@ -113,6 +120,15 @@
 "Filmler" = "Movies";
 "Filmler ve Bölümler" = "Movies and Episodes";
 "Filmlerde ara  ⌘F" = "Search movies  ⌘F";
+"Programlar yanlış saatte görünüyorsa 30 dakikalık adımlarla düzeltin." = "If programmes appear at the wrong time, correct them in steps of 30 minutes.";
+"Rehber adresi (XMLTV)" = "Guide address (XMLTV)";
+"Rehber alınamadı" = "Couldn't load the guide";
+"Rehber…" = "Guide…";
+"Saat kaydırma: %@ saat" = "Time shift: %@ h";
+"Saat kaydırma: yok" = "Time shift: none";
+"TV Rehberi · %@" = "TV Guide · %@";
+"TV Rehberi" = "TV Guide";
+"Tüm Kanallar" = "All Channels";
 "Uygulama içi animasyonlar" = "In-app animations";
 "Sayfa geçişleri ve üzerine gelme efektleri. Sistem Ayarları › Erişilebilirlik'te “Hareketi azalt” açıksa animasyonlar zaten kapalıdır." = "Page transitions and hover effects. Animations are already off when “Reduce motion” is on in System Settings › Accessibility.";
 "Genel" = "General";
@@ -360,6 +376,7 @@
 "İçerikte Ara" = "Search Content";
 "Şifre" = "Password";
 "Şimdi Yeniden Başlat" = "Restart Now";
+"Şimdi" = "Now";
 "Şu an" = "Now";
 "Şu an bir şey oynatılmıyor" = "Nothing is playing right now";
 "“%@” içinde" = "In “%@”";

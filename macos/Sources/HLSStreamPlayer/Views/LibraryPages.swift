@@ -45,13 +45,31 @@ struct ChannelButton: View {
     @Environment(\.play) private var play
     let item: PlaylistItem
     let queue: ArraySlice<PlaylistItem>
+    @State private var epg: EPGNowNext?
 
     var body: some View {
         Button { play(item, in: Array(queue)) } label: {
-            ChannelCard(item: item, isPlaying: player.current?.id == item.id, isFavorite: model.isFavorite(item))
+            ChannelCard(item: item, isPlaying: player.current?.id == item.id, isFavorite: model.isFavorite(item),
+                        programme: epg?.now, hasGuide: model.guide.isAvailable)
         }
         .buttonStyle(.plain)
+        .nowNext(of: item, model: model, $epg)
         .contextMenu { ItemContextMenu(item: item, queue: queue) }
+    }
+}
+
+extension View {
+    /// Keeps `value` at the channel's current and next programme while the view is on screen.
+    func nowNext(of item: PlaylistItem, model: AppModel, _ value: Binding<EPGNowNext?>) -> some View {
+        task(id: "\(item.id)|\(model.guide.revision)") {
+            guard item.type == .live, model.guide.isAvailable else { return }
+            while !Task.isCancelled {
+                let info = await model.nowNext(for: item)
+                if Task.isCancelled { return }
+                value.wrappedValue = info
+                try? await Task.sleep(for: .seconds(60))
+            }
+        }
     }
 }
 

@@ -63,6 +63,8 @@ struct HLSStreamPlayerApp: App {
                     .keyboardShortcut("k", modifiers: .command)
                 Button("Çoklu İzleme") { services.showMultiview() }
                     .keyboardShortcut("m", modifiers: [.command, .shift])
+                Button("TV Rehberi") { services.showGuide() }
+                    .keyboardShortcut("g", modifiers: .command)
                 Button("İzlemeye Devam Et") { services.resumeLatest() }
                     .keyboardShortcut("l", modifiers: [.command, .shift])
                     .disabled(model.continueWatching.isEmpty)

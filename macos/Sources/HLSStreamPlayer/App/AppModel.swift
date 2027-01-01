@@ -3,7 +3,7 @@ import StreamCore
 import Observation
 
 enum LibrarySection: String, Hashable, CaseIterable, Identifiable {
-    case home, live, movies, series, favorites, history
+    case home, live, guide, movies, series, favorites, history
 
     var id: String { rawValue }
 
@@ -11,6 +11,7 @@ enum LibrarySection: String, Hashable, CaseIterable, Identifiable {
         switch self {
         case .home: String(localized: "Ana Sayfa")
         case .live: String(localized: "Canlı TV")
+        case .guide: String(localized: "TV Rehberi")
         case .movies: String(localized: "Filmler")
         case .series: String(localized: "Diziler")
         case .favorites: String(localized: "Favoriler")
@@ -22,6 +23,7 @@ enum LibrarySection: String, Hashable, CaseIterable, Identifiable {
         switch self {
         case .home: "house"
         case .live: "dot.radiowaves.left.and.right"
+        case .guide: "calendar.day.timeline.left"
         case .movies: "film"
         case .series: "tv"
         case .favorites: "star"
@@ -41,9 +43,9 @@ final class AppModel {
 
     #if DEBUG
     /// `HSP_DATA_DIR` keeps test runs (mock panels) away from the real playlists.
-    private let store = Store(root: ProcessInfo.processInfo.environment["HSP_DATA_DIR"].map { URL(fileURLWithPath: $0) })
+    let store = Store(root: ProcessInfo.processInfo.environment["HSP_DATA_DIR"].map { URL(fileURLWithPath: $0) })
     #else
-    private let store = Store()
+    let store = Store()
     #endif
 
     private(set) var sources: [PlaylistSource] = []
@@ -321,20 +323,18 @@ final class AppModel {
 
     // MARK: EPG
 
-    @ObservationIgnored private var epgCache: [String: (Date, [EPGProgramme])] = [:]
+    @ObservationIgnored private(set) lazy var guide = GuideStore(model: self)
 
-    /// Now / next programme of a live channel (Xtream accounts only), cached for 10 minutes.
+    /// Now / next programme of a live channel; nil when the playlist has no guide.
     func nowNext(for item: PlaylistItem) async -> EPGNowNext? {
-        guard item.type == .live, case .xtream(let credentials) = selectedSource?.location,
-              let streamID = XtreamClient.streamID(from: item.url) else { return nil }
-        if let (fetched, list) = epgCache[streamID], Date().timeIntervalSince(fetched) < 600,
-           list.last.map({ $0.end > Date() }) ?? true {
-            return XtreamClient.nowNext(list)
-        }
-        let client = XtreamClient(credentials: credentials, userAgent: selectedSource?.userAgent)
-        guard let list = try? await client.fetchShortEPG(streamID: streamID) else { return nil }
-        epgCache[streamID] = (Date(), list)
-        return XtreamClient.nowNext(list)
+        await guide.programmes(for: item, limit: 4).map { XtreamClient.nowNext($0) }
+    }
+
+    func setGuide(_ url: URL?, shift: Double, for source: PlaylistSource) {
+        guard let index = sources.firstIndex(where: { $0.id == source.id }) else { return }
+        sources[index].epgURL = url
+        sources[index].epgShift = shift == 0 ? nil : shift
+        store.saveSources(sources)
     }
 
     /// Simultaneous streams the selected Xtream account allows (nil when unknown).
