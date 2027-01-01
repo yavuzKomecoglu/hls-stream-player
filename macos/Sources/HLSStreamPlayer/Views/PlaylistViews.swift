@@ -78,11 +78,34 @@ struct AddPlaylistSheet: View {
         }
         .padding(24)
         .frame(width: 520)
+        .onChange(of: MacServices.shared.offeredPlaylist, initial: true) { _, url in if let url { fill(from: url) } }
         .fileImporter(isPresented: $showFileImporter, allowedContentTypes: [UTType(filenameExtension: "m3u") ?? .data, UTType(filenameExtension: "m3u8") ?? .data, .plainText, .data]) { result in
             if case .success(let url) = result {
                 fileURL = url
                 if name.isEmpty { name = url.deletingPathExtension().lastPathComponent }
             }
+        }
+    }
+
+    /// Takes over a playlist that was dropped on the window or opened from Finder.
+    private func fill(from url: URL) {
+        MacServices.shared.offeredPlaylist = nil
+        guard !isLoading else { return }
+        errorMessage = nil
+        if url.isFileURL {
+            kind = .file
+            fileURL = url
+            name = url.deletingPathExtension().lastPathComponent
+        } else if let credentials = XtreamCredentials.parse(server: url.absoluteString) {
+            kind = .xtream
+            server = credentials.server.absoluteString
+            username = credentials.username
+            password = credentials.password
+            name = credentials.server.host() ?? ""
+        } else {
+            kind = .url
+            urlText = url.absoluteString
+            name = url.host() ?? ""
         }
     }
 

@@ -274,7 +274,7 @@ Choose **Add Playlist**, give it a name and pick a type:
 | Type | What to enter |
 | --- | --- |
 | **M3U URL** | The playlist address, e.g. `https://example.com/list.m3u`. Optional User-Agent (macOS, Samsung). |
-| **M3U File** (macOS) | Choose a `.m3u` / `.m3u8` file on your Mac. |
+| **M3U File** (macOS) | Choose a `.m3u` / `.m3u8` file on your Mac, drop it on the window, or use *Open With* in Finder. |
 | **Xtream Codes** | Server (`http://host:port`), username and password. You can also paste a full `get.php?username=…&password=…` link into *Server* — the fields fill in automatically. |
 
 Want to try the app first? Add the [demo playlist](../demo/README.md):
