@@ -10,6 +10,7 @@
 "%@ noktasından devam" = "Resume at %@";
 "%@%lld sn · %@" = "%@%lld s · %@";
 "%lld dk" = "%lld min";
+"%lld playlist TV'ye gönderildi." = "%lld playlists sent to the TV.";
 "%lld sn" = "%lld s";
 "%lld. kanal yok" = "No channel %lld";
 "%lld. kanal yok." = "There is no channel %lld.";
@@ -19,6 +20,7 @@
 "Ad" = "Name";
 "Adada bildirim balonları" = "Notification bubbles on the island";
 "AirPlay ile Apple TV'ye veya TV'ye gönder" = "Send to Apple TV or a TV with AirPlay";
+"Aktarımı Başlat" = "Start Transfer";
 "Altyazı" = "Subtitles";
 "Altyazı Dosyası Ekle…" = "Add Subtitle File…";
 "Ana Sayfa" = "Home";
@@ -113,6 +115,14 @@
 "Filmler" = "Movies";
 "Filmler ve Bölümler" = "Movies and Episodes";
 "Filmlerde ara  ⌘F" = "Search movies  ⌘F";
+"Kod" = "Code";
+"Mac bir ağa bağlı değil." = "The Mac is not connected to a network.";
+"Mac'in adresi" = "Mac's address";
+"Playlist'lerinizi, favorilerinizi ve izleme geçmişinizi aynı ağdaki LG veya Samsung TV'nize aktarın; TV'de uzun adresler yazmanız gerekmez. TV'de: Ayarlar › Mac ile Aktar." = "Transfer your playlists, favorites and watch history to an LG or Samsung TV on the same network, without typing long addresses on the TV. On the TV: Settings › Transfer with Mac.";
+"TV bekleniyor… Aktarım bu kodla şifrelenir." = "Waiting for the TV… The transfer is encrypted with this code.";
+"TV ile Aktarım" = "Transfer with a TV";
+"TV" = "TV";
+"TV'den alındı — %@" = "Received from the TV — %@";
 "Uygulama içi animasyonlar" = "In-app animations";
 "Sayfa geçişleri ve üzerine gelme efektleri. Sistem Ayarları › Erişilebilirlik'te “Hareketi azalt” açıksa animasyonlar zaten kapalıdır." = "Page transitions and hover effects. Animations are already off when “Reduce motion” is on in System Settings › Accessibility.";
 "Genel" = "General";
@@ -339,6 +349,7 @@
 "Çentik bildirimlerini sessize al" = "Silence notch notifications";
 "Çentik ve menü çubuğu" = "Notch and menu bar";
 "Çok fazla hatalı kod denemesi — kumanda 5 dakika kapalı." = "Too many wrong code attempts — the remote is off for 5 minutes.";
+"Çok fazla hatalı kod girildi. Yeni bir kodla yeniden başlatın." = "Too many wrong codes. Start again with a new code.";
 "Çoklu İzleme" = "Multiview";
 "Çoklu İzlemeye Ekle" = "Add to Multiview";
 "Çoklu İzlemeyi Aç" = "Open Multiview";

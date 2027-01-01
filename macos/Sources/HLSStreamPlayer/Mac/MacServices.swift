@@ -23,6 +23,7 @@ final class MacServices {
     @ObservationIgnored private(set) lazy var spotlight = SpotlightIndexer(services: self)
     @ObservationIgnored private(set) lazy var widgets = WidgetPublisher(services: self)
     @ObservationIgnored private(set) lazy var handoff = HandoffPublisher(player: player)
+    @ObservationIgnored private(set) lazy var tvTransfer = TVTransferController(services: self)
     @ObservationIgnored private(set) lazy var syncServer = LocalSyncServer(services: self)
     @ObservationIgnored private(set) lazy var remoteServer = RemoteServer(services: self)
     @ObservationIgnored private(set) lazy var seriesWatcher = SeriesWatcher(services: self)

@@ -18,6 +18,7 @@ share the same design language, playlist engine and library logic; each adds wha
 | `#EXTINF` attributes (`tvg-id`, `tvg-name`, `tvg-logo`, `group-title`), `#EXTGRP` | ✅ | ✅ | ✅ |
 | Per-stream headers: `#EXTVLCOPT` user-agent / referrer and Kodi-style `url\|User-Agent=…&Referer=…` | ✅ | — | — |
 | Fast, chunked parsing of very large playlists (tens of thousands of entries) with an on-device cache | ✅ | ✅ | ✅ |
+| **Transfer** playlists, favorites and watch history between the Mac and a TV on the same network (encrypted, with a 6-digit code) | ✅ | ✅ | ✅ |
 | Manual refresh, automatic refresh when the cache is older than a day | ✅ | ✅ | ✅ |
 
 ## Library
@@ -106,4 +107,4 @@ systems get Turkish, everything else English — and the language can be changed
 
 No account, no telemetry, no analytics, no ads, no backend. Playlists, favorites and history are stored only on
 your device (`~/Library/Application Support/HLS Stream Player` on macOS, app storage on the TVs). Network requests
-go only to the playlist / stream / artwork URLs you add.
+go only to the playlist / stream / artwork URLs you add. A Mac ↔ TV transfer goes directly between the two devices.
