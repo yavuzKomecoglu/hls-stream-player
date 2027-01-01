@@ -230,7 +230,7 @@ public enum PlaylistLoader {
     public static func fetch(_ source: PlaylistSource) async throws -> SourcePayload {
         switch source.location {
         case .file(let url):
-            return .m3u(try Data(contentsOf: url))
+            return .m3u(try FileAccess.read(url))
         case .remote(let url):
             var request = URLRequest(url: url, timeoutInterval: 120)
             request.setValue(source.userAgent ?? defaultUserAgent, forHTTPHeaderField: "User-Agent")

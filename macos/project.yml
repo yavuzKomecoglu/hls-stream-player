@@ -10,7 +10,17 @@ options:
   # Turkish is the source language (string keys in code are Turkish); en.lproj holds the English translations.
   # Info.plist sets CFBundleDevelopmentRegion=en so systems in any other language fall back to English.
   developmentLanguage: tr
+# AppStore is Release for the Mac App Store (scripts/build-appstore.sh): sandboxed, without the update check and
+# without the settings for the iPhone / Apple Watch apps, which are not out yet.
+configs:
+  Debug: debug
+  Release: release
+  AppStore: release
 settings:
+  configs:
+    AppStore:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: APPSTORE
+      DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
   base:
     SWIFT_VERSION: "5.0"
     MACOSX_DEPLOYMENT_TARGET: "14.0"
@@ -44,6 +54,8 @@ targets:
       - path: Sources/HLSStreamPlayer
       - path: Resources/AppIcon.icns
         buildPhase: resources
+      - path: Resources/ThirdPartyLicenses.txt
+        buildPhase: resources
       # Localizable.strings / .stringsdict, InfoPlist.strings, AppShortcuts.strings (Turkish + English).
       - path: Resources
         includes: ["*.lproj/**"]
@@ -64,6 +76,9 @@ targets:
         CODE_SIGN_ENTITLEMENTS: Resources/Entitlements/HLSStreamPlayer.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: ""
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
+      configs:
+        AppStore:
+          CODE_SIGN_ENTITLEMENTS: Resources/Entitlements/HLSStreamPlayer-AppStore.entitlements
 
   HLSStreamPlayerWidgets:
     type: app-extension

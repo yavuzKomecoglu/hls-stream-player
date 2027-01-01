@@ -1,0 +1,19 @@
+# Publishing on the Mac App Store
+
+[`listing.md`](listing.md) has the texts and the notes for App Review, [`screenshots/`](screenshots) the pictures (2560 × 1600, made by
+`scripts/render-appstore.sh`).
+
+1. **Package.** `DEVELOPMENT_TEAM=<team id> macos/scripts/build-appstore.sh --package`. Xcode must be signed in to the team
+   (Settings → Accounts). It registers the App IDs `com.hlsstreamplayer.mac` and `.widgets` and creates certificates.
+2. **App record.** [App Store Connect](https://appstoreconnect.apple.com) → Apps → **+** → New App: macOS, name *HLS Stream Player*, primary
+   language English (U.S.), bundle ID `com.hlsstreamplayer.mac`, SKU `hls-stream-player-mac`.
+3. **Upload.** The same script with `--upload`. Every upload needs a new `BUILD_NUMBER`.
+4. **Fill in** the listing in both languages and the screenshots.
+   - Category: Entertainment; second: Photo & Video. Price: free.
+   - Support URL: `https://github.com/yavuzKomecoglu/hls-stream-player/issues`; marketing URL: the website.
+   - Privacy policy: `https://yavuzkomecoglu.github.io/hls-stream-player/privacy.html`. App Privacy: *Data Not Collected*.
+   - Age rating, export compliance (the app encrypts transfers and uses HTTPS) and EU trader status: answered by the account holder.
+5. **TestFlight** first, then *Submit for Review*.
+
+If review objects to third-party content (guideline 5.2.3): the app ships and links to no content, and the demo list is public test
+streams and openly licensed films.

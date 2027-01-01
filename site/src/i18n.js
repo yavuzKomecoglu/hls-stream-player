@@ -59,7 +59,7 @@ const TR = {
   dl: "İndir", how: "Nasıl kurulur",
   private: "Hesap yok, reklam yok, analitik yok. Listeleriniz ve geçmişiniz cihazınızda kalır.",
   legal: "HLS Stream Player yalnızca bir oynatıcıdır. Kanal, film ya da liste içermez; izleme hakkınız olan kaynakları siz eklersiniz.",
-  source: "Kaynak kodu (MIT)", guide: "Kullanım kılavuzu", issues: "Sorun bildirin", films: "TV'deki filmler:", version: "Sürüm",
+  source: "Kaynak kodu (MIT)", guide: "Kullanım kılavuzu", issues: "Sorun bildirin", privacy: "Gizlilik politikası", films: "TV'deki filmler:", version: "Sürüm",
 };
 const EN = { soundOff: "Sound off", white: "White", dark: "Dark", blue: "Blue", green: "Green", purple: "Purple", red: "Red", color: "Button color" };
 for (const el of document.querySelectorAll("[data-t]")) EN[el.dataset.t] ??= el.textContent;

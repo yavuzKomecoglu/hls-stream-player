@@ -120,10 +120,13 @@ struct HLSStreamPlayerApp: App {
                     .tabItem { Label("Mac Özellikleri", systemImage: "macbook") }
                 TVTransferSettingsView(controller: services.tvTransfer)
                     .tabItem { Label("TV", systemImage: "tv") }
-                SyncSettingsView(server: services.syncServer)
-                    .tabItem { Label("iPhone ile Eşitle", systemImage: "iphone.and.arrow.forward") }
-                RemoteSettingsView(server: services.remoteServer)
-                    .tabItem { Label("Kumanda", systemImage: "applewatch") }
+                // For the iPhone and Apple Watch apps, which are not out yet.
+                if !AppInfo.isAppStore {
+                    SyncSettingsView(server: services.syncServer)
+                        .tabItem { Label("iPhone ile Eşitle", systemImage: "iphone.and.arrow.forward") }
+                    RemoteSettingsView(server: services.remoteServer)
+                        .tabItem { Label("Kumanda", systemImage: "applewatch") }
+                }
                 AboutView()
                     .tabItem { Label("Hakkında", systemImage: "info.circle") }
             }

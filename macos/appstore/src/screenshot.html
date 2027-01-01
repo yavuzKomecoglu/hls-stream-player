@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- Mac App Store screenshot, rendered by scripts/render-appstore.sh. ?shot=home&lang=en -->
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 2560px; height: 1600px; overflow: hidden; background: #0b0a1a; color: #f5f6ff; font-family: -apple-system, "SF Pro Display", sans-serif; text-align: center; }
+  body::before { content: ""; position: absolute; inset: 0; background: radial-gradient(1100px 800px at 8% 0%, #1d57c8aa, transparent), radial-gradient(1300px 900px at 95% 30%, #7b2bd6aa, transparent), radial-gradient(900px 700px at 70% 110%, #d8434f88, transparent); }
+  h1 { position: relative; padding-top: 104px; font-size: 104px; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; }
+  p { position: relative; margin-top: 22px; font-size: 44px; color: #c9cce6; }
+  img { position: absolute; left: 50%; top: 372px; width: 1840px; transform: translateX(-50%); border-radius: 22px; box-shadow: 0 60px 140px #000a, 0 0 0 2px #ffffff2e; }
+  .small img { width: 1500px; top: 450px; }
+</style>
+<h1></h1><p></p><img alt="">
+<script>
+  const q = new URLSearchParams(location.search), shot = q.get("shot"), lang = q.get("lang") ?? "en";
+  const TEXT = {
+    home: { en: ["Your playlist, as a TV library", "Live TV, movies and series from your own M3U or provider account"], tr: ["Listeniz, TV kitaplığına dönüşsün", "Kendi M3U listeniz ya da sağlayıcı hesabınızdan canlı TV, film ve dizi"] },
+    guide: { en: ["See what is on now", "A three-hour guide for all channels"], tr: ["Şu an ne var, hemen görün", "Tüm kanallar için üç saatlik rehber"] },
+    movies: { en: ["Find it in seconds", "Categories, sorting and a search that forgives typos"], tr: ["Saniyeler içinde bulun", "Kategoriler, sıralama ve yazım hatalarını hoş gören arama"] },
+    "series-progress": { en: ["Pick up where you stopped", "Seasons, episodes and progress at a glance"], tr: ["Kaldığınız yerden devam edin", "Sezonlar, bölümler ve ilerleme tek bakışta"] },
+    transfer: { en: ["Send it to your TV", "Encrypted transfer with a 6-digit code"], tr: ["TV'nize aktarın", "6 haneli kodla şifreli aktarım"] },
+  };
+  const [title, text] = TEXT[shot][lang];
+  document.querySelector("h1").textContent = title; document.querySelector("p").textContent = text;
+  document.querySelector("img").src = `../../../docs/screenshots/${lang}/macos-${shot}.jpg`;
+  if (shot === "transfer") document.body.className = "small";
+</script>

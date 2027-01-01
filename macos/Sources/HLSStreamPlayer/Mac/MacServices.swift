@@ -85,6 +85,7 @@ final class MacServices {
     }
 
     private func applyRemoteSetting() {
+        guard !AppInfo.isAppStore else { return }  // its iPhone / Apple Watch apps are not out yet
         switch (settings.remoteControl, remoteServer.status) {
         case (true, .off), (true, .failed): remoteServer.start()
         case (false, .listening), (false, .paused): remoteServer.stop()

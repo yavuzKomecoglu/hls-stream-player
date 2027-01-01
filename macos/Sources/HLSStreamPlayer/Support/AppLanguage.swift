@@ -33,14 +33,15 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Quits and reopens the app once this process has exited.
+    /// Opens the app again and quits this copy.
     @MainActor static func relaunch() {
-        let task = Process()
-        task.executableURL = URL(fileURLWithPath: "/bin/sh")
-        task.arguments = ["-c", "while kill -0 \(ProcessInfo.processInfo.processIdentifier) 2>/dev/null; do sleep 0.2; done; /usr/bin/open \"$0\"",
-                          Bundle.main.bundleURL.path]
-        try? task.run()
-        NSApp.terminate(nil)
+        // A second copy is started first: the sandbox of the App Store version allows no helper process that waits.
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.createsNewApplicationInstance = true
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { app, _ in
+            guard app != nil else { return }
+            DispatchQueue.main.async { NSApp.terminate(nil) }
+        }
     }
 }
 
@@ -94,13 +95,13 @@ struct GeneralSettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            Section {
+            if !AppInfo.isAppStore { Section {
                 Toggle("Yeni sürümleri denetle", isOn: $settings.updateCheck)
             } footer: {
                 Text("Günde bir kez GitHub'daki son sürüm numarasına bakar; kendiliğinden hiçbir şey indirmez.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-            }
+            } }
         }
         .formStyle(.grouped)
     }
