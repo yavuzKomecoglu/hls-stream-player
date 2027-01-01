@@ -1,8 +1,9 @@
-<p align="center">
-  <img src="macos/Resources/AppIcon-1024.png" width="120" alt="HLS Stream Player icon">
-</p>
-
-<h1 align="center">HLS Stream Player</h1>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/logo-dark.png">
+    <img src="docs/logo/logo-light.png" width="520" alt="HLS Stream Player">
+  </picture>
+</h1>
 
 <p align="center">
   A free, open-source player for your own <b>M3U / HLS playlists</b> and <b>Xtream Codes</b> accounts.<br>

@@ -1,8 +1,9 @@
-<p align="center">
-  <img src="macos/Resources/AppIcon-1024.png" width="120" alt="HLS Stream Player simgesi">
-</p>
-
-<h1 align="center">HLS Stream Player</h1>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/logo-dark.png">
+    <img src="docs/logo/logo-light.png" width="520" alt="HLS Stream Player">
+  </picture>
+</h1>
 
 <p align="center">
   Kendi <b>M3U / HLS listeleriniz</b> ve <b>Xtream Codes</b> hesaplarınız için ücretsiz, açık kaynak oynatıcı.<br>

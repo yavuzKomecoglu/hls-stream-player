@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- README logo, rendered by scripts/render-logo.mjs. ?theme=light|dark -->
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Logo; src: url("../../../site/node_modules/@fontsource-variable/anybody/files/anybody-latin-wght-normal.woff2"); font-weight: 100 1000; }
+  html, body { margin: 0; background: transparent; }
+  #logo { display: inline-flex; align-items: center; gap: 30px; padding: 12px 16px; }
+  canvas { width: 148px; height: 148px; }
+  .name { font: 700 76px/1 Logo; letter-spacing: -.02em; white-space: nowrap; color: #11131f; }
+  .dark .name { color: #f5f6ff; }
+</style>
+<div id="logo"><canvas width="592" height="592"></canvas><div class="name">HLS Stream Player</div></div>
+<script>
+  const logo = document.getElementById("logo");
+  if (new URLSearchParams(location.search).get("theme") === "dark") logo.className = "dark";
+  // The app icon file has a white background and a shadow. Its dark tile is found along rays from the center and cut out.
+  async function draw() {
+    const img = new Image();
+    img.src = "../../../macos/Resources/AppIcon-1024.png";
+    await img.decode();
+    const src = new OffscreenCanvas(1024, 1024).getContext("2d");
+    src.drawImage(img, 0, 0);
+    const px = src.getImageData(0, 0, 1024, 1024).data, cx = 512, cy = 502, n = 720;
+    const radius = Array.from({ length: n }, (_, i) => {
+      const a = i / n * 2 * Math.PI;
+      for (let r = 440; r < 720; r += .5) {
+        const x = Math.round(cx + r * Math.cos(a)), y = Math.round(cy + r * Math.sin(a));
+        if (x < 0 || y < 0 || x > 1023 || y > 1023) return r;
+        const p = (y * 1024 + x) * 4;
+        if (px[p] > 120 && px[p + 1] > 120) return r;
+      }
+      return 720;
+    });
+    const smooth = radius.map((_, i) => { let s = 0; for (let k = -4; k <= 4; k++) s += radius[(i + k + n) % n]; return s / 9 - 5; });
+    const c = document.querySelector("canvas").getContext("2d");
+    c.scale(592 / 1012, 592 / 1012);
+    c.translate(-(cx - 506), -(cy - 506));
+    c.beginPath();
+    smooth.forEach((r, i) => { const a = i / n * 2 * Math.PI; c.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); });
+    c.clip();
+    c.imageSmoothingQuality = "high";
+    c.drawImage(img, 0, 0);
+    await document.fonts.load("700 76px Logo");
+    await document.fonts.ready;
+    return true;
+  }
+  window.ready = draw();
+</script>
