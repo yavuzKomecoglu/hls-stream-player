@@ -55,12 +55,11 @@ description: |
 
   ### Privacy
 
-  No account, ads, analytics or backend. Playlists, favorites and history stay on the TV, and the app only contacts the playlist, stream and artwork addresses that come from your sources.
+  No account, ads, analytics or backend. Playlists, favorites and history stay on the TV, and the app only contacts the playlist, stream and artwork addresses that come from your sources, plus GitHub once a day for the latest version number (can be switched off).
 
   ### Good to know
 
   - Needs webOS 4.0 or newer (2018 models and later). Root is not required.
-  - There is no program guide (EPG) in the TV app.
   - To try it without a playlist of your own, add the [demo playlist](https://github.com/yavuzKomecoglu/hls-stream-player/tree/main/demo) of public test streams and openly licensed Blender films. The screenshots show it.
 
   [User guide](https://github.com/yavuzKomecoglu/hls-stream-player/blob/main/docs/USER_GUIDE.md) · [Changelog](https://github.com/yavuzKomecoglu/hls-stream-player/blob/main/CHANGELOG.md) · [Report a problem](https://github.com/yavuzKomecoglu/hls-stream-player/issues)

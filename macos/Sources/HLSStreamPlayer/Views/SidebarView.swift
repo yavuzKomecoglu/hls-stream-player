@@ -11,6 +11,7 @@ struct SidebarView: View {
             Section {
                 row(.home, count: nil)
                 row(.live, count: model.library?.allLive.count)
+                if model.guide.isAvailable, model.library?.allLive.isEmpty == false { row(.guide, count: nil) }
                 row(.movies, count: model.library?.allMovies.count)
                 row(.series, count: model.library?.allSeries.count)
             }

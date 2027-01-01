@@ -10,14 +10,16 @@ share the same design language, playlist engine and library logic; each adds wha
 | | macOS | webOS | Tizen |
 | --- | :---: | :---: | :---: |
 | M3U / M3U8 playlist by URL (HTTP / HTTPS) | ✅ | ✅ | ✅ |
-| Local `.m3u` file | ✅ | — | — |
+| Local `.m3u` file: choose it, drop it on the window or open it from Finder | ✅ | — | — |
 | Xtream Codes (server + username + password, or paste a `get.php?username=…` link) | ✅ | ✅ | ✅ |
 | Xtream account info (expiry date, allowed connections) | ✅ | ✅ | ✅ |
 | Several playlists side by side, switch any time | ✅ | ✅ | ✅ |
-| Custom User-Agent per playlist | ✅ | — | — |
+| Custom User-Agent per playlist | ✅ | — | ✅ streams only |
 | `#EXTINF` attributes (`tvg-id`, `tvg-name`, `tvg-logo`, `group-title`), `#EXTGRP` | ✅ | ✅ | ✅ |
-| Per-stream headers: `#EXTVLCOPT` user-agent / referrer and Kodi-style `url\|User-Agent=…&Referer=…` | ✅ | — | — |
+| Per-stream headers: `#EXTVLCOPT` user-agent / referrer and Kodi-style `url\|User-Agent=…&Referer=…` | ✅ | — | User-Agent only |
 | Fast, chunked parsing of very large playlists (tens of thousands of entries) with an on-device cache | ✅ | ✅ | ✅ |
+| Backup to a JSON file and restore: playlists, favorites, history, resume positions | ✅ | — | — |
+| **Transfer** playlists, favorites and watch history between the Mac and a TV on the same network (encrypted, with a 6-digit code) | ✅ | ✅ | ✅ |
 | Manual refresh, automatic refresh when the cache is older than a day | ✅ | ✅ | ✅ |
 
 ## Library
@@ -31,11 +33,13 @@ share the same design language, playlist engine and library logic; each adds wha
 | Home page: featured series / movie, "Continue watching", shelves per category | ✅ | ✅ | ✅ |
 | Category column with its own search; "Featured" and "All" views | ✅ | ✅ | ✅ |
 | Search inside the current section and global search | ✅ | ✅ | ✅ |
+| Search forgives typing errors and word order ("galatasray", "haber trt") | ✅ | ✅ | ✅ |
 | Sort options per section: provider order, date added, A→Z, Z→A, plus year and rating for movies & series | ✅ | ✅ | ✅ |
 | Favorites and watch history | ✅ | ✅ | ✅ |
 | Resume movies and episodes where you stopped | ✅ | ✅ | ✅ |
 | Progress bar on movies and episodes: how far you got, full once watched | ✅ | ✅ | ✅ |
 | Series cards show where you left off: last watched episode (`S02E04`) and a progress bar through it; the next episode once it is finished | ✅ | ✅ | ✅ |
+| **TV guide**: what is on now on cards, in the channel list and in the player; three-hour guide for all channels (XMLTV, `.gz` too, or the Xtream panel), own guide address and time shift per playlist | ✅ | ✅ | ✅ |
 | Generated artwork (initials or colored poster) when a logo is missing — same colors on every platform | ✅ | ✅ | ✅ |
 
 ## Player
@@ -97,6 +101,11 @@ The ad-hoc signed release build runs everything else.
 - Samsung's on-screen keyboard: **Done** moves to the next field, **Return** closes it.
 - Playlists, favorites and settings **survive app updates** (Tizen keeps app storage until uninstall).
 
+## Updates
+
+On every platform the app says when a newer release is on GitHub and where to get it; it never downloads or installs
+anything by itself. *Settings → Check for new versions* switches the daily check off.
+
 ## Languages
 
 English and Turkish on every platform. The apps follow the system (macOS) or TV (webOS, Tizen) language — Turkish
@@ -106,4 +115,5 @@ systems get Turkish, everything else English — and the language can be changed
 
 No account, no telemetry, no analytics, no ads, no backend. Playlists, favorites and history are stored only on
 your device (`~/Library/Application Support/HLS Stream Player` on macOS, app storage on the TVs). Network requests
-go only to the playlist / stream / artwork URLs you add.
+go only to the playlist / stream / artwork / TV guide addresses you add or your playlist names, and once a day to GitHub
+for the number of the latest release (nothing about you is sent; switch it off in Settings). A Mac ↔ TV transfer goes directly between the two devices.

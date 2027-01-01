@@ -1,5 +1,6 @@
 import type { PlaylistItem } from "../core/models.ts";
 import { clear, h, icon } from "./dom.ts";
+import { bindNow, clock, fractionOf, nowLine } from "./guide.ts";
 import { focus, focused, move } from "./nav.ts";
 import { episodeLabel, formatTime, popLayer, pushLayer, type Layer } from "./pages.ts";
 import { app } from "./state.ts";
@@ -82,6 +83,7 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
     top.appendChild(h("div", null,
       h("div", { class: "player-title" }, current.type === "series" ? current.seriesName ?? current.name : current.name, current.type === "live" ? h("span", { class: "live" }, t("CANLI")) : null),
       h("div", { class: "player-sub" }, current.type === "series" ? `${episodeLabel(current)} — ${current.name}` : current.group),
+      current.type === "live" ? programmeLines(current) : null,
     ));
     clear(buttons);
     const btn = (glyph: string, action: () => void, enabled = true) => {
@@ -111,7 +113,7 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
     started = false;
     userPaused = false;
     setState("opening");
-    media.load(url, at);
+    media.load(url, at, target.userAgent ?? app.selected?.userAgent);
   }
 
   /** `finished`: the current episode counts as watched although its credits were skipped. */
@@ -318,7 +320,8 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
     const from = Math.max(0, i - 100), to = Math.min(list.length, i + 300);
     const rows = list.slice(from, to).map((entry) => {
       const row = h("div", { class: `side-row focusable ${entry.id === current.id ? "current" : ""}` },
-        logoBox(entry), h("span", { class: "side-name" }, entry.type === "series" && entry.episode !== undefined ? `${entry.episode}. ${entry.name}` : entry.name));
+        logoBox(entry), h("span", { class: "side-name" }, entry.type === "series" && entry.episode !== undefined ? `${entry.episode}. ${entry.name}` : entry.name,
+          entry.type === "live" ? nowLine(entry) : null));
       row.addEventListener("click", () => open(entry));
       return row;
     });
@@ -415,6 +418,20 @@ export function openPlayer(item: PlaylistItem, queue: PlaylistItem[], startAt?: 
   open(item, startAt);
   showControls();
   requestAnimationFrame(() => focus(playBtn));
+}
+
+/** What is on now (with its progress) and next, once the guide has answered. */
+function programmeLines(item: PlaylistItem): HTMLElement {
+  const el = h("div", { class: "player-epg" });
+  bindNow(el, item, ({ now, next }) => {
+    clear(el);
+    if (now) {
+      el.appendChild(h("div", null, `${clock(now.start)}–${clock(now.end)}  `, h("b", null, now.title)));
+      el.appendChild(h("div", { class: "player-epg-bar" }, h("div", { style: { width: `${fractionOf(now) * 100}%` } })));
+    }
+    if (next) el.appendChild(h("div", { class: "muted" }, t("Sıradaki: {0}", `${clock(next.start)} ${next.title}`)));
+  });
+  return el;
 }
 
 function logoBox(item: PlaylistItem): HTMLElement {

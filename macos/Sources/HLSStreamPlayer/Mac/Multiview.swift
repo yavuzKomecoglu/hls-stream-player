@@ -445,14 +445,7 @@ struct ChannelPicker: View {
             return (favorites + recent + rest).filter { seen.insert($0.id).inserted }
         }
         guard let all = model.library?.allLive else { return [] }
-        let folded = SearchText.fold(query)
-        return await Task.detached {
-            var out: [PlaylistItem] = []
-            for item in all where SearchText.matches(item.searchKey, folded) {
-                out.append(item)
-                if out.count >= 120 { break }
-            }
-            return out
-        }.value
+        let query = query
+        return await Task.detached { Array(SearchText.search(all, query).prefix(120)) }.value
     }
 }

@@ -22,6 +22,7 @@ struct CategoryTarget {
 }
 
 extension Notification.Name {
+    static let openGuide = Notification.Name("openGuide")
     static let openCategory = Notification.Name("openCategory")
     static let focusCategorySearch = Notification.Name("focusCategorySearch")
     static let focusContentSearch = Notification.Name("focusContentSearch")

@@ -21,6 +21,9 @@ final class MacSettings {
     /// Page transitions and other in-app effects (Settings › Genel); see `motionEnabled`.
     var animations = MacSettings.bool("app.animations", true) { didSet { save("app.animations", animations) } }
 
+    /// Daily look for a newer release on GitHub (Settings › Genel).
+    var updateCheck = MacSettings.bool("app.updateCheck", true) { didSet { save("app.updateCheck", updateCheck) } }
+
     /// Set by the active Focus filter (not persisted: the system re-applies it).
     var focusMutesToasts = false
     var focusStartSection: LibrarySection?

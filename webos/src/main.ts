@@ -1,12 +1,14 @@
 import { focus, focused, installPointer, isEditing, move, startEditing, stopEditing } from "./ui/nav.ts";
 import { applyMotion, installMotion } from "./ui/motion.ts";
-import { focusFirst, layers, popLayer, pushLayer, tabsLayer, welcomeLayer } from "./ui/pages.ts";
+import { focusFirst, layers, popLayer, pushLayer, tabsLayer, toast, welcomeLayer } from "./ui/pages.ts";
 import { KEY } from "./ui/player.ts";
 import { app } from "./ui/state.ts";
 import { getPref, persist } from "./core/store.ts";
-import { resolveLanguage, setLanguage, systemLocale } from "./core/i18n.ts";
+import { checkForUpdate } from "./core/update.ts";
+import { resolveLanguage, setLanguage, systemLocale, t } from "./core/i18n.ts";
 
 declare const __DEV__: boolean;
+declare const APP_VERSION: string;
 
 /** Swaps the base screen between the welcome page (no playlists yet) and the tabbed browser. */
 function showBase(): void {
@@ -107,6 +109,11 @@ async function start(): Promise<void> {
   installPointer();
   showBase();
   void app.loadSelected();
+  // Later, so that it neither competes with the library nor appears over the launch animation.
+  setTimeout(async () => {
+    const version = await checkForUpdate(APP_VERSION);
+    if (version) toast(t("Yeni sürüm çıktı: {0} (ayrıntılar Ayarlar'da)", version), 6000);
+  }, 15_000);
 }
 // Write pending settings immediately when the app goes to the background or is closed.
 document.addEventListener("visibilitychange", () => { if (document.hidden) void persist()?.flush(); });

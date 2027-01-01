@@ -23,9 +23,14 @@ final class MacServices {
     @ObservationIgnored private(set) lazy var spotlight = SpotlightIndexer(services: self)
     @ObservationIgnored private(set) lazy var widgets = WidgetPublisher(services: self)
     @ObservationIgnored private(set) lazy var handoff = HandoffPublisher(player: player)
+    @ObservationIgnored private(set) lazy var tvTransfer = TVTransferController(services: self)
     @ObservationIgnored private(set) lazy var syncServer = LocalSyncServer(services: self)
     @ObservationIgnored private(set) lazy var remoteServer = RemoteServer(services: self)
     @ObservationIgnored private(set) lazy var seriesWatcher = SeriesWatcher(services: self)
+
+    /// A playlist file or link dropped on the window or opened from Finder; the "Add Playlist" sheet picks it up.
+    var offeredPlaylist: URL?
+    @ObservationIgnored private(set) lazy var updates = UpdateChecker(services: self)
 
     /// Captured from the first SwiftUI view that appears (windows can only be opened through it).
     @ObservationIgnored var openWindowAction: OpenWindowAction?
@@ -54,6 +59,7 @@ final class MacServices {
         widgets.start()
         handoff.start()
         seriesWatcher.start()
+        updates.start()
         applyHotKeySetting()
         applyRemoteSetting()
         observeSettings()
@@ -130,6 +136,10 @@ final class MacServices {
 
     /// `hlsplayer://play?item=…` links from widgets, Spotlight and the menu bar; `hlsplayer://search`.
     func handle(url: URL) {
+        if url.isFileURL {
+            offerPlaylist(url)
+            return
+        }
         guard url.scheme == ItemLink.scheme else { return }
         switch url.host {
         case "play":
@@ -141,6 +151,22 @@ final class MacServices {
         default:
             showMain()
         }
+    }
+
+    /// Opens the "Add Playlist" sheet filled in with a playlist file or an http(s) link; false for anything else.
+    @discardableResult
+    func offerPlaylist(_ url: URL) -> Bool {
+        let isPlaylist = url.isFileURL ? ["m3u", "m3u8"].contains(url.pathExtension.lowercased())
+            : ["http", "https"].contains(url.scheme?.lowercased() ?? "")
+        guard isPlaylist else { return false }
+        offeredPlaylist = url
+        showMain()
+        return true
+    }
+
+    func showGuide() {
+        showMain()
+        NotificationCenter.default.post(name: .openGuide, object: nil)
     }
 
     /// Continue the most recent unfinished movie / episode (Siri, Shortcuts, menu bar).

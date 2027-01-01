@@ -72,6 +72,13 @@ node webos/scripts/webosbrew-manifest.mjs release/v<version>/HLSStreamPlayer-<ve
 Send a PR to the catalog (`packages/com.hlsstreamplayer.tv.yml`) only when the entry itself changes, such as the
 description or screenshots.
 
+### Homebrew (macOS)
+
+This repository is its own Homebrew tap: [`Casks/hls-stream-player.rb`](../Casks/hls-stream-player.rb).
+`package-release.sh` writes the version and the SHA-256 of the macOS zip into it. Commit and push that change
+**after** the release is published (step 4): before that the download does not exist yet. Do not rebuild or replace the
+zip afterwards, or the checksum no longer matches. The official `homebrew/cask` only takes notarized apps.
+
 ## 3. Tag and publish
 
 ```bash
@@ -91,3 +98,11 @@ Then either
   ```
 
 The README's download links point at `releases/latest`, so they pick up the new release automatically.
+
+## 4. Update the Homebrew cask
+
+```bash
+git add Casks/hls-stream-player.rb
+git commit -m "chore: Homebrew cask 1.0.0"
+git push origin main
+```

@@ -47,6 +47,7 @@ ya da [Releases](https://github.com/yavuzKomecoglu/hls-stream-player/releases) s
    - **macOS:** zip'i açın, `HLSStreamPlayer.app`'i *Uygulamalar* klasörüne sürükleyin. Uygulama Apple tarafından
      noter onaylı olmadığı için ilk açılışta sağ tıklayıp **Aç** deyin (ya da
      `xattr -dr com.apple.quarantine /Applications/HLSStreamPlayer.app` komutunu çalıştırın).
+     [Homebrew ile](docs/USER_GUIDE.md#install) de kurabilirsiniz.
    - **LG TV:** LG'nin Developer Mode özelliğini açın ve `.ipk` dosyasını
      [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop) ya da `ares-install` ile kurun. Adım adım anlatım
      [kullanım kılavuzunda](docs/USER_GUIDE.md#lg-webos-tv).

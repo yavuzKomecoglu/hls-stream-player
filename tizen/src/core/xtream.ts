@@ -1,6 +1,7 @@
 import { makeLibrary } from "./library.ts";
 import { fold, UNCATEGORIZED, type Library, type MovieInfo, type PlaylistItem, type Season, type Series } from "./models.ts";
 import { t } from "./i18n.ts";
+import type { Programme } from "./xmltv.ts";
 
 export interface XtreamCredentials {
   server: string;
@@ -192,6 +193,11 @@ export class XtreamClient {
     );
   }
 
+  /** A channel's running and next programmes. Panels send titles and descriptions as base64. */
+  async fetchShortEpg(streamId: string, limit: number): Promise<Programme[]> {
+    return parseShortEpg(await this.get("get_short_epg", { stream_id: streamId, limit: String(limit) }));
+  }
+
   async fetchSeriesInfo(series: Series): Promise<Series> {
     if (series.xtreamId === undefined) return series;
     const root = JSON.parse(await this.get("get_series_info", { series_id: String(series.xtreamId) }));
@@ -227,6 +233,33 @@ export function parseAccount(raw: string): XtreamAccount {
     isTrial: int(info.is_trial) === 1,
     allowedOutputFormats: Array.isArray(info.allowed_output_formats) ? info.allowed_output_formats.map(String) : [],
   };
+}
+
+/** The panel's stream id, read from a live URL (`/live/user/pass/123.ts`). */
+export function xtreamStreamId(url: string): string | undefined {
+  const m = /\/(\d+)(?:\.\w+)?$/.exec(url);
+  return m ? m[1] : undefined;
+}
+
+export function parseShortEpg(raw: string): Programme[] {
+  let list: any;
+  try { list = JSON.parse(raw)?.epg_listings; } catch { return []; }
+  if (!Array.isArray(list)) return [];
+  return list.map((e): Programme => ({
+    title: decodeBase64(str(e?.title)) ?? "", start: (int(e?.start_timestamp) ?? NaN) * 1000,
+    end: (int(e?.stop_timestamp ?? e?.end_timestamp) ?? NaN) * 1000, summary: decodeBase64(str(e?.description)),
+  })).filter((p) => p.title && p.end > p.start).sort((a, b) => a.start - b.start);
+}
+
+/** UTF-8 text from base64; panels that send plain text instead get it back unchanged. */
+function decodeBase64(text: string | undefined): string | undefined {
+  if (!text) return undefined;
+  try {
+    const binary = atob(text);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes).trim() || undefined;
+  } catch { return text; }
 }
 
 export function parseSeriesInfo(root: any, series: Series, credentials: XtreamCredentials): Series {

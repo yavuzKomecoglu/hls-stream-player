@@ -33,4 +33,7 @@ cp "tizen/out/HLSStreamPlayer-$VERSION-Tizen.zip" "tizen/out/HLSStreamPlayer-$VE
 cp demo/demo-playlist.m3u "$OUT/"
 (cd "$OUT" && shasum -a 256 -- * > SHA256SUMS.txt)
 node webos/scripts/webosbrew-manifest.mjs "$OUT/HLSStreamPlayer-$VERSION-webOS.ipk"
+# The Homebrew cask points at this zip; commit it after the release is published (docs/RELEASING.md).
+MAC_SHA=$(shasum -a 256 "$OUT/HLSStreamPlayer-$VERSION-macOS.zip" | cut -d' ' -f1)
+sed -i '' -e "s/^  version \".*\"/  version \"$VERSION\"/" -e "s/^  sha256 \".*\"/  sha256 \"$MAC_SHA\"/" Casks/hls-stream-player.rb
 ls -lh "$OUT"

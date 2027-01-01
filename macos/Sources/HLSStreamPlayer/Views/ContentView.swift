@@ -19,6 +19,7 @@ struct ContentView: View {
     /// Search applied to the lists, trailing typing by a moment so huge lists are not filtered per keystroke.
     @State private var appliedSearch = ""
     @State private var showAddPlaylist = false
+    @State private var dropTargeted = false
     @State private var resumeRequest: ResumeRequest?
 
     struct ResumeRequest: Identifiable {
@@ -34,6 +35,11 @@ struct ContentView: View {
             .tint(.white)
             .sheet(isPresented: $showAddPlaylist) { AddPlaylistSheet() }
             .onReceive(NotificationCenter.default.publisher(for: .showAddPlaylist)) { _ in showAddPlaylist = true }
+            .onChange(of: MacServices.shared.offeredPlaylist, initial: true) { _, url in if url != nil { showAddPlaylist = true } }
+            .dropDestination(for: URL.self) { urls, _ in
+                urls.contains { MacServices.shared.offerPlaylist($0) }
+            } isTargeted: { dropTargeted = $0 }
+            .overlay { if dropTargeted { DropHint() } }
             .onChange(of: section) {
                 path = []
                 search = ""
@@ -50,6 +56,7 @@ struct ContentView: View {
                 // Changing the section clears the path; push after that has happened.
                 DispatchQueue.main.async { path = [.series(series)] }
             }
+            .onReceive(NotificationCenter.default.publisher(for: .openGuide)) { _ in section = .guide }
             .onReceive(NotificationCenter.default.publisher(for: .openCategory)) { note in
                 guard let target = note.object as? CategoryTarget else { return }
                 model.selectCategory(target.name, in: target.section)
@@ -119,6 +126,7 @@ struct ContentView: View {
                     switch section ?? .home {
                     case .home: HomePage(library: library)
                     case .live: LiveTVPage(library: library, search: appliedSearch)
+                    case .guide: GuidePage(library: library, search: appliedSearch)
                     case .movies: MoviesPage(library: library, search: appliedSearch)
                     case .series: SeriesPage(library: library, search: appliedSearch)
                     case .favorites: FavoritesPage(search: appliedSearch)
@@ -138,8 +146,16 @@ struct ContentView: View {
             if (section ?? .home).hasCategoryBrowser {
                 ToolbarItem(placement: .navigation) { CategoryRailToggle() }
             }
+            if let version = MacServices.shared.updates.available {
+                ToolbarItem {
+                    Button { MacServices.shared.updates.openDownloadPage() } label: {
+                        Label("Yeni sürüm: \(version)", systemImage: "arrow.down.circle.fill")
+                    }
+                    .help("Yeni sürüm: \(version)")
+                }
+            }
             switch section ?? .home {
-            case .live: ToolbarItem { sortMenu(\.liveSort, ContentSort.liveOptions) }
+            case .live, .guide: ToolbarItem { sortMenu(\.liveSort, ContentSort.liveOptions) }
             case .movies: ToolbarItem { sortMenu(\.movieSort, ContentSort.vodOptions) }
             case .series: ToolbarItem { sortMenu(\.seriesSort, ContentSort.vodOptions) }
             default: ToolbarItem { EmptyView() }
@@ -185,7 +201,7 @@ struct ContentView: View {
 
     private var searchPrompt: String {
         switch section ?? .home {
-        case .live: String(localized: "Kanal ara")
+        case .live, .guide: String(localized: "Kanal ara")
         case .movies: String(localized: "Film ara")
         case .series: String(localized: "Dizi ara")
         default: String(localized: "Ara")
@@ -196,6 +212,22 @@ struct ContentView: View {
         MacServices.shared.multiview.stopAll()
         player.open(item, queue: queue, startAt: position)
         openWindow(id: "player")
+    }
+}
+
+/// Shown over the window while a file or link is dragged onto it.
+private struct DropHint: View {
+    var body: some View {
+        RoundedRectangle(cornerRadius: 24)
+            .strokeBorder(.white.opacity(0.7), style: StrokeStyle(lineWidth: 3, dash: [12, 8]))
+            .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 24))
+            .overlay {
+                Label("M3U dosyasını veya adresini buraya bırakın", systemImage: "plus.rectangle.on.folder")
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundStyle(.white)
+            }
+            .padding(16)
+            .allowsHitTesting(false)
     }
 }
 
@@ -249,6 +281,7 @@ struct LoadingState: View {
 }
 
 struct WelcomeView: View {
+    @Environment(AppModel.self) private var model
     let addPlaylist: () -> Void
 
     var body: some View {
@@ -264,6 +297,8 @@ struct WelcomeView: View {
                     .foregroundStyle(Theme.secondaryText)
                 Button(action: addPlaylist) { Label("Playlist Ekle", systemImage: "plus") }
                     .buttonStyle(PrimaryButtonStyle())
+                Button("Yedekten Yükle…") { BackupActions.restore(model) }
+                    .buttonStyle(GlassButtonStyle())
             }
             .padding(40)
         }

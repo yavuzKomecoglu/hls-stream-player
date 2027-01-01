@@ -107,6 +107,7 @@ screenshots. They are compiled out of Release builds (`#if DEBUG`).
 | `HSP_MAC_DEMO=play,island,toast,palette,mini,multi,sleep,…` | Walk through the Mac extras with a public test stream |
 | `HSP_MAX_CONN=<n>` | Pretend the account allows *n* connections (multiview warning) |
 | `HSP_SYNC_SELFTEST=1` | Sync the app with itself over Bonjour + TLS-PSK |
+| `HSP_TV_TRANSFER=1` | Start the Mac ↔ TV transfer and print its code |
 | `HSP_PERF=1` | Log load time, memory and main-thread stalls |
 | `HSP_SNAPSHOT_DIR=<dir>` · `HSP_SNAPSHOT_AT=3,9` | Write PNG snapshots of all windows after N seconds |
 
@@ -131,6 +132,11 @@ HSP_DATA_DIR=/tmp/hsp HSP_SECTION=movies HSP_SNAPSHOT_DIR=/tmp/hsp HSP_SNAPSHOT_
 - **Deep links:** `hlsplayer://play?item=…`, `hlsplayer://search`, `hlsplayer://open` (widgets, Spotlight, menu bar).
 - **Local network:** Bonjour services `_hlsplayer._tcp` (sync) and `_hlsplayer-rc._tcp` (remote control), both
   TLS-PSK encrypted with a pairing code.
+- **Mac ↔ TV transfer:** `StreamCore/TVTransfer.swift` serves HTTP on port 48620 while *Settings → TV* is open; the TV side
+  is `src/core/transfer.ts`. TV web apps cannot use TLS-PSK, so the contents are encrypted with AES-256-GCM using a key
+  from an ephemeral P-256 key agreement mixed with the code. Someone listening on the network learns nothing. The code has
+  only six digits, so a device that actively impersonates the Mac during a transfer could work it out; this is meant for
+  home networks, not public Wi-Fi.
 
 ## LG webOS app
 
@@ -282,7 +288,10 @@ tests (and copy TypeScript changes to `tizen/`, which shares the webOS files):
 | Xtream client | `StreamCore/Xtream.swift` | `src/core/xtream.ts` |
 | Live / movie / series detection | `StreamCore/ContentClassifier.swift` | `src/core/classifier.ts` |
 | Library & series grouping | `StreamCore/MediaLibrary.swift` | `src/core/library.ts` |
+| Typo-tolerant search | `StreamCore/FuzzySearch.swift` | `src/core/search.ts` |
 | Sorting | `StreamCore/Sorting.swift` | `src/core/sorting.ts` |
+| TV guide (XMLTV) | `StreamCore/XMLTV.swift` | `src/core/xmltv.ts` |
+| Mac ↔ TV transfer | `StreamCore/TVTransfer.swift` | `src/core/transfer.ts` |
 | Category grouping | `StreamCore/CategoryGrouping.swift` | `src/core/categories.ts` |
 | Placeholder artwork colors | `Support/EmptyArtwork.swift` | `src/ui/pages.ts` (`artworkHue`) |
 
@@ -292,7 +301,6 @@ tests (and copy TypeScript changes to `tizen/`, which shares the webOS files):
 - Android TV / Google TV and Android
 - A shared TypeScript package for the webOS and Tizen apps instead of copied files
 - More UI languages
-- Full XMLTV EPG grid
 - Signed & notarized macOS builds, LG Content Store and Samsung Seller Office submission
 
 Ideas and pull requests are welcome — see [CONTRIBUTING.md](../CONTRIBUTING.md).

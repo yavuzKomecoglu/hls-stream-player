@@ -28,7 +28,8 @@ export interface MediaEngine {
   /** True when the picture is on the video plane behind the page (page must be transparent). */
   readonly native: boolean;
   on: MediaEvents;
-  load(url: string, startAt?: number): void;
+  /** `userAgent` is used only where `SENDS_USER_AGENT` says so. */
+  load(url: string, startAt?: number, userAgent?: string): void;
   play(): void;
   pause(): void;
   seek(seconds: number): void;
@@ -52,6 +53,9 @@ export interface MediaEngine {
 const noop = () => { /* replaced by the player */ };
 const noEvents = (): MediaEvents => ({ playing: noop, waiting: noop, time: noop, meta: noop, error: noop, ended: noop });
 
+/** AVPlay can send a custom User-Agent (not a Referer); the "Add Playlist" form then offers one. */
+export const SENDS_USER_AGENT = true;
+
 // AVPlay --------------------------------------------------------------------------------------
 
 /** Subset of webapis.avplay used here (Samsung TV Web API). */
@@ -73,6 +77,8 @@ export interface AVPlay {
   getCurrentStreamInfo(): { index: number; type: string; extra_info: string }[];
   setSelectTrack(type: string, index: number): void;
   setSilentSubtitle(silent: boolean): void;
+  /** Only between open() and prepareAsync(). */
+  setStreamingProperty(type: string, value: string): void;
 }
 
 export function avplay(): AVPlay | null {
@@ -135,7 +141,7 @@ export class AvplayEngine implements MediaEngine {
   get currentTime(): number { return this.time; }
   get duration(): number { return this.length; }
 
-  load(url: string, startAt?: number): void {
+  load(url: string, startAt?: number, userAgent?: string): void {
     this.release();
     const gen = ++this.generation;
     const alive = () => gen === this.generation;
@@ -147,6 +153,8 @@ export class AvplayEngine implements MediaEngine {
     const p = this.player;
     try {
       p.open(url);
+      // A firmware that refuses the property still plays the stream with its own User-Agent.
+      if (userAgent) try { p.setStreamingProperty("USER_AGENT", userAgent); } catch { /* unsupported */ }
       p.setListener({
         onbufferingstart: () => { if (alive()) this.on.waiting(); },
         onbufferingcomplete: () => { if (alive() && p.getState() === "PLAYING") this.on.playing(); },

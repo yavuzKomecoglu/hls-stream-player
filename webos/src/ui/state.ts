@@ -5,6 +5,7 @@ import type { ContentType, Library, MovieInfo, PlaylistItem, Season, Series } fr
 import * as store from "../core/store.ts";
 import { t } from "../core/i18n.ts";
 import type { HistoryEntry, Payload, PlaylistSource, UserState } from "../core/store.ts";
+import { mergeEntries, type TransferEntry } from "../core/transfer.ts";
 import { parseAccount, XtreamClient } from "../core/xtream.ts";
 
 const DAY = 24 * 3600 * 1000;
@@ -109,11 +110,33 @@ export class AppState {
     store.saveSources(this.sources);
   }
 
+  updateSource(id: string, change: Partial<PlaylistSource>): void {
+    this.sources = this.sources.map((s) => (s.id === id ? { ...s, ...change } : s));
+    store.saveSources(this.sources);
+    this.emit();
+  }
+
   removeSource(source: PlaylistSource): void {
     this.sources = this.sources.filter((s) => s.id !== source.id);
     store.saveSources(this.sources);
     void store.deletePayload(source.id);
     if (this.selectedId === source.id) { this.library = null; this.select(this.sources[0]?.id ?? null); }
+    this.emit();
+  }
+
+  /** Everything a transfer to the Mac takes along. */
+  transferEntries(): TransferEntry[] {
+    return this.sources.map((source) => ({ source, state: source.id === this.selectedId ? this.user : store.loadState(source.id) }));
+  }
+
+  /** Merges playlists, favorites and history that came from the Mac into this TV's. */
+  applyTransfer(entries: TransferEntry[]): void {
+    const merged = mergeEntries(this.transferEntries(), entries);
+    for (const { source, state } of merged) store.saveState(source.id, state);
+    this.sources = merged.map((e) => e.source);
+    store.saveSources(this.sources);
+    const current = merged.filter((e) => e.source.id === this.selectedId)[0];
+    if (current) this.user = current.state; else if (merged.length) this.select(merged[0].source.id);
     this.emit();
   }
 

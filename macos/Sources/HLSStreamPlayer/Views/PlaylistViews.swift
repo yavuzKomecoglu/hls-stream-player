@@ -78,11 +78,34 @@ struct AddPlaylistSheet: View {
         }
         .padding(24)
         .frame(width: 520)
+        .onChange(of: MacServices.shared.offeredPlaylist, initial: true) { _, url in if let url { fill(from: url) } }
         .fileImporter(isPresented: $showFileImporter, allowedContentTypes: [UTType(filenameExtension: "m3u") ?? .data, UTType(filenameExtension: "m3u8") ?? .data, .plainText, .data]) { result in
             if case .success(let url) = result {
                 fileURL = url
                 if name.isEmpty { name = url.deletingPathExtension().lastPathComponent }
             }
+        }
+    }
+
+    /// Takes over a playlist that was dropped on the window or opened from Finder.
+    private func fill(from url: URL) {
+        MacServices.shared.offeredPlaylist = nil
+        guard !isLoading else { return }
+        errorMessage = nil
+        if url.isFileURL {
+            kind = .file
+            fileURL = url
+            name = url.deletingPathExtension().lastPathComponent
+        } else if let credentials = XtreamCredentials.parse(server: url.absoluteString) {
+            kind = .xtream
+            server = credentials.server.absoluteString
+            username = credentials.username
+            password = credentials.password
+            name = credentials.server.host() ?? ""
+        } else {
+            kind = .url
+            urlText = url.absoluteString
+            name = url.host() ?? ""
         }
     }
 
@@ -154,6 +177,7 @@ struct SettingsView: View {
     @State private var showAdd = false
     @State private var renaming: PlaylistSource?
     @State private var newName = ""
+    @State private var guideSource: PlaylistSource?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -184,14 +208,24 @@ struct SettingsView: View {
                 Button("Yeniden Adlandır") { if let s = selected { startRename(s) } }.disabled(selected == nil)
                 Button("Yenile", systemImage: "arrow.clockwise") { if let s = selected { Task { await model.refresh(s) } } }
                     .disabled(selected == nil)
+                Button("Rehber…") { guideSource = selected }.disabled(selected == nil)
                 Spacer()
                 Button("Sil", systemImage: "trash", role: .destructive) { if let s = selected { model.removeSource(s) } }
                     .disabled(selected == nil)
             }
+
+            Divider()
+            HStack {
+                Text("Playlist'ler, favoriler, geçmiş ve kaldığınız yerler").font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                Button("Yedekle…") { BackupActions.save(model) }.disabled(model.sources.isEmpty)
+                Button("Yedekten Yükle…") { BackupActions.restore(model) }
+            }
         }
         .padding(20)
-        .frame(width: 560, height: 360)
+        .frame(width: 560, height: 400)
         .sheet(isPresented: $showAdd) { AddPlaylistSheet() }
+        .sheet(item: $guideSource) { GuideSettingsSheet(source: $0) }
         .alert("Yeniden Adlandır", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Ad", text: $newName)
             Button("Kaydet") { if let r = renaming { model.renameSource(r, to: newName) } }

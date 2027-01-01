@@ -1,11 +1,13 @@
-import { fold, matches, UNCATEGORIZED, urlExtension, type Library, type MovieInfo, type PlaylistItem, type Series } from "../core/models.ts";
+import { UNCATEGORIZED, urlExtension, type Library, type MovieInfo, type PlaylistItem, type Series } from "../core/models.ts";
 import type { PlaylistSource } from "../core/store.ts";
 import { getPref, setPref } from "../core/store.ts";
 import { LIVE_SORTS, SORT_TITLES, sortItems, sortSeries, VOD_SORTS, type ContentSort } from "../core/sorting.ts";
+import { search } from "../core/search.ts";
+import { knownUpdate, RELEASES_PAGE, setUpdateCheck, updateCheckOn } from "../core/update.ts";
 import { parseCredentials } from "../core/xtream.ts";
 import { episodeCode } from "../core/progress.ts";
 import { DEFAULT_PLAYBACK, DELAY_CHOICES, ENGINE_HELP, ENGINE_NAMES, FREEZE_CHOICES, loadPlayback, NEXT_CHOICES, NEXT_COLOR_NAMES, NEXT_COLORS, RETRY_CHOICES, savePlayback, type PlaybackSettings } from "../core/playback.ts";
-import { ENGINES } from "../platform/media.ts";
+import { ENGINES, SENDS_USER_AGENT } from "../platform/media.ts";
 import { applyAdaptive } from "./artwork.ts";
 import { attached, clear, h, icon } from "./dom.ts";
 import { filterCategories, type CategoryEntry } from "../core/categories.ts";
@@ -15,8 +17,11 @@ import {
 } from "./categories.ts";
 import { animate, motionOn, setMotion } from "./motion.ts";
 import { focus, focused, startEditing } from "./nav.ts";
+import { guide, nowLine } from "./guide.ts";
+import { pushGuide, pushGuideSettings } from "./guidePage.ts";
 import { openPlayer } from "./player.ts";
 import { app } from "./state.ts";
+import { pushTransfer } from "./transferPage.ts";
 import { fmtNum, getLanguage, LANGUAGE_PREFS, locale, msg, t, type LanguagePref } from "../core/i18n.ts";
 
 declare const APP_VERSION: string;
@@ -70,13 +75,13 @@ export function focusFirst(container: ParentNode): void {
 }
 
 let toastTimer = 0;
-export function toast(text: string): void {
+export function toast(text: string, ms = 1800): void {
   let el = document.getElementById("toast");
   if (!el) { el = h("div", { id: "toast" }); document.body.appendChild(el); }
   el.textContent = text;
   el.className = "show";
   clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => (el!.className = ""), 1800);
+  toastTimer = window.setTimeout(() => (el!.className = ""), ms);
 }
 
 // Components --------------------------------------------------------------------------------
@@ -150,12 +155,16 @@ export function posterCard(title: string, image: string | undefined, opts: { sub
 }
 
 function channelCard(item: PlaylistItem): HTMLElement {
+  // Filled in once the card is on screen and its programme is known.
+  const bar = h("div", { class: "progress", style: { display: "none" } }, h("div"));
   return h("div", { class: "card channel focusable" },
     h("div", { class: "art" },
       img(item.logo, "logo", () => h("div", { class: "initials" }, initials(item.name))),
       app.isFavorite(item) ? h("div", { class: "fav" }, icon("star", 18)) : null,
+      bar,
     ),
     h("div", { class: "title" }, item.name),
+    nowLine(item, bar),
   );
 }
 
@@ -279,11 +288,11 @@ function meta(parts: (string | undefined)[]): HTMLElement | null {
   return text ? h("div", { class: "meta" }, text) : null;
 }
 
-function primaryButton(text: string, glyph: string | null, action: () => void, cls = ""): HTMLElement {
+export function primaryButton(text: string, glyph: string | null, action: () => void, cls = ""): HTMLElement {
   return onSelect(h("div", { class: `btn primary focusable ${cls}` }, glyph ? icon(glyph, 28) : null, h("span", null, text)), action);
 }
 
-function glassButton(text: string | null, glyph: string | null, action: () => void, cls = ""): HTMLElement {
+export function glassButton(text: string | null, glyph: string | null, action: () => void, cls = ""): HTMLElement {
   return onSelect(h("div", { class: `btn glass focusable ${text ? "" : "round"} ${cls}` }, glyph ? icon(glyph, 28) : null, text ? h("span", null, text) : null), action);
 }
 
@@ -597,10 +606,19 @@ function categoryBrowser(page: HTMLElement, lib: Library, section: BrowseSection
     }, 1200);
   };
 
-  const sort = () => sortChip(section, section === "live" ? LIVE_SORTS : VOD_SORTS, () => {
-    renderContent();
-    focus(host.querySelector<HTMLElement>(".sort-chip"));
-  });
+  const sort = () => {
+    const chip = sortChip(section, section === "live" ? LIVE_SORTS : VOD_SORTS, () => {
+      renderContent();
+      focus(host.querySelector<HTMLElement>(".sort-chip"));
+    });
+    if (section !== "live") return chip;
+    const open = h("div", { class: "chip guide-chip focusable" }, icon("clock", 24), h("span", null, t("TV Rehberi")));
+    open.addEventListener("click", () => {
+      if (guide.available) pushGuide(isCategory(selection) ? selection : null, getSort("live"));
+      else toast(t("Bu listede rehber yok. Ayarlar'da playlist'in saat düğmesiyle bir XMLTV adresi ekleyebilirsiniz."), 6000);
+    });
+    return h("div", { class: "header-chips", "data-row": true }, open, chip);
+  };
 
   const shelfFor = (name: string): HTMLElement => {
     const open = () => { select(name); focusFirst(host); };
@@ -666,10 +684,9 @@ function categoryBrowser(page: HTMLElement, lib: Library, section: BrowseSection
   };
 
   const searchResults = () => {
-    const q = fold(contentQuery);
     const inCategory = isCategory(selection) && !searchScope.all;
     const base = itemsOf(inCategory ? selection : null);
-    const found = (base as { key?: string; name: string }[]).filter((i) => matches(i, q)) as PlaylistItem[] | Series[];
+    const found = search(base as { key?: string; name: string }[], contentQuery) as PlaylistItem[] | Series[];
     host.appendChild(header(`“${contentQuery}”`, countOf(section, found.length)));
     if (isCategory(selection)) {
       const scope = (all: boolean, text: string) => {
@@ -756,7 +773,7 @@ function searchPage(page: HTMLElement, lib: Library): void {
     clearTimeout(timer);
     timer = window.setTimeout(() => {
       clear(results);
-      const q = fold(input.value.trim());
+      const q = input.value.trim();
       if (!q) return;
       const cats: [BrowseSection, string, CategoryEntry][] = [];
       for (const [section, kind] of [["movies", t("Film")], ["series", t("Dizi")], ["live", t("Canlı TV")]] as [BrowseSection, string][]) {
@@ -768,9 +785,9 @@ function searchPage(page: HTMLElement, lib: Library): void {
           c.addEventListener("click", () => openSection?.(section, e.name));
           return c;
         }))));
-      const ch = lib.allLive.filter((i) => matches(i, q)).slice(0, 60);
-      const mv = lib.allMovies.filter((i) => matches(i, q)).slice(0, 60);
-      const sr = lib.allSeries.filter((s) => matches(s, q)).slice(0, 60);
+      const ch = search(lib.allLive, q).slice(0, 60);
+      const mv = search(lib.allMovies, q).slice(0, 60);
+      const sr = search(lib.allSeries, q).slice(0, 60);
       if (!cats.length && !ch.length && !mv.length && !sr.length) results.appendChild(emptyState(t("Sonuç yok")));
       if (ch.length) results.appendChild(shelf(t("Kanallar"), ch.map((i) => channelButton(i, ch))));
       if (mv.length) results.appendChild(shelf(t("Filmler"), mv.map(movieCard)));
@@ -793,13 +810,16 @@ function settingsPage(page: HTMLElement): void {
     ), () => { if (!selected) { app.select(source.id); toast(t("{0} seçildi", source.name)); } });
     list.appendChild(h("div", { class: "source-row", "data-row": true }, card,
       glassButton(null, "refresh", () => { toast(t("Yenileniyor…")); void app.refresh(source); }),
+      glassButton(null, "clock", () => pushGuideSettings(source)),
       glassButton(null, "trash", () => { app.removeSource(source); toast(t("Playlist silindi")); }),
     ));
   }
   page.appendChild(list);
+  page.appendChild(h("div", { class: "chips", "data-row": true, "data-reveal": true }, glassButton(t("Mac ile Aktar"), "tv", pushTransfer)));
   page.appendChild(playbackSetting());
   page.appendChild(motionSetting());
   page.appendChild(languageSetting());
+  page.appendChild(updateSetting());
   page.appendChild(h("div", { class: "about", "data-reveal": true },
     h("h2", null, t("Hakkında")),
     h("div", { class: "about-card focusable" },
@@ -883,6 +903,28 @@ function motionSetting(): HTMLElement {
     h("h2", null, t("Animasyonlar")),
     h("p", { class: "muted" }, t("Ekranlar ve menüler arasındaki geçiş efektleri. TV yavaş kalıyorsa kapatın.")),
     h("div", { class: "chips", "data-row": true }, chips));
+}
+
+/** Settings section: whether to look for new releases, and the newer one when there is one. */
+function updateSetting(): HTMLElement {
+  const text = h("p", { class: "muted" });
+  const describeUpdate = () => {
+    const version = knownUpdate(APP_VERSION);
+    text.textContent = version ? t("Yeni sürüm: {0}. İndirmek için: {1}", version, RELEASES_PAGE)
+      : t("Günde bir kez GitHub'daki son sürüm numarasına bakar; kendiliğinden hiçbir şey indirmez.");
+  };
+  describeUpdate();
+  const chips = [true, false].map((on) => {
+    const chip = h("div", { class: `chip focusable ${on === updateCheckOn() ? "selected" : ""}` }, on ? t("Açık") : t("Kapalı"));
+    chip.addEventListener("click", () => {
+      setUpdateCheck(on);
+      chips.forEach((c) => c.classList.toggle("selected", c === chip));
+      describeUpdate();
+    });
+    return chip;
+  });
+  return h("div", { class: "language-setting", "data-reveal": true },
+    h("h2", null, t("Yeni sürümleri denetle")), text, h("div", { class: "chips", "data-row": true }, chips));
 }
 
 /** Language names are shown in their own language; "System" follows the TV's UI language. */
@@ -1100,7 +1142,7 @@ export function welcomeLayer(): Layer {
     h("h1", null, t("HLS Stream Player'a Hoş Geldiniz")),
     h("p", null, t("Başlamak için Xtream Codes hesabınızı ya da M3U playlist adresinizi ekleyin.")),
     h("p", null, t("Canlı yayınlar, filmler ve diziler otomatik olarak ayrılır.")),
-    primaryButton(t("Playlist Ekle"), "add", pushAddPlaylist, "autofocus"),
+    h("div", { class: "actions", "data-row": true }, primaryButton(t("Playlist Ekle"), "add", pushAddPlaylist, "autofocus"), glassButton(t("Mac ile Aktar"), "tv", pushTransfer)),
   );
   return { el };
 }
@@ -1116,6 +1158,7 @@ export function pushAddPlaylist(): void {
   const user = field(t("Kullanıcı adı"));
   const pass = field(t("Şifre"), "", "password");
   const url = field(t("M3U adresi"), t("http://sunucu:8080/get.php?username=…&type=m3u_plus"));
+  const agent = field("User-Agent", t("İsteğe bağlı; sağlayıcınız istiyorsa"));
   const error = h("div", { class: "error" });
   const hint = h("p", { class: "muted" }, t("İpucu: Sağlayıcınızın verdiği get.php?username=…&password=… linkini Sunucu alanına yapıştırırsanız bilgiler otomatik dolar."));
   const typingHelp = h("p", { class: "muted help" }, t("Yazmak için alanı seçip OK'a basın (veya tıklayın). Klavyede Enter ile sonraki alana geçin; Geri klavyeyi kapatır."));
@@ -1136,6 +1179,7 @@ export function pushAddPlaylist(): void {
     clear(fields);
     fields.appendChild(name.el);
     if (xtream) { fields.appendChild(server.el); fields.appendChild(user.el); fields.appendChild(pass.el); fields.appendChild(hint); } else fields.appendChild(url.el);
+    if (SENDS_USER_AGENT) fields.appendChild(agent.el);
   };
   xtreamChip.addEventListener("click", () => { xtream = true; renderFields(); });
   m3uChip.addEventListener("click", () => { xtream = false; renderFields(); });
@@ -1157,6 +1201,8 @@ export function pushAddPlaylist(): void {
       if (!/^https?:\/\//i.test(u)) { error.textContent = t("Geçerli bir http(s) adresi girin."); return; }
       source = { id, name: name.input.value.trim() || u.replace(/^https?:\/\//, "").split("/")[0], location: { kind: "remote", url: u } };
     }
+    const userAgent = agent.input.value.trim();
+    if (userAgent) source = { ...source, userAgent };
     busy = true;
     (addBtn.querySelector("span") as HTMLElement).textContent = t("Yükleniyor…");
     try {

@@ -20,7 +20,7 @@ class FakeEl {
 (globalThis as any).document = { createElement: (tag: string) => new FakeEl(tag) };
 
 /** Records calls and lets the test drive AVPlay's async callbacks. */
-function fakeAvplay(opts: { duration?: number; tracks?: { index: number; type: string; extra_info: string }[]; failOpen?: boolean } = {}) {
+function fakeAvplay(opts: { duration?: number; tracks?: { index: number; type: string; extra_info: string }[]; failOpen?: boolean; failProperty?: boolean } = {}) {
   const calls: string[] = [];
   let listener: Record<string, (...a: any[]) => void> = {};
   let prepared: { ok: () => void; fail: (e: unknown) => void } | null = null;
@@ -43,6 +43,7 @@ function fakeAvplay(opts: { duration?: number; tracks?: { index: number; type: s
     getCurrentStreamInfo: () => (opts.tracks ?? []).filter((t) => t.type === "AUDIO").slice(0, 1),
     setSelectTrack: (type, i) => { calls.push(`select ${type} ${i}`); },
     setSilentSubtitle: (s) => { calls.push(`silent ${s}`); },
+    setStreamingProperty: (type, value) => { if (opts.failProperty) throw new Error("unsupported"); calls.push(`property ${type} ${value}`); },
   };
   return { p, calls, fire: (name: string, ...a: any[]) => listener[name]?.(...a), prepare: () => prepared!.ok(), pending: () => prepared!.ok, failPrepare: () => prepared!.fail("x") };
 }
@@ -52,6 +53,18 @@ function events(engine: AvplayEngine) {
   engine.on = { playing: () => log.push("playing"), waiting: () => log.push("waiting"), time: () => log.push("time"), meta: () => log.push("meta"), error: () => log.push("error"), ended: () => log.push("ended") };
   return log;
 }
+
+test("AVPlay: a custom User-Agent is set between open and prepare; without one the TV's own is used", () => {
+  const f = fakeAvplay();
+  new AvplayEngine(f.p).load("http://host/live/1.ts", undefined, "VLC/3.0.20");
+  assert.deepEqual(f.calls.slice(2), ["open http://host/live/1.ts", "property USER_AGENT VLC/3.0.20", "rect 0,0,1920,1080", "display PLAYER_DISPLAY_MODE_LETTER_BOX", "prepare"]);
+  const plain = fakeAvplay();
+  new AvplayEngine(plain.p).load("http://host/live/1.ts");
+  assert.ok(!plain.calls.some((c) => c.startsWith("property")));
+  const old = fakeAvplay({ failProperty: true });
+  new AvplayEngine(old.p).load("http://host/live/1.ts", undefined, "VLC/3.0.20");
+  assert.equal(old.calls[old.calls.length - 1], "prepare");
+});
 
 test("AVPlay: open → full-screen rect → prepare → play, VOD duration and resume seek", () => {
   const f = fakeAvplay({ duration: 5_400_000 });

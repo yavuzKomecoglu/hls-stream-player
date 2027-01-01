@@ -28,6 +28,16 @@
    You only need to do this once. You can verify the download against `SHA256SUMS.txt` in the release:
    `shasum -a 256 HLSStreamPlayer-*-macOS.zip`.
 
+**With Homebrew** instead of steps 1 and 2 (this repository is the tap):
+
+```bash
+brew tap yavuzkomecoglu/hls-stream-player https://github.com/yavuzKomecoglu/hls-stream-player
+brew trust --cask yavuzkomecoglu/hls-stream-player/hls-stream-player   # Homebrew 6 and later
+brew install --cask yavuzkomecoglu/hls-stream-player/hls-stream-player
+```
+
+The first launch still needs step 3. Update with `brew upgrade --cask hls-stream-player`.
+
 Your data lives in `~/Library/Application Support/HLS Stream Player`. Deleting that folder resets the app.
 
 ### Keyboard shortcuts
@@ -41,6 +51,7 @@ Your data lives in `~/Library/Application Support/HLS Stream Player`. Deleting t
 | ⌥⌘S | Show / hide the category column |
 | ⌘K | Quick search (channels, movies, series) — system-wide: ⌃⌥Space |
 | ⇧⌘M | Multiview |
+| ⌘G | TV guide |
 | ⇧⌘L | Continue watching the last item |
 | ⌥⌘P | Mini player |
 
@@ -57,6 +68,7 @@ Your data lives in `~/Library/Application Support/HLS Stream Player`. Deleting t
 | I | Mini player | Mini player |
 | M | Mute | Mute |
 | L | Show / hide the channel list | Show / hide the list |
+| G | TV guide | – |
 | Esc | Leave full screen / close | Leave full screen / close |
 
 Trackpad: swipe horizontally to zap or seek, scroll vertically for volume, pinch for full screen.
@@ -273,8 +285,8 @@ Choose **Add Playlist**, give it a name and pick a type:
 
 | Type | What to enter |
 | --- | --- |
-| **M3U URL** | The playlist address, e.g. `https://example.com/list.m3u`. Optional User-Agent (macOS). |
-| **M3U File** (macOS) | Choose a `.m3u` / `.m3u8` file on your Mac. |
+| **M3U URL** | The playlist address, e.g. `https://example.com/list.m3u`. Optional User-Agent (macOS, Samsung). |
+| **M3U File** (macOS) | Choose a `.m3u` / `.m3u8` file on your Mac, drop it on the window, or use *Open With* in Finder. |
 | **Xtream Codes** | Server (`http://host:port`), username and password. You can also paste a full `get.php?username=…&password=…` link into *Server* — the fields fill in automatically. |
 
 Want to try the app first? Add the [demo playlist](../demo/README.md):
@@ -283,9 +295,45 @@ Want to try the app first? Add the [demo playlist](../demo/README.md):
 You can add several playlists and switch between them from the sidebar (macOS) or the playlist name at the top
 left (TVs). Settings → *Playlists* lets you refresh or delete them.
 
+**Backup (macOS):** *Settings → Playlists → Back Up…* saves your playlists, favorites, history and resume positions to a
+JSON file; *Restore…* (also on the welcome screen) adds them to what is there and deletes nothing. The file contains
+your playlist addresses and Xtream passwords in readable form, so keep it private.
+
 If an older TV feels slow, switch off the transitions and focus effects in *Settings → Animations*.
 
 ---
+
+## TV guide
+
+Channel cards, the channel list and the player show what is on now. The full guide shows three hours for every
+channel: on the Mac choose **TV Guide** in the sidebar (⌘G, or `G` in the player), on the TVs open *Live TV* and
+choose **TV Guide** next to the sort button. Selecting a programme opens its channel.
+
+On the TV remote ←/→ step through the programmes and, at the edge, two hours further; ↑/↓ change the channel and CH+/CH−
+turn the page.
+
+Where the guide comes from:
+
+- **Xtream Codes:** from your panel, for the channels on screen. It starts at the running programme.
+- **M3U:** from the XMLTV file named in the playlist (`url-tvg` or `x-tvg-url`), plain or `.gz`.
+- **Your own address:** *Settings → Playlists → Guide…* on the Mac, the clock button next to the playlist on the TVs.
+
+Channels are matched by `tvg-id`, otherwise by name ("TR: Channel One FHD" finds "Channel One"). If programmes appear at
+the wrong time, correct them with *Time shift* in the same place.
+
+## Transfer between Mac and TV
+
+Your playlists, favorites, watch history and resume positions can move between the Mac app and the TV apps, so you do
+not have to type long addresses with the remote. Both devices must be on the same network.
+
+1. On the Mac open *Settings → TV* and choose **Start Transfer**. It shows the Mac's address and a 6-digit code.
+2. On the TV choose **Transfer with Mac** (on the welcome screen or in *Settings*) and enter both.
+3. Choose **Get from Mac** to bring the Mac's playlists to the TV, or **Send to Mac** for the other way.
+
+Nothing is deleted: both sides are merged, and for each movie or episode the device that played it last decides where
+you left off. Playlists that are files on the Mac stay on the Mac. The transfer is encrypted and is possible only while
+that settings page is open; after five wrong codes it stops. If the Mac cannot be reached and its firewall is on, allow
+incoming connections for HLS Stream Player in *System Settings → Network → Firewall*.
 
 ## Advanced Playback
 
@@ -321,7 +369,8 @@ list in this repository contains only public test streams and openly licensed fi
 
 **A stream doesn't play.**
 Check that the same URL plays in another player (VLC, Safari). Some providers require a specific User-Agent —
-on macOS you can set it on the playlist; the TV apps cannot send a custom one. On the TVs (webOS, Tizen) the TV's decoder is used, so a few codecs that macOS plays (e.g. some AC3 / DTS
+on macOS and Samsung TVs you can enter it when adding the playlist (on Samsung it is sent with the streams, by the
+AVPlay engine; the list itself is downloaded with the TV's own). LG TVs cannot send a custom one. On the TVs (webOS, Tizen) the TV's decoder is used, so a few codecs that macOS plays (e.g. some AC3 / DTS
 tracks on older TVs) may not be supported by the TV hardware. Trying the other engine in
 [Advanced Playback](#advanced-playback) can help.
 
