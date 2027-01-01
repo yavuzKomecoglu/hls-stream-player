@@ -28,6 +28,16 @@
    You only need to do this once. You can verify the download against `SHA256SUMS.txt` in the release:
    `shasum -a 256 HLSStreamPlayer-*-macOS.zip`.
 
+**With Homebrew** instead of steps 1 and 2 (this repository is the tap):
+
+```bash
+brew tap yavuzkomecoglu/hls-stream-player https://github.com/yavuzKomecoglu/hls-stream-player
+brew trust --cask yavuzkomecoglu/hls-stream-player/hls-stream-player   # Homebrew 6 and later
+brew install --cask yavuzkomecoglu/hls-stream-player/hls-stream-player
+```
+
+The first launch still needs step 3. Update with `brew upgrade --cask hls-stream-player`.
+
 Your data lives in `~/Library/Application Support/HLS Stream Player`. Deleting that folder resets the app.
 
 ### Keyboard shortcuts

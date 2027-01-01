@@ -48,6 +48,7 @@ More translations are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 2. **Install**
    - **macOS:** unzip, drag `HLSStreamPlayer.app` to *Applications*. The app is not notarized, so the first time
      right-click it → **Open** (or run `xattr -dr com.apple.quarantine /Applications/HLSStreamPlayer.app`).
+     Or install it [with Homebrew](docs/USER_GUIDE.md#install).
    - **LG TV:** turn on LG's Developer Mode and install the `.ipk` with
      [webOS Dev Manager](https://github.com/webosbrew/dev-manager-desktop) or `ares-install`. Step by step in the
      [user guide](docs/USER_GUIDE.md#lg-webos-tv).
