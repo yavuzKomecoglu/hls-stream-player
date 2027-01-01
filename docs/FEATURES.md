@@ -18,6 +18,7 @@ share the same design language, playlist engine and library logic; each adds wha
 | `#EXTINF` attributes (`tvg-id`, `tvg-name`, `tvg-logo`, `group-title`), `#EXTGRP` | ✅ | ✅ | ✅ |
 | Per-stream headers: `#EXTVLCOPT` user-agent / referrer and Kodi-style `url\|User-Agent=…&Referer=…` | ✅ | — | — |
 | Fast, chunked parsing of very large playlists (tens of thousands of entries) with an on-device cache | ✅ | ✅ | ✅ |
+| Backup to a JSON file and restore: playlists, favorites, history, resume positions | ✅ | — | — |
 | Manual refresh, automatic refresh when the cache is older than a day | ✅ | ✅ | ✅ |
 
 ## Library

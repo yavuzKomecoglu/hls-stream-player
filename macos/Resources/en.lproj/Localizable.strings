@@ -42,11 +42,13 @@
 "Bitince" = "At end";
 "Bitiş: %@" = "Expires: %@";
 "Bu bölüm bitince" = "When this episode ends";
+"Bu dosya bir HLS Stream Player yedeği değil." = "This file is not an HLS Stream Player backup.";
 "Bu içerik açılamadı." = "This content couldn’t be opened.";
 "Bu odak açıkken HLS Stream Player'ın hangi bölümle açılacağını ve çentik bildirimlerini ayarlar." = "Sets which section HLS Stream Player opens with and the notch notifications while this Focus is on.";
 "Bu playlist'te dizi bulunmuyor." = "This playlist has no series.";
 "Bu playlist'te film bulunmuyor." = "This playlist has no movies.";
 "Bu uygulama, herkesin kendi HLS ve M3U yayın listelerini sade ve şık bir arayüzle izleyebilmesi için açık kaynak olarak geliştirilmiştir. İyi seyirler yo :)" = "This app is developed as open source so that everyone can watch their own HLS and M3U playlists with a clean, elegant interface. İyi seyirler yo :)";
+"Bu yedek daha yeni bir sürümle alınmış. Önce uygulamayı güncelleyin." = "This backup was made with a newer version. Update the app first.";
 "BÖLÜM" = "EPISODE";
 "BÖLÜM %lld" = "EPISODE %lld";
 "Bölüm" = "Episode";
@@ -79,6 +81,7 @@
 "Doldur" = "Fill";
 "Donan canlı yayını yeniden başlat" = "Restart a frozen live stream";
 "Dosya" = "File";
+"Dosyası bulunamadığı için eklenmeyenler: %@" = "Not added because the file is missing: %@";
 "Duraklat" = "Pause";
 "Durdur" = "Stop";
 "Düzen" = "Layout";
@@ -113,6 +116,7 @@
 "Filmler" = "Movies";
 "Filmler ve Bölümler" = "Movies and Episodes";
 "Filmlerde ara  ⌘F" = "Search movies  ⌘F";
+"Playlist'ler, favoriler, geçmiş ve kaldığınız yerler" = "Playlists, favorites, history and resume positions";
 "Uygulama içi animasyonlar" = "In-app animations";
 "Sayfa geçişleri ve üzerine gelme efektleri. Sistem Ayarları › Erişilebilirlik'te “Hareketi azalt” açıksa animasyonlar zaten kapalıdır." = "Page transitions and hover effects. Animations are already off when “Reduce motion” is on in System Settings › Accessibility.";
 "Genel" = "General";
@@ -254,6 +258,13 @@
 "Beyaz" = "White";
 "Koyu" = "Dark";
 "Mavi" = "Blue";
+"Yedek kaydedilemedi" = "Couldn't save the backup";
+"Yedek yüklendi" = "Backup restored";
+"Yedek yüklenemedi" = "Couldn't restore the backup";
+"Yedek; playlist adreslerinizi ve Xtream şifrelerinizi okunabilir halde içerir. Başkalarıyla paylaşmayın." = "The backup contains your playlist addresses and Xtream passwords in readable form. Don't share it.";
+"Yedekle…" = "Back Up…";
+"Yedekteki playlist'ler, favoriler ve kaldığınız yerler mevcut olanlara eklenir; hiçbir şey silinmez." = "The playlists, favorites and resume positions in the backup are added to yours; nothing is deleted.";
+"Yedekten Yükle…" = "Restore…";
 "Yeşil" = "Green";
 "Mor" = "Purple";
 "Kırmızı" = "Red";
