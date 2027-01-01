@@ -51,8 +51,19 @@ async function start() {
   const scene = new THREE.Scene(), cssScene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(36, 1, 0.1, 60);
   scene.add(camera);
   const load = (url) => new Promise((ok) => new THREE.TextureLoader().load(url, (x) => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; ok(x); }, undefined, () => ok(new THREE.Texture())));
-  const mac = { [lang]: await load(`img/mac-${lang}.jpg`) };
-  const room = createRoom(scene, { mac: mac[lang] });
+  const mac = {};
+  /** What the Mac shows: the home screen, or the transfer page while the TV shows its side of it. */
+  async function macPicture(chapter) {
+    const name = `${chapter === "transfer" ? "mac-transfer" : "mac"}-${lang}`;
+    if (!mac[name]) {
+      const map = mac[name] = await load(`img/${name}.jpg`);
+      // This window is taller than the Mac's screen: leave out its title bar.
+      if (chapter === "transfer") { map.repeat.y = 0.907; map.offset.y = 0.02; }
+    }
+    return mac[name];
+  }
+  const room = createRoom(scene, { mac: await macPicture() });
+  const showMac = async () => { const on = chapter, l = lang, map = await macPicture(on); if (on === chapter && l === lang) room.macScreen.material.map = map; };
 
   // The app on the TV ------------------------------------------------------------------------
   const panel = document.createElement("div");
@@ -82,8 +93,7 @@ async function start() {
   onLang = async () => {
     void app.load(lang);
     shelves?.drawTitles();
-    mac[lang] ??= await load(`img/mac-${lang}.jpg`);
-    room.macScreen.material.map = mac[lang];
+    await showMac();
   };
   const sound = $("#sound");
   sound.onclick = () => app.setMuted(!app.muted);
@@ -99,19 +109,27 @@ async function start() {
     hero: [[-2.3, 1.5, 7.1], [-1.25, 1.5, 0], 0.75, 0],
     playlist: [[-0.6, 1.72, 7.5], [-1.15, 1.7, 0], 0.12, 0],
     remote: [[-0.2, 1.62, 6.0], [-0.85, 1.6, 0], 0.35, 1],
+    guide: [[-0.3, 1.58, 5.6], [-0.8, 1.58, 0], 0.3, 0],
+    search: [[-0.1, 1.5, 5.9], [-0.85, 1.55, 0], 0.5, 0],
     next: [[-0.3, 1.5, 5.7], [-0.8, 1.55, 0], 0, 0],
+    transfer: [[-0.35, 1.75, 7.1], [-0.55, 1.08, 2], 0.45, 0],
     devices: [[-0.35, 1.75, 6.9], [-0.55, 1.0, 2], 0.6, 0],
+    features: [[-3.3, 1.35, 8.6], [-1.55, 1.25, 0], 0.9, 0],
     get: [[-3.3, 1.35, 8.6], [-1.55, 1.25, 0], 0.9, 0],
   };
   const TALL = {
     hero: [[-0.5, 1.6, 11.6], [0, 0.55, 0], 0.75, 0],
     playlist: [[0, 1.7, 12], [0, 0.45, 0], 0.12, 0],
     remote: [[0, 1.6, 11.2], [0, 0.2, 0], 0.35, 0],
+    guide: [[0, 1.6, 10.6], [0, 0.4, 0], 0.3, 0],
+    search: [[0, 1.6, 10.8], [0, 0.4, 0], 0.5, 0],
     next: [[0.1, 1.6, 10.6], [0, 0.45, 0], 0, 0],
+    transfer: [[0.3, 2.3, 11.2], [0.22, -0.1, 2], 0.45, 0],
     devices: [[0.3, 2.3, 11.6], [0.22, -0.1, 2], 0.6, 0],
+    features: [[0.4, 1.6, 12], [0, 0.3, 0], 0.9, 0],
     get: [[0.4, 1.6, 12], [0, 0.3, 0], 0.9, 0],
   };
-  const SCENES = { hero: "film", playlist: "browse", remote: "browse", next: "next", devices: "browse", get: "film" };
+  const SCENES = { hero: "film", playlist: "browse", remote: "browse", guide: "guide", search: "search", next: "next", transfer: "transfer", devices: "browse", features: "film", get: "film" };
   const sections = [...document.querySelectorAll("section")];
   const copies = sections.map((s) => s.querySelector(".copy"));
   let tall = false, vw = 1, vh = 1, stops = [], quality = 1;
@@ -165,15 +183,15 @@ async function start() {
     camera.position.x += sway.x * 0.22; camera.position.y += sway.y * 0.1;
     camera.lookAt(look);
 
-    macNow += ((chapter === "devices" ? 1 : 0) - macNow) * (calm.matches ? 1 : 1 - Math.exp(-dt * 3.5));
+    macNow += ((chapter === "devices" || chapter === "transfer" ? 1 : 0) - macNow) * (calm.matches ? 1 : 1 - Math.exp(-dt * 3.5));
     gain += ((chapter === "next" ? 3 : 1) - gain) * (1 - Math.exp(-dt * 3));
     room.openMac(macNow);
     const now = (k < 0.5 ? from : to).ch;
-    if (now !== chapter) { chapter = now; document.body.dataset.ch = now; clearTimeout(cue); if (ready) cue = setTimeout(() => app.play(SCENES[chapter]), 220); }
+    if (now !== chapter) { chapter = now; document.body.dataset.ch = now; void showMac(); clearTimeout(cue); if (ready) cue = setTimeout(() => app.play(SCENES[chapter]), 220); }
 
     // On phones the text would slide over the TV: it fades out before it gets there.
     copies.forEach((el, n) => {
-      if (n === copies.length - 1) return;
+      if (el.closest("#features, #get")) return;
       const top = tall ? el.getBoundingClientRect().top / vh : 0;
       const seen = clamp(1.15 - (top < 0 ? -top * 8 : n ? top * 1.6 : 0));
       el.style.opacity = seen > 0.99 ? "" : seen.toFixed(2);

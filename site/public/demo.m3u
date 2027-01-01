@@ -1,4 +1,20 @@
 #EXTM3U
+#EXTINF:-1 group-title="Live | Demo Channels",City News
+https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8?city-news
+#EXTINF:-1 group-title="Live | Demo Channels",Match Day
+https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8?match-day
+#EXTINF:-1 group-title="Live | Demo Channels",Jazz Room
+https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8?jazz-room
+#EXTINF:-1 group-title="Live | Demo Channels",Wild Coast
+https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8?wild-coast
+#EXTINF:-1 group-title="Live | Demo Channels",Kids Corner
+https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8?kids-corner
+#EXTINF:-1 group-title="Live | Demo Channels",Old Films
+https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8?old-films
+#EXTINF:-1 group-title="Live | Demo Channels",Kitchen One
+https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8?kitchen-one
+#EXTINF:-1 group-title="Live | Demo Channels",Space Feed
+https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8?space-feed
 #EXTINF:-1 group-title="Live | Test Streams",Akamai Live Test
 https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8
 #EXTINF:-1 group-title="Live | Test Streams",Unified Streaming Live

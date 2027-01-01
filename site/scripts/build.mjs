@@ -18,7 +18,9 @@ cpSync(`${webos}/dist`, "dist/app", { recursive: true });
 cpSync("public/posters", "dist/app/posters", { recursive: true });
 for (const lang of ["en", "tr"]) {
   cpSync(`${shots}/${lang}/macos-home.jpg`, `dist/img/mac-${lang}.jpg`);
+  cpSync(`${shots}/${lang}/macos-transfer.jpg`, `dist/img/mac-transfer-${lang}.jpg`);
   cpSync(`${shots}/${lang}/webos-home.jpg`, `dist/img/tv-${lang}.jpg`);
+  for (const name of ["guide", "search"]) cpSync(`${shots}/${lang}/webos-${name}.jpg`, `dist/img/${name}-${lang}.jpg`);
 }
 cpSync(`${shots}/en/webos-next-episode.jpg`, "dist/img/next.jpg");
 cpSync("../docs/covers/cover-social-en.png", "dist/img/social.png");
