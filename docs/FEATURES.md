@@ -10,7 +10,7 @@ share the same design language, playlist engine and library logic; each adds wha
 | | macOS | webOS | Tizen |
 | --- | :---: | :---: | :---: |
 | M3U / M3U8 playlist by URL (HTTP / HTTPS) | ✅ | ✅ | ✅ |
-| Local `.m3u` file | ✅ | — | — |
+| Local `.m3u` file: choose it, drop it on the window or open it from Finder | ✅ | — | — |
 | Xtream Codes (server + username + password, or paste a `get.php?username=…` link) | ✅ | ✅ | ✅ |
 | Xtream account info (expiry date, allowed connections) | ✅ | ✅ | ✅ |
 | Several playlists side by side, switch any time | ✅ | ✅ | ✅ |

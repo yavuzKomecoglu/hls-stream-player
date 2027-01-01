@@ -113,6 +113,7 @@
 "Filmler" = "Movies";
 "Filmler ve Bölümler" = "Movies and Episodes";
 "Filmlerde ara  ⌘F" = "Search movies  ⌘F";
+"M3U dosyasını veya adresini buraya bırakın" = "Drop an M3U file or link here";
 "Uygulama içi animasyonlar" = "In-app animations";
 "Sayfa geçişleri ve üzerine gelme efektleri. Sistem Ayarları › Erişilebilirlik'te “Hareketi azalt” açıksa animasyonlar zaten kapalıdır." = "Page transitions and hover effects. Animations are already off when “Reduce motion” is on in System Settings › Accessibility.";
 "Genel" = "General";

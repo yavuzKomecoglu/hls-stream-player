@@ -19,6 +19,7 @@ struct ContentView: View {
     /// Search applied to the lists, trailing typing by a moment so huge lists are not filtered per keystroke.
     @State private var appliedSearch = ""
     @State private var showAddPlaylist = false
+    @State private var dropTargeted = false
     @State private var resumeRequest: ResumeRequest?
 
     struct ResumeRequest: Identifiable {
@@ -34,6 +35,11 @@ struct ContentView: View {
             .tint(.white)
             .sheet(isPresented: $showAddPlaylist) { AddPlaylistSheet() }
             .onReceive(NotificationCenter.default.publisher(for: .showAddPlaylist)) { _ in showAddPlaylist = true }
+            .onChange(of: MacServices.shared.offeredPlaylist, initial: true) { _, url in if url != nil { showAddPlaylist = true } }
+            .dropDestination(for: URL.self) { urls, _ in
+                urls.contains { MacServices.shared.offerPlaylist($0) }
+            } isTargeted: { dropTargeted = $0 }
+            .overlay { if dropTargeted { DropHint() } }
             .onChange(of: section) {
                 path = []
                 search = ""
@@ -196,6 +202,22 @@ struct ContentView: View {
         MacServices.shared.multiview.stopAll()
         player.open(item, queue: queue, startAt: position)
         openWindow(id: "player")
+    }
+}
+
+/// Shown over the window while a file or link is dragged onto it.
+private struct DropHint: View {
+    var body: some View {
+        RoundedRectangle(cornerRadius: 24)
+            .strokeBorder(.white.opacity(0.7), style: StrokeStyle(lineWidth: 3, dash: [12, 8]))
+            .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 24))
+            .overlay {
+                Label("M3U dosyasını veya adresini buraya bırakın", systemImage: "plus.rectangle.on.folder")
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundStyle(.white)
+            }
+            .padding(16)
+            .allowsHitTesting(false)
     }
 }
 
