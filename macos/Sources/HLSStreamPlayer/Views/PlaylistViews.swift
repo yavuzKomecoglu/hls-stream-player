@@ -177,6 +177,7 @@ struct SettingsView: View {
     @State private var showAdd = false
     @State private var renaming: PlaylistSource?
     @State private var newName = ""
+    @State private var guideSource: PlaylistSource?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -207,6 +208,7 @@ struct SettingsView: View {
                 Button("Yeniden Adlandır") { if let s = selected { startRename(s) } }.disabled(selected == nil)
                 Button("Yenile", systemImage: "arrow.clockwise") { if let s = selected { Task { await model.refresh(s) } } }
                     .disabled(selected == nil)
+                Button("Rehber…") { guideSource = selected }.disabled(selected == nil)
                 Spacer()
                 Button("Sil", systemImage: "trash", role: .destructive) { if let s = selected { model.removeSource(s) } }
                     .disabled(selected == nil)
@@ -223,6 +225,7 @@ struct SettingsView: View {
         .padding(20)
         .frame(width: 560, height: 400)
         .sheet(isPresented: $showAdd) { AddPlaylistSheet() }
+        .sheet(item: $guideSource) { GuideSettingsSheet(source: $0) }
         .alert("Yeniden Adlandır", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Ad", text: $newName)
             Button("Kaydet") { if let r = renaming { model.renameSource(r, to: newName) } }

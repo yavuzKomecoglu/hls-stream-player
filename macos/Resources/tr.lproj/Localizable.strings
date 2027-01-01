@@ -14,6 +14,8 @@
 "%lld. kanal yok" = "%lld. kanal yok";
 "%lld. kanal yok." = "%lld. kanal yok.";
 "10 sn geri (←)" = "10 sn geri (←)";
+"2 saat geri" = "2 saat geri";
+"2 saat ileri" = "2 saat ileri";
 "2 veya 4 kanalı aynı anda izleyin · ⇧⌘M" = "2 veya 4 kanalı aynı anda izleyin · ⇧⌘M";
 "30 sn ileri (→)" = "30 sn ileri (→)";
 "Ad" = "Ad";
@@ -24,6 +26,7 @@
 "Ana Sayfa" = "Ana Sayfa";
 "Ara" = "Ara";
 "Arama kapsamı" = "Arama kapsamı";
+"Ayarlar › Playlist'ler › Rehber… ile bir XMLTV adresi ekleyebilirsiniz." = "Ayarlar › Playlist'ler › Rehber… ile bir XMLTV adresi ekleyebilirsiniz.";
 "Ayarlar…" = "Ayarlar…";
 "Aynı Wi-Fi ağındaki iPhone'dan ve ona bağlı Apple Watch'tan bu Mac'teki oynatıcıyı yönetin: duraklat, kanal değiştir, ses, uyku zamanlayıcısı, favori kanalı aç. iPhone'da: Ayarlar › Mac Kumandası." = "Aynı Wi-Fi ağındaki iPhone'dan ve ona bağlı Apple Watch'tan bu Mac'teki oynatıcıyı yönetin: duraklat, kanal değiştir, ses, uyku zamanlayıcısı, favori kanalı aç. iPhone'da: Ayarlar › Mac Kumandası.";
 "Aç" = "Aç";
@@ -38,12 +41,16 @@
 "Baştan Başla" = "Baştan Başla";
 "Bildirimler açık" = "Bildirimler açık";
 "Bildirimler sessiz" = "Bildirimler sessiz";
+"Bilgi yok" = "Bilgi yok";
 "Birden fazla kanalı aynı anda izlemek için Çoklu İzleme penceresini açar." = "Birden fazla kanalı aynı anda izlemek için Çoklu İzleme penceresini açar.";
 "Bitince" = "Bitince";
 "Bitiş: %@" = "Bitiş: %@";
+"Boş bırakırsanız listede yazan rehber kullanılır." = "Boş bırakırsanız listede yazan rehber kullanılır.";
+"Boş bırakırsanız panelin kendi rehberi kullanılır." = "Boş bırakırsanız panelin kendi rehberi kullanılır.";
 "Bu bölüm bitince" = "Bu bölüm bitince";
 "Bu dosya bir HLS Stream Player yedeği değil." = "Bu dosya bir HLS Stream Player yedeği değil.";
 "Bu içerik açılamadı." = "Bu içerik açılamadı.";
+"Bu listede rehber yok" = "Bu listede rehber yok";
 "Bu odak açıkken HLS Stream Player'ın hangi bölümle açılacağını ve çentik bildirimlerini ayarlar." = "Bu odak açıkken HLS Stream Player'ın hangi bölümle açılacağını ve çentik bildirimlerini ayarlar.";
 "Bu playlist'te dizi bulunmuyor." = "Bu playlist'te dizi bulunmuyor.";
 "Bu playlist'te film bulunmuyor." = "Bu playlist'te film bulunmuyor.";
@@ -122,6 +129,15 @@
 "Günde bir kez GitHub'daki son sürüm numarasına bakar; kendiliğinden hiçbir şey indirmez." = "Günde bir kez GitHub'daki son sürüm numarasına bakar; kendiliğinden hiçbir şey indirmez.";
 "M3U dosyasını veya adresini buraya bırakın" = "M3U dosyasını veya adresini buraya bırakın";
 "Playlist'ler, favoriler, geçmiş ve kaldığınız yerler" = "Playlist'ler, favoriler, geçmiş ve kaldığınız yerler";
+"Programlar yanlış saatte görünüyorsa 30 dakikalık adımlarla düzeltin." = "Programlar yanlış saatte görünüyorsa 30 dakikalık adımlarla düzeltin.";
+"Rehber adresi (XMLTV)" = "Rehber adresi (XMLTV)";
+"Rehber alınamadı" = "Rehber alınamadı";
+"Rehber…" = "Rehber…";
+"Saat kaydırma: %@ saat" = "Saat kaydırma: %@ saat";
+"Saat kaydırma: yok" = "Saat kaydırma: yok";
+"TV Rehberi · %@" = "TV Rehberi · %@";
+"TV Rehberi" = "TV Rehberi";
+"Tüm Kanallar" = "Tüm Kanallar";
 "Uygulama içi animasyonlar" = "Uygulama içi animasyonlar";
 "Sayfa geçişleri ve üzerine gelme efektleri. Sistem Ayarları › Erişilebilirlik'te “Hareketi azalt” açıksa animasyonlar zaten kapalıdır." = "Sayfa geçişleri ve üzerine gelme efektleri. Sistem Ayarları › Erişilebilirlik'te “Hareketi azalt” açıksa animasyonlar zaten kapalıdır.";
 "Genel" = "Genel";
@@ -379,6 +395,7 @@
 "İçerikte Ara" = "İçerikte Ara";
 "Şifre" = "Şifre";
 "Şimdi Yeniden Başlat" = "Şimdi Yeniden Başlat";
+"Şimdi" = "Şimdi";
 "Şu an" = "Şu an";
 "Şu an bir şey oynatılmıyor" = "Şu an bir şey oynatılmıyor";
 "“%@” içinde" = "“%@” içinde";

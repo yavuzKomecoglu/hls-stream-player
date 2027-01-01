@@ -163,6 +163,11 @@ final class MacServices {
         return true
     }
 
+    func showGuide() {
+        showMain()
+        NotificationCenter.default.post(name: .openGuide, object: nil)
+    }
+
     /// Continue the most recent unfinished movie / episode (Siri, Shortcuts, menu bar).
     @discardableResult
     func resumeLatest() -> Bool {

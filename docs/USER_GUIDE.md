@@ -51,6 +51,7 @@ Your data lives in `~/Library/Application Support/HLS Stream Player`. Deleting t
 | ⌥⌘S | Show / hide the category column |
 | ⌘K | Quick search (channels, movies, series) — system-wide: ⌃⌥Space |
 | ⇧⌘M | Multiview |
+| ⌘G | TV guide |
 | ⇧⌘L | Continue watching the last item |
 | ⌥⌘P | Mini player |
 
@@ -67,6 +68,7 @@ Your data lives in `~/Library/Application Support/HLS Stream Player`. Deleting t
 | I | Mini player | Mini player |
 | M | Mute | Mute |
 | L | Show / hide the channel list | Show / hide the list |
+| G | TV guide | – |
 | Esc | Leave full screen / close | Leave full screen / close |
 
 Trackpad: swipe horizontally to zap or seek, scroll vertically for volume, pinch for full screen.
@@ -300,6 +302,24 @@ your playlist addresses and Xtream passwords in readable form, so keep it privat
 If an older TV feels slow, switch off the transitions and focus effects in *Settings → Animations*.
 
 ---
+
+## TV guide
+
+Channel cards, the channel list and the player show what is on now. The full guide shows three hours for every
+channel: on the Mac choose **TV Guide** in the sidebar (⌘G, or `G` in the player), on the TVs open *Live TV* and
+choose **TV Guide** next to the sort button. Selecting a programme opens its channel.
+
+On the TV remote ←/→ step through the programmes and, at the edge, two hours further; ↑/↓ change the channel and CH+/CH−
+turn the page.
+
+Where the guide comes from:
+
+- **Xtream Codes:** from your panel, for the channels on screen. It starts at the running programme.
+- **M3U:** from the XMLTV file named in the playlist (`url-tvg` or `x-tvg-url`), plain or `.gz`.
+- **Your own address:** *Settings → Playlists → Guide…* on the Mac, the clock button next to the playlist on the TVs.
+
+Channels are matched by `tvg-id`, otherwise by name ("TR: Channel One FHD" finds "Channel One"). If programmes appear at
+the wrong time, correct them with *Time shift* in the same place.
 
 ## Advanced Playback
 

@@ -13,6 +13,10 @@ public struct PlaylistSource: Identifiable, Codable, Hashable, Sendable {
     public var location: Location
     public var userAgent: String?
     public var lastUpdated: Date?
+    /// XMLTV guide entered by hand; otherwise the list's or the panel's own guide is used.
+    public var epgURL: URL?
+    /// Hours added to the guide's times.
+    public var epgShift: Double?
     /// Last known Xtream account details (expiry, connections), for display.
     public var account: XtreamAccount?
 
@@ -184,6 +188,32 @@ public final class Store: @unchecked Sendable {
         try? FileManager.default.removeItem(at: cacheURL(id))
         try? FileManager.default.removeItem(at: stateURL(id))
         try? FileManager.default.removeItem(at: xtreamDir(id))
+        try? FileManager.default.removeItem(at: guideURL(id))
+    }
+
+    private func guideURL(_ id: UUID) -> URL { root.appendingPathComponent("playlists/\(id.uuidString).guide") }
+
+    public func loadGuide(for id: UUID) -> CachedGuide? {
+        (try? Data(contentsOf: guideURL(id))).flatMap { try? PropertyListDecoder().decode(CachedGuide.self, from: $0) }
+    }
+
+    public func saveGuide(_ guide: CachedGuide, for id: UUID) {
+        let encoder = PropertyListEncoder()
+        encoder.outputFormat = .binary
+        try? encoder.encode(guide).write(to: guideURL(id), options: .atomic)
+    }
+}
+
+/// A downloaded XMLTV guide, kept next to the playlist it belongs to.
+public struct CachedGuide: Codable, Sendable {
+    public var url: URL
+    public var at: Date
+    public var data: GuideData
+
+    public init(url: URL, at: Date, data: GuideData) {
+        self.url = url
+        self.at = at
+        self.data = data
     }
 }
 

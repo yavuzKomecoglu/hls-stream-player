@@ -1,7 +1,7 @@
 import Foundation
 
 /// One programme of a channel's guide.
-public struct EPGProgramme: Hashable, Sendable {
+public struct EPGProgramme: Hashable, Codable, Sendable {
     public var title: String
     public var start: Date
     public var end: Date

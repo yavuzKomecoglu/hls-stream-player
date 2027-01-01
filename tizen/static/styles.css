@@ -223,6 +223,43 @@ body { background: radial-gradient(ellipse 1400px 700px at 50% 0, rgba(42, 46, 6
   font-size: 24px; font-weight: 600; opacity: 0; transition: opacity 0.2s, transform 0.2s; z-index: 100; }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+.channel .now-line { font-size: 17px; color: var(--text3); margin-top: 2px; height: 22px; line-height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: transform 0.2s, color 0.2s; }
+.channel.focused .now-line { color: var(--text2); transform: translateY(8px); }
+.header-chips { display: flex; flex: none; }
+.guide-chip { display: flex; align-items: center; }
+.guide-chip .icon { margin: 0 10px 0 -4px; }
+.player-epg { font-size: 24px; margin-top: 12px; }
+.player-epg-bar { width: 420px; height: 6px; margin: 8px 0; border-radius: 3px; background: rgba(255, 255, 255, 0.3); overflow: hidden; }
+.player-epg-bar div { height: 6px; background: var(--accent); }
+.side-name .now-line { font-size: 18px; font-weight: 400; opacity: 0.65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* TV guide (guidePage.ts): fixed rows of 100 px, 1500 px = 3 hours ------------------------- */
+.guide { background: var(--bg); }
+.guide-head { position: absolute; left: 60px; top: 36px; width: 1800px; display: flex; align-items: flex-start; }
+.guide-head h1 { flex: none; width: 300px; font-size: 40px; }
+.guide-info { flex: 1; min-width: 0; }
+.guide-title { font-size: 30px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.guide-sub { font-size: 20px; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.guide-controls { position: absolute; left: 0; right: 0; top: 112px; padding: 12px 60px; }
+.guide-space { flex: 1; }
+.guide-ruler { position: absolute; left: 360px; top: 196px; width: 1500px; height: 34px; font-size: 20px; font-weight: 600; color: var(--text2); }
+.guide-day { position: absolute; left: -300px; }
+.guide-hour { position: absolute; padding-left: 4px; }
+.guide-grid { position: absolute; left: 60px; top: 236px; width: 1800px; height: 800px; }
+.guide-row { position: absolute; left: 0; width: 1800px; height: 94px; }
+.guide-channel { position: absolute; left: 0; top: 0; width: 290px; height: 94px; display: flex; align-items: center; font-size: 21px; font-weight: 600; }
+.guide-channel .logo-box { width: 84px; height: 60px; margin-right: 14px; }
+.guide-channel span { overflow: hidden; max-height: 54px; line-height: 27px; }
+.guide-line { position: absolute; left: 300px; top: 0; width: 1500px; height: 94px; }
+.guide-cell { position: absolute; top: 0; height: 94px; padding: 16px 14px; border-radius: 12px; overflow: hidden; background: var(--surface); }
+.guide-cell.live { background: rgba(255, 255, 255, 0.16); }
+.guide-cell.gap { background: rgba(255, 255, 255, 0.03); color: var(--text3); }
+.guide-cell.focused { background: #fff; color: #000; }
+.guide-name { font-size: 22px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.guide-time { font-size: 17px; margin-top: 6px; opacity: 0.6; white-space: nowrap; overflow: hidden; }
+.guide-now { position: absolute; top: 0; width: 2px; background: var(--accent); pointer-events: none; }
+.guide-shift { min-width: 200px; text-align: center; font-size: 24px; font-weight: 700; line-height: 52px; margin-right: 12px; }
+
 /* Player ----------------------------------------------------------------------------------- */
 .player { background: #000; }
 .video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #000; object-fit: contain; }

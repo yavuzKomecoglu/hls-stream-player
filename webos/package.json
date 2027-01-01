@@ -19,6 +19,7 @@
     "typescript": "5.7.3"
   },
   "dependencies": {
+    "fflate": "0.8.4",
     "hls.js": "1.7.5"
   }
 }

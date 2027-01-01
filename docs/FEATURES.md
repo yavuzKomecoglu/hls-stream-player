@@ -38,6 +38,7 @@ share the same design language, playlist engine and library logic; each adds wha
 | Resume movies and episodes where you stopped | ✅ | ✅ | ✅ |
 | Progress bar on movies and episodes: how far you got, full once watched | ✅ | ✅ | ✅ |
 | Series cards show where you left off: last watched episode (`S02E04`) and a progress bar through it; the next episode once it is finished | ✅ | ✅ | ✅ |
+| **TV guide**: what is on now on cards, in the channel list and in the player; three-hour guide for all channels (XMLTV, `.gz` too, or the Xtream panel), own guide address and time shift per playlist | ✅ | ✅ | ✅ |
 | Generated artwork (initials or colored poster) when a logo is missing — same colors on every platform | ✅ | ✅ | ✅ |
 
 ## Player

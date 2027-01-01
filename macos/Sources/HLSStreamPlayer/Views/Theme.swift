@@ -205,6 +205,9 @@ struct ChannelCard: View {
     let item: PlaylistItem
     var isPlaying = false
     var isFavorite = false
+    /// What is on now, when the guide knows it. With a guide the line is always there, so that cards keep their height.
+    var programme: EPGProgramme?
+    var hasGuide = false
 
     @State private var hovering = false
 
@@ -220,6 +223,9 @@ struct ChannelCard: View {
             }
             .aspectRatio(16 / 9, contentMode: .fit)
             .clipShape(RoundedRectangle(cornerRadius: Theme.cardRadius))
+            .overlay(alignment: .bottom) {
+                if let programme { ProgressStrip(progress: programme.progress()).padding(10) }
+            }
             .overlay(alignment: .topLeading) {
                 if isPlaying { LiveBadge(text: String(localized: "OYNATILIYOR")).padding(8) }
             }
@@ -230,11 +236,12 @@ struct ChannelCard: View {
             }
             .modifier(HoverLift(hovering: $hovering))
 
-            Text(item.name)
-                .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(hovering ? .white : Theme.secondaryText)
-                .lineLimit(1)
-                .offset(y: hovering ? 6 : 0)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(item.name).font(.system(size: 13, weight: .medium)).foregroundStyle(hovering ? .white : Theme.secondaryText)
+                if hasGuide { Text(programme?.title ?? " ").font(.system(size: 11)).foregroundStyle(Theme.tertiaryText) }
+            }
+            .lineLimit(1)
+            .offset(y: hovering ? 6 : 0)
         }
         .contentShape(Rectangle())
         .onHover { hovering = $0 }

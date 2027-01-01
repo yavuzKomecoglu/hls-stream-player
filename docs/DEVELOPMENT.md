@@ -284,6 +284,7 @@ tests (and copy TypeScript changes to `tizen/`, which shares the webOS files):
 | Library & series grouping | `StreamCore/MediaLibrary.swift` | `src/core/library.ts` |
 | Typo-tolerant search | `StreamCore/FuzzySearch.swift` | `src/core/search.ts` |
 | Sorting | `StreamCore/Sorting.swift` | `src/core/sorting.ts` |
+| TV guide (XMLTV) | `StreamCore/XMLTV.swift` | `src/core/xmltv.ts` |
 | Category grouping | `StreamCore/CategoryGrouping.swift` | `src/core/categories.ts` |
 | Placeholder artwork colors | `Support/EmptyArtwork.swift` | `src/ui/pages.ts` (`artworkHue`) |
 
@@ -293,7 +294,6 @@ tests (and copy TypeScript changes to `tizen/`, which shares the webOS files):
 - Android TV / Google TV and Android
 - A shared TypeScript package for the webOS and Tizen apps instead of copied files
 - More UI languages
-- Full XMLTV EPG grid
 - Signed & notarized macOS builds, LG Content Store and Samsung Seller Office submission
 
 Ideas and pull requests are welcome — see [CONTRIBUTING.md](../CONTRIBUTING.md).

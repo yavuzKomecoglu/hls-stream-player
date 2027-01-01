@@ -56,6 +56,7 @@ struct ContentView: View {
                 // Changing the section clears the path; push after that has happened.
                 DispatchQueue.main.async { path = [.series(series)] }
             }
+            .onReceive(NotificationCenter.default.publisher(for: .openGuide)) { _ in section = .guide }
             .onReceive(NotificationCenter.default.publisher(for: .openCategory)) { note in
                 guard let target = note.object as? CategoryTarget else { return }
                 model.selectCategory(target.name, in: target.section)
@@ -125,6 +126,7 @@ struct ContentView: View {
                     switch section ?? .home {
                     case .home: HomePage(library: library)
                     case .live: LiveTVPage(library: library, search: appliedSearch)
+                    case .guide: GuidePage(library: library, search: appliedSearch)
                     case .movies: MoviesPage(library: library, search: appliedSearch)
                     case .series: SeriesPage(library: library, search: appliedSearch)
                     case .favorites: FavoritesPage(search: appliedSearch)
@@ -153,7 +155,7 @@ struct ContentView: View {
                 }
             }
             switch section ?? .home {
-            case .live: ToolbarItem { sortMenu(\.liveSort, ContentSort.liveOptions) }
+            case .live, .guide: ToolbarItem { sortMenu(\.liveSort, ContentSort.liveOptions) }
             case .movies: ToolbarItem { sortMenu(\.movieSort, ContentSort.vodOptions) }
             case .series: ToolbarItem { sortMenu(\.seriesSort, ContentSort.vodOptions) }
             default: ToolbarItem { EmptyView() }
@@ -199,7 +201,7 @@ struct ContentView: View {
 
     private var searchPrompt: String {
         switch section ?? .home {
-        case .live: String(localized: "Kanal ara")
+        case .live, .guide: String(localized: "Kanal ara")
         case .movies: String(localized: "Film ara")
         case .series: String(localized: "Dizi ara")
         default: String(localized: "Ara")

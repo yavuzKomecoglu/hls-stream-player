@@ -451,6 +451,7 @@ struct PlayerView: View {
             case "f": isMini ? setMini(false) : toggleFullScreen()
             case "m": player.isMuted.toggle()
             case "l": showQueue.toggle()
+            case "g": MacServices.shared.showGuide()
             case "n": player.playNext()
             case "p": player.playPrevious()
             case "+", "=": player.volume = min(150, player.volume + 10)
@@ -892,7 +893,9 @@ private struct QueueRow: View {
     let item: PlaylistItem
     let isCurrent: Bool
     let action: () -> Void
+    @Environment(AppModel.self) private var model
     @State private var hovering = false
+    @State private var epg: EPGNowNext?
 
     var body: some View {
         Button(action: action) {
@@ -901,9 +904,12 @@ private struct QueueRow: View {
                     .frame(width: 44, height: 30)
                     .padding(4)
                     .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
-                Text(item.type == .series ? "\(item.episode.map { "\($0). " } ?? "")\(item.name)" : item.name)
-                    .font(.system(size: 13, weight: isCurrent ? .bold : .medium))
-                    .lineLimit(1)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(item.type == .series ? "\(item.episode.map { "\($0). " } ?? "")\(item.name)" : item.name)
+                        .font(.system(size: 13, weight: isCurrent ? .bold : .medium))
+                    if let now = epg?.now { Text(now.title).font(.system(size: 11)).foregroundStyle(Theme.secondaryText) }
+                }
+                .lineLimit(1)
                 Spacer(minLength: 0)
                 if isCurrent {
                     Image(systemName: "speaker.wave.2.fill").font(.system(size: 11)).foregroundStyle(Theme.accent)
@@ -916,6 +922,7 @@ private struct QueueRow: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
+        .nowNext(of: item, model: model, $epg)
     }
 }
 

@@ -17,6 +17,8 @@ import {
 } from "./categories.ts";
 import { animate, motionOn, setMotion } from "./motion.ts";
 import { focus, focused, startEditing } from "./nav.ts";
+import { guide, nowLine } from "./guide.ts";
+import { pushGuide, pushGuideSettings } from "./guidePage.ts";
 import { openPlayer } from "./player.ts";
 import { app } from "./state.ts";
 import { fmtNum, getLanguage, LANGUAGE_PREFS, locale, msg, t, type LanguagePref } from "../core/i18n.ts";
@@ -153,12 +155,16 @@ export function posterCard(title: string, image: string | undefined, opts: { sub
 }
 
 function channelCard(item: PlaylistItem): HTMLElement {
+  // Filled in once the card is on screen and its programme is known.
+  const bar = h("div", { class: "progress", style: { display: "none" } }, h("div"));
   return h("div", { class: "card channel focusable" },
     h("div", { class: "art" },
       img(item.logo, "logo", () => h("div", { class: "initials" }, initials(item.name))),
       app.isFavorite(item) ? h("div", { class: "fav" }, icon("star", 18)) : null,
+      bar,
     ),
     h("div", { class: "title" }, item.name),
+    nowLine(item, bar),
   );
 }
 
@@ -600,10 +606,19 @@ function categoryBrowser(page: HTMLElement, lib: Library, section: BrowseSection
     }, 1200);
   };
 
-  const sort = () => sortChip(section, section === "live" ? LIVE_SORTS : VOD_SORTS, () => {
-    renderContent();
-    focus(host.querySelector<HTMLElement>(".sort-chip"));
-  });
+  const sort = () => {
+    const chip = sortChip(section, section === "live" ? LIVE_SORTS : VOD_SORTS, () => {
+      renderContent();
+      focus(host.querySelector<HTMLElement>(".sort-chip"));
+    });
+    if (section !== "live") return chip;
+    const open = h("div", { class: "chip guide-chip focusable" }, icon("clock", 24), h("span", null, t("TV Rehberi")));
+    open.addEventListener("click", () => {
+      if (guide.available) pushGuide(isCategory(selection) ? selection : null, getSort("live"));
+      else toast(t("Bu listede rehber yok. Ayarlar'da playlist'in saat düğmesiyle bir XMLTV adresi ekleyebilirsiniz."), 6000);
+    });
+    return h("div", { class: "header-chips", "data-row": true }, open, chip);
+  };
 
   const shelfFor = (name: string): HTMLElement => {
     const open = () => { select(name); focusFirst(host); };
@@ -795,6 +810,7 @@ function settingsPage(page: HTMLElement): void {
     ), () => { if (!selected) { app.select(source.id); toast(t("{0} seçildi", source.name)); } });
     list.appendChild(h("div", { class: "source-row", "data-row": true }, card,
       glassButton(null, "refresh", () => { toast(t("Yenileniyor…")); void app.refresh(source); }),
+      glassButton(null, "clock", () => pushGuideSettings(source)),
       glassButton(null, "trash", () => { app.removeSource(source); toast(t("Playlist silindi")); }),
     ));
   }
