@@ -1,0 +1,814 @@
+diff --git a/contrib/src/ffmpeg/nocrypto/aes.c b/contrib/src/ffmpeg/nocrypto/aes.c
+new file mode 100644
+index 0000000000..6a6848bb39
+--- /dev/null
++++ b/contrib/src/ffmpeg/nocrypto/aes.c
+@@ -0,0 +1,32 @@
++/*
++ * Placeholder that replaces the cipher of the same name in FFmpeg.
++ * It keeps the interface and reports that the cipher is not available, so that
++ * the library has no cryptography of its own. Output buffers are zeroed.
++ *
++ * Distributed under the same terms as FFmpeg (LGPL 2.1 or later).
++ */
++#include <errno.h>
++#include <string.h>
++#include "error.h"
++#include "mem.h"
++#include "aes.h"
++
++struct AVAES { int unused; };
++const int av_aes_size = sizeof(struct AVAES);
++
++struct AVAES *av_aes_alloc(void)
++{
++    return av_mallocz(sizeof(struct AVAES));
++}
++
++int av_aes_init(struct AVAES *c, const uint8_t *key, int key_bits, int decrypt)
++{
++    return AVERROR(ENOSYS);
++}
++
++
++void av_aes_crypt(struct AVAES *c, uint8_t *dst, const uint8_t *src,
++    int count, uint8_t *iv, int decrypt)
++{
++    memset(dst, 0, count * (size_t)16);
++}
+diff --git a/contrib/src/ffmpeg/nocrypto/aes_ctr.c b/contrib/src/ffmpeg/nocrypto/aes_ctr.c
+new file mode 100644
+index 0000000000..09b81ea154
+--- /dev/null
++++ b/contrib/src/ffmpeg/nocrypto/aes_ctr.c
+@@ -0,0 +1,55 @@
++/*
++ * Placeholder that replaces the cipher of the same name in FFmpeg.
++ * It keeps the interface and reports that the cipher is not available, so that
++ * the library has no cryptography of its own. Output buffers are zeroed.
++ *
++ * Distributed under the same terms as FFmpeg (LGPL 2.1 or later).
++ */
++#include <errno.h>
++#include <string.h>
++#include "error.h"
++#include "mem.h"
++#include "aes_ctr.h"
++
++struct AVAESCTR { uint8_t iv[16]; };
++
++struct AVAESCTR *av_aes_ctr_alloc(void)
++{
++    return av_mallocz(sizeof(struct AVAESCTR));
++}
++
++int av_aes_ctr_init(struct AVAESCTR *c, const uint8_t *key)
++{
++    return AVERROR(ENOSYS);
++}
++
++void av_aes_ctr_free(struct AVAESCTR *c)
++{
++    av_free(c);
++}
++
++void av_aes_ctr_crypt(struct AVAESCTR *c, uint8_t *dst, const uint8_t *src, int size)
++{
++    memset(dst, 0, size);
++}
++
++const uint8_t *av_aes_ctr_get_iv(struct AVAESCTR *c)
++{
++    return c->iv;
++}
++
++void av_aes_ctr_set_random_iv(struct AVAESCTR *c)
++{
++}
++
++void av_aes_ctr_set_iv(struct AVAESCTR *c, const uint8_t *iv)
++{
++}
++
++void av_aes_ctr_set_full_iv(struct AVAESCTR *c, const uint8_t *iv)
++{
++}
++
++void av_aes_ctr_increment_iv(struct AVAESCTR *c)
++{
++}
+diff --git a/contrib/src/ffmpeg/nocrypto/asfcrypt.c b/contrib/src/ffmpeg/nocrypto/asfcrypt.c
+new file mode 100644
+index 0000000000..a5753bc6b5
+--- /dev/null
++++ b/contrib/src/ffmpeg/nocrypto/asfcrypt.c
+@@ -0,0 +1,15 @@
++/*
++ * Placeholder that replaces the cipher of the same name in FFmpeg.
++ * It keeps the interface and reports that the cipher is not available, so that
++ * the library has no cryptography of its own. Output buffers are zeroed.
++ *
++ * Distributed under the same terms as FFmpeg (LGPL 2.1 or later).
++ */
++#include <errno.h>
++#include <string.h>
++#include "asfcrypt.h"
++
++void ff_asfcrypt_dec(const uint8_t key[20], uint8_t *data, int len)
++{
++    memset(data, 0, len);
++}
+diff --git a/contrib/src/ffmpeg/nocrypto/blowfish.c b/contrib/src/ffmpeg/nocrypto/blowfish.c
+new file mode 100644
+index 0000000000..548ba014c9
+--- /dev/null
++++ b/contrib/src/ffmpeg/nocrypto/blowfish.c
+@@ -0,0 +1,32 @@
++/*
++ * Placeholder that replaces the cipher of the same name in FFmpeg.
++ * It keeps the interface and reports that the cipher is not available, so that
++ * the library has no cryptography of its own. Output buffers are zeroed.
++ *
++ * Distributed under the same terms as FFmpeg (LGPL 2.1 or later).
++ */
++#include <errno.h>
++#include <string.h>
++#include "error.h"
++#include "mem.h"
++#include "blowfish.h"
++
++AVBlowfish *av_blowfish_alloc(void)
++{
++    return av_mallocz(sizeof(AVBlowfish));
++}
++
++void av_blowfish_init(AVBlowfish *c, const uint8_t *key, int key_len)
++{
++}
++
++void av_blowfish_crypt_ecb(AVBlowfish *c, uint32_t *xl, uint32_t *xr, int decrypt)
++{
++    *xl = *xr = 0;
++}
++
++void av_blowfish_crypt(struct AVBlowfish *c, uint8_t *dst, const uint8_t *src,
++    int count, uint8_t *iv, int decrypt)
++{
++    memset(dst, 0, count * (size_t)8);
++}
+diff --git a/contrib/src/ffmpeg/nocrypto/camellia.c b/contrib/src/ffmpeg/nocrypto/camellia.c
+new file mode 100644
+index 0000000000..a53081f633
+--- /dev/null
++++ b/contrib/src/ffmpeg/nocrypto/camellia.c
+@@ -0,0 +1,32 @@
++/*
++ * Placeholder that replaces the cipher of the same name in FFmpeg.
++ * It keeps the interface and reports that the cipher is not available, so that
++ * the library has no cryptography of its own. Output buffers are zeroed.
++ *
++ * Distributed under the same terms as FFmpeg (LGPL 2.1 or later).
++ */
++#include <errno.h>
++#include <string.h>
++#include "error.h"
++#include "mem.h"
++#include "camellia.h"
++
++struct AVCAMELLIA { int unused; };
++const int av_camellia_size = sizeof(struct AVCAMELLIA);
++
++struct AVCAMELLIA *av_camellia_alloc(void)
++{
++    return av_mallocz(sizeof(struct AVCAMELLIA));
++}
++
++int av_camellia_init(struct AVCAMELLIA *c, const uint8_t *key, int key_bits)
++{
++    return AVERROR(ENOSYS);
++}
++
++
++void av_camellia_crypt(struct AVCAMELLIA *c, uint8_t *dst, const uint8_t *src,
++    int count, uint8_t *iv, int decrypt)
++{
++    memset(dst, 0, count * (size_t)16);
++}
+diff --git a/contrib/src/ffmpeg/nocrypto/cast5.c b/contrib/src/ffmpeg/nocrypto/cast5.c
+new file mode 100644
+index 0000000000..c59367e0e7
+--- /dev/null
++++ b/contrib/src/ffmpeg/nocrypto/cast5.c
+@@ -0,0 +1,38 @@
++/*
++ * Placeholder that replaces the cipher of the same name in FFmpeg.
++ * It keeps the interface and reports that the cipher is not available, so that
++ * the library has no cryptography of its own. Output buffers are zeroed.
++ *
++ * Distributed under the same terms as FFmpeg (LGPL 2.1 or later).
++ */
++#include <errno.h>
++#include <string.h>
++#include "error.h"
++#include "mem.h"
++#include "cast5.h"
++
++struct AVCAST5 { int unused; };
++const int av_cast5_size = sizeof(struct AVCAST5);
++
++struct AVCAST5 *av_cast5_alloc(void)
++{
++    return av_mallocz(sizeof(struct AVCAST5));
++}
++
++int av_cast5_init(struct AVCAST5 *c, const uint8_t *key, int key_bits)
++{
++    return AVERROR(ENOSYS);
++}
++
++
++void av_cast5_crypt(struct AVCAST5 *c, uint8_t *dst, const uint8_t *src,
++    int count, int decrypt)
++{
++    memset(dst, 0, count * (size_t)8);
++}
++
++void av_cast5_crypt2(struct AVCAST5 *c, uint8_t *dst, const uint8_t *src,
++    int count, uint8_t *iv, int decrypt)
++{
++    memset(dst, 0, count * (size_t)8);
++}
+diff --git a/contrib/src/ffmpeg/nocrypto/des.c b/contrib/src/ffmpeg/nocrypto/des.c
+new file mode 100644
+index 0000000000..7bb5d93e76
+--- /dev/null
++++ b/contrib/src/ffmpeg/nocrypto/des.c
+@@ -0,0 +1,33 @@
++/*
++ * Placeholder that replaces the cipher of the same name in FFmpeg.
++ * It keeps the interface and reports that the cipher is not available, so that
++ * the library has no cryptography of its own. Output buffers are zeroed.
++ *
++ * Distributed under the same terms as FFmpeg (LGPL 2.1 or later).
++ */
++#include <errno.h>
++#include <string.h>
++#include "error.h"
++#include "mem.h"
++#include "des.h"
++
++AVDES *av_des_alloc(void)
++{
++    return av_mallocz(sizeof(AVDES));
++}
++
++int av_des_init(AVDES *c, const uint8_t *key, int key_bits, int decrypt)
++{
++    return AVERROR(ENOSYS);
++}
++
++void av_des_crypt(struct AVDES *c, uint8_t *dst, const uint8_t *src,
++    int count, uint8_t *iv, int decrypt)
++{
++    memset(dst, 0, count * (size_t)8);
++}
++
++void av_des_mac(AVDES *c, uint8_t *dst, const uint8_t *src, int count)
++{
++    memset(dst, 0, 8);
++}
+diff --git a/contrib/src/ffmpeg/nocrypto/rc4.c b/contrib/src/ffmpeg/nocrypto/rc4.c
+new file mode 100644
+index 0000000000..dd4b13734d
+--- /dev/null
++++ b/contrib/src/ffmpeg/nocrypto/rc4.c
+@@ -0,0 +1,28 @@
++/*
++ * Placeholder that replaces the cipher of the same name in FFmpeg.
++ * It keeps the interface and reports that the cipher is not available, so that
++ * the library has no cryptography of its own. Output buffers are zeroed.
++ *
++ * Distributed under the same terms as FFmpeg (LGPL 2.1 or later).
++ */
++#include <errno.h>
++#include <string.h>
++#include "error.h"
++#include "mem.h"
++#include "rc4.h"
++
++AVRC4 *av_rc4_alloc(void)
++{
++    return av_mallocz(sizeof(AVRC4));
++}
++
++int av_rc4_init(AVRC4 *c, const uint8_t *key, int key_bits, int decrypt)
++{
++    return AVERROR(ENOSYS);
++}
++
++void av_rc4_crypt(struct AVRC4 *c, uint8_t *dst, const uint8_t *src,
++    int count, uint8_t *iv, int decrypt)
++{
++    memset(dst, 0, count * (size_t)1);
++}
+diff --git a/contrib/src/ffmpeg/nocrypto/tea.c b/contrib/src/ffmpeg/nocrypto/tea.c
+new file mode 100644
+index 0000000000..f6db86df31
+--- /dev/null
++++ b/contrib/src/ffmpeg/nocrypto/tea.c
+@@ -0,0 +1,31 @@
++/*
++ * Placeholder that replaces the cipher of the same name in FFmpeg.
++ * It keeps the interface and reports that the cipher is not available, so that
++ * the library has no cryptography of its own. Output buffers are zeroed.
++ *
++ * Distributed under the same terms as FFmpeg (LGPL 2.1 or later).
++ */
++#include <errno.h>
++#include <string.h>
++#include "error.h"
++#include "mem.h"
++#include "tea.h"
++
++struct AVTEA { int unused; };
++const int av_tea_size = sizeof(struct AVTEA);
++
++struct AVTEA *av_tea_alloc(void)
++{
++    return av_mallocz(sizeof(struct AVTEA));
++}
++
++void av_tea_init(struct AVTEA *c, const uint8_t key[16], int rounds)
++{
++}
++
++
++void av_tea_crypt(struct AVTEA *c, uint8_t *dst, const uint8_t *src,
++    int count, uint8_t *iv, int decrypt)
++{
++    memset(dst, 0, count * (size_t)8);
++}
+diff --git a/contrib/src/ffmpeg/nocrypto/twofish.c b/contrib/src/ffmpeg/nocrypto/twofish.c
+new file mode 100644
+index 0000000000..b90e8ed26e
+--- /dev/null
++++ b/contrib/src/ffmpeg/nocrypto/twofish.c
+@@ -0,0 +1,32 @@
++/*
++ * Placeholder that replaces the cipher of the same name in FFmpeg.
++ * It keeps the interface and reports that the cipher is not available, so that
++ * the library has no cryptography of its own. Output buffers are zeroed.
++ *
++ * Distributed under the same terms as FFmpeg (LGPL 2.1 or later).
++ */
++#include <errno.h>
++#include <string.h>
++#include "error.h"
++#include "mem.h"
++#include "twofish.h"
++
++struct AVTWOFISH { int unused; };
++const int av_twofish_size = sizeof(struct AVTWOFISH);
++
++struct AVTWOFISH *av_twofish_alloc(void)
++{
++    return av_mallocz(sizeof(struct AVTWOFISH));
++}
++
++int av_twofish_init(struct AVTWOFISH *c, const uint8_t *key, int key_bits)
++{
++    return AVERROR(ENOSYS);
++}
++
++
++void av_twofish_crypt(struct AVTWOFISH *c, uint8_t *dst, const uint8_t *src,
++    int count, uint8_t *iv, int decrypt)
++{
++    memset(dst, 0, count * (size_t)16);
++}
+diff --git a/contrib/src/ffmpeg/nocrypto/xtea.c b/contrib/src/ffmpeg/nocrypto/xtea.c
+new file mode 100644
+index 0000000000..e0d2230fdb
+--- /dev/null
++++ b/contrib/src/ffmpeg/nocrypto/xtea.c
+@@ -0,0 +1,37 @@
++/*
++ * Placeholder that replaces the cipher of the same name in FFmpeg.
++ * It keeps the interface and reports that the cipher is not available, so that
++ * the library has no cryptography of its own. Output buffers are zeroed.
++ *
++ * Distributed under the same terms as FFmpeg (LGPL 2.1 or later).
++ */
++#include <errno.h>
++#include <string.h>
++#include "error.h"
++#include "mem.h"
++#include "xtea.h"
++
++AVXTEA *av_xtea_alloc(void)
++{
++    return av_mallocz(sizeof(AVXTEA));
++}
++
++void av_xtea_init(AVXTEA *c, const uint8_t key[16])
++{
++}
++
++void av_xtea_le_init(AVXTEA *c, const uint8_t key[16])
++{
++}
++
++void av_xtea_crypt(struct AVXTEA *c, uint8_t *dst, const uint8_t *src,
++    int count, uint8_t *iv, int decrypt)
++{
++    memset(dst, 0, count * (size_t)8);
++}
++
++void av_xtea_le_crypt(struct AVXTEA *c, uint8_t *dst, const uint8_t *src,
++    int count, uint8_t *iv, int decrypt)
++{
++    memset(dst, 0, count * (size_t)8);
++}
+diff --git a/contrib/src/ffmpeg/rules.mak b/contrib/src/ffmpeg/rules.mak
+index 5895615497..cadc084868 100644
+--- a/contrib/src/ffmpeg/rules.mak
++++ b/contrib/src/ffmpeg/rules.mak
+@@ -248,6 +248,12 @@ ffmpeg: ffmpeg-$(FFMPEG_VERSION).tar.xz .sum-ffmpeg
+ 	$(APPLY) $(SRC)/ffmpeg/0011-avcodec-videotoolboxenc-disable-calls-on-unsupported.patch
+ 	$(APPLY) $(SRC)/ffmpeg/avcodec-fix-compilation-visionos.patch
+ 	$(APPLY) $(SRC)/ffmpeg/avcodec-enable-audiotoolbox-ac3.patch
++ifdef HAVE_DARWIN_OS
++	# no ciphers in the library: see nocrypto/
++	cp $(foreach f,aes aes_ctr blowfish camellia cast5 des rc4 tea twofish xtea,$(SRC)/ffmpeg/nocrypto/$(f).c) $(UNPACK_DIR)/libavutil/
++	cp $(SRC)/ffmpeg/nocrypto/asfcrypt.c $(UNPACK_DIR)/libavformat/
++	sed -i.orig -e 's,x86/aes\.o x86/aes_init\.o,,' $(UNPACK_DIR)/libavutil/x86/Makefile
++endif
+ 	$(MOVE)
+ 
+ .ffmpeg: ffmpeg
+diff --git a/extras/package/apple/build.conf b/extras/package/apple/build.conf
+index a67ed078dc..76494aee10 100644
+--- a/extras/package/apple/build.conf
++++ b/extras/package/apple/build.conf
+@@ -63,7 +63,6 @@ export VLC_CONTRIB_OPTIONS_BASE=(
+     --disable-aribb24
+     --disable-aribb25
+     --enable-vpx
+-    --enable-libdsm
+     --enable-libplacebo
+     --disable-sparkle
+     --disable-breakpad
+@@ -80,6 +79,16 @@ export VLC_CONTRIB_OPTIONS_BASE=(
+ export VLC_CONTRIB_OPTIONS_MACOSX=(
+     --disable-twolame
+     --disable-microdns
++    --disable-gcrypt
++    --disable-gpg-error
++    --disable-ssh2
++    --disable-librist
++    --disable-smb2
++    --disable-libdsm
++    --disable-nfs
++    --disable-libtasn1
++    --disable-libarchive
++    --disable-shout
+ )
+ 
+ # Additional contrib bootstrap options for iOS
+@@ -160,7 +169,9 @@ export VLC_CONFIG_OPTIONS_BASE=(
+ )
+ 
+ # Additional configure options for macOS
+-export VLC_CONFIG_OPTIONS_MACOSX=()
++export VLC_CONFIG_OPTIONS_MACOSX=(
++    --disable-libgcrypt
++)
+ 
+ # Additional configure options for iOS
+ export VLC_CONFIG_OPTIONS_IOS=()
+diff --git a/modules/demux/adaptive/encryption/CommonEncryption.cpp b/modules/demux/adaptive/encryption/CommonEncryption.cpp
+index 552979b106..ee126adf78 100644
+--- a/modules/demux/adaptive/encryption/CommonEncryption.cpp
++++ b/modules/demux/adaptive/encryption/CommonEncryption.cpp
+@@ -28,7 +28,10 @@
+ 
+ #include <vlc_common.h>
+ 
+-#ifdef HAVE_GCRYPT
++#ifdef __APPLE__
++ /* AES from the operating system, so that libgcrypt is not needed. */
++ #include <CommonCrypto/CommonCryptor.h>
++#elif defined(HAVE_GCRYPT)
+  #include <gcrypt.h>
+  #include <vlc_gcrypt.h>
+ #endif
+@@ -68,7 +71,7 @@ bool CommonEncryptionSession::start(SharedResources *res, const CommonEncryption
+     if(ctx)
+         close();
+     encryption = enc;
+-#ifndef HAVE_GCRYPT
++#if !defined(HAVE_GCRYPT) && !defined(__APPLE__)
+     /* We don't use the SharedResources */
+     VLC_UNUSED(res);
+ #else
+@@ -82,6 +85,14 @@ bool CommonEncryptionSession::start(SharedResources *res, const CommonEncryption
+                 return false;
+         }
+ 
++#ifdef __APPLE__
++        if(encryption.iv.size() != 16)
++            return false;
++        CCCryptorRef handle = nullptr;
++        if(CCCryptorCreate(kCCDecrypt, kCCAlgorithmAES, 0 /* CBC, no padding */,
++                           &key[0], 16, &encryption.iv[0], &handle) != kCCSuccess)
++            return false;
++#else
+         vlc_gcrypt_init();
+         gcry_cipher_hd_t handle;
+         if( gcry_cipher_open(&handle, GCRY_CIPHER_AES, GCRY_CIPHER_MODE_CBC, 0) ||
+@@ -92,6 +103,7 @@ bool CommonEncryptionSession::start(SharedResources *res, const CommonEncryption
+             ctx = nullptr;
+             return false;
+         }
++#endif
+         ctx = handle;
+     }
+ #endif
+@@ -100,7 +112,11 @@ bool CommonEncryptionSession::start(SharedResources *res, const CommonEncryption
+ 
+ void CommonEncryptionSession::close()
+ {
+-#ifdef HAVE_GCRYPT
++#ifdef __APPLE__
++    if(ctx)
++        CCCryptorRelease(reinterpret_cast<CCCryptorRef>(ctx));
++    ctx = nullptr;
++#elif defined(HAVE_GCRYPT)
+     gcry_cipher_hd_t handle = reinterpret_cast<gcry_cipher_hd_t>(ctx);
+     if(ctx)
+         gcry_cipher_close(handle);
+@@ -110,15 +126,23 @@ void CommonEncryptionSession::close()
+ 
+ size_t CommonEncryptionSession::decrypt(void *inputdata, size_t inputbytes, bool last)
+ {
+-#ifndef HAVE_GCRYPT
++#if !defined(HAVE_GCRYPT) && !defined(__APPLE__)
+     VLC_UNUSED(inputdata);
+     VLC_UNUSED(last);
++#else
++#ifdef __APPLE__
++    size_t moved = 0;
++    auto failed = [&] {
++        return CCCryptorUpdate(reinterpret_cast<CCCryptorRef>(ctx), inputdata, inputbytes,
++                               inputdata, inputbytes, &moved) != kCCSuccess || moved != inputbytes;
++    };
+ #else
+     gcry_cipher_hd_t handle = reinterpret_cast<gcry_cipher_hd_t>(ctx);
++    auto failed = [&] { return gcry_cipher_decrypt(handle, inputdata, inputbytes, nullptr, 0) != 0; };
++#endif
+     if(encryption.method == CommonEncryption::Method::AES_128 && ctx)
+     {
+-        if ((inputbytes % 16) != 0 || inputbytes < 16 ||
+-            gcry_cipher_decrypt(handle, inputdata, inputbytes, nullptr, 0))
++        if ((inputbytes % 16) != 0 || inputbytes < 16 || failed())
+         {
+             inputbytes = 0;
+         }
+diff --git a/modules/mux/mpeg/csa.c b/modules/mux/mpeg/csa.c
+index a262ddc630..2e2e035958 100644
+--- a/modules/mux/mpeg/csa.c
++++ b/modules/mux/mpeg/csa.c
+@@ -1,5 +1,5 @@
+ /*****************************************************************************
+- * libcsa.c: CSA scrambler/descrambler
++ * libcsa.c: placeholder, this build has no CSA scrambler/descrambler
+  *****************************************************************************
+  * Copyright (C) 2004-2005 Laurent Aimar
+  * Copyright (C) the deCSA authors
+@@ -26,217 +26,42 @@
+ # include "config.h"
+ #endif
+ 
+-#include <assert.h>
++#include <stdlib.h>
++
+ #include <vlc_common.h>
+ 
+ #include "csa.h"
+ 
+-#ifdef HAVE_DVBCSA
+-# include <dvbcsa/dvbcsa.h>
+-
+-struct csa_t
+-{
+-    bool    use_odd;
+-    struct dvbcsa_key_s *keys[2];
+-};
++struct csa_t { int unused; };
+ 
+-/*****************************************************************************
+- * csa_New:
+- *****************************************************************************/
+ csa_t *csa_New( void )
+ {
+-    csa_t *csa = calloc( 1, sizeof( csa_t ) );
+-    if(csa)
+-    {
+-        csa->keys[0] = dvbcsa_key_alloc();
+-        if(csa->keys[0])
+-            csa->keys[1] = dvbcsa_key_alloc();
+-        if(csa->keys[1])
+-            return csa;
+-        else
+-            dvbcsa_key_free(csa->keys[0]);
+-    }
+-    free(csa);
+-    return NULL;
++    return calloc( 1, sizeof( csa_t ) );
+ }
+ 
+-/*****************************************************************************
+- * csa_Delete:
+- *****************************************************************************/
+ void csa_Delete( csa_t *c )
+ {
+-    dvbcsa_key_free( c->keys[0] );
+-    dvbcsa_key_free( c->keys[1] );
+     free( c );
+ }
+ 
+-/*****************************************************************************
+- * csa_SetCW:
+- *****************************************************************************/
+-int csa_SetCW( vlc_object_t *p_caller, csa_t *c, char *psz_ck, bool set_odd )
+-{
+-    assert(c != NULL);
+-
+-    /* skip 0x */
+-    if( psz_ck[0] == '0' && ( psz_ck[1] == 'x' || psz_ck[1] == 'X' ) )
+-    {
+-        psz_ck += 2;
+-    }
+-    if( strlen( psz_ck ) != 16 )
+-    {
+-        msg_Warn( p_caller, "invalid csa ck (it must be 16 chars long)" );
+-        return VLC_EINVAL;
+-    }
+-    else
+-    {
+-        uint64_t i_ck = strtoull( psz_ck, NULL, 16 );
+-        dvbcsa_cw_t ck;
+-        int      i;
+-
+-        for( i = 0; i < 8; i++ )
+-        {
+-            ck[i] = ( i_ck >> ( 56 - 8*i) )&0xff;
+-        }
+-# ifndef TS_NO_CSA_CK_MSG
+-        msg_Dbg( p_caller, "using CSA (de)scrambling with %s "
+-                 "key=%x:%x:%x:%x:%x:%x:%x:%x", set_odd ? "odd" : "even",
+-                 ck[0], ck[1], ck[2], ck[3], ck[4], ck[5], ck[6], ck[7] );
+-# endif
+-
+-        dvbcsa_key_set( ck, c->keys[set_odd ? 1 : 0] );
+-
+-        return VLC_SUCCESS;
+-    }
+-}
+-
+-/*****************************************************************************
+- * csa_UseKey:
+- *****************************************************************************/
+-void csa_UseKey( vlc_object_t *p_caller, csa_t *c, bool use_odd )
+-{
+-    assert(c != NULL);
+-    c->use_odd = use_odd;
+-# ifndef TS_NO_CSA_CK_MSG
+-        msg_Dbg( p_caller, "using the %s key for scrambling",
+-                 use_odd ? "odd" : "even" );
+-# endif
+-}
+-
+-/*****************************************************************************
+- * csa_Decrypt:
+- *****************************************************************************/
+-void csa_Decrypt( csa_t *c, uint8_t *pkt, int i_pkt_size )
+-{
+-    struct dvbcsa_key_s *key;
+-
+-    int     i_hdr;
+-
+-    /* transport scrambling control */
+-    if( (pkt[3]&0x80) == 0 )
+-    {
+-        /* not scrambled */
+-        return;
+-    }
+-    if( pkt[3]&0x40 )
+-        key = c->keys[1];
+-    else
+-        key = c->keys[0];
+-
+-    /* clear transport scrambling control */
+-    pkt[3] &= 0x3f;
+-
+-    i_hdr = 4;
+-    if( pkt[3]&0x20 )
+-    {
+-        /* skip adaption field */
+-        i_hdr += pkt[4] + 1;
+-    }
+-
+-    if( 188 - i_hdr < 8 )
+-        return;
+-
+-    dvbcsa_decrypt( key, &pkt[i_hdr], i_pkt_size - i_hdr );
+-}
+-
+-/*****************************************************************************
+- * csa_Encrypt:
+- *****************************************************************************/
+-void csa_Encrypt( csa_t *c, uint8_t *pkt, int i_pkt_size )
+-{
+-    int i_hdr = 4; /* hdr len */
+-    int n;
+-
+-    /* set transport scrambling control */
+-    pkt[3] |= 0x80;
+-
+-    struct dvbcsa_key_s *key;
+-    if( c->use_odd )
+-    {
+-        pkt[3] |= 0x40;
+-        key = c->keys[1];
+-    }
+-    else
+-    {
+-        key = c->keys[0];
+-    }
+-
+-    /* hdr len */
+-    i_hdr = 4;
+-    if( pkt[3]&0x20 )
+-    {
+-        /* skip adaption field */
+-        i_hdr += pkt[4] + 1;
+-    }
+-    n = (i_pkt_size - i_hdr) / 8;
+-
+-    if( n <= 0 )
+-    {
+-        pkt[3] &= 0x3f;
+-        return;
+-    }
+-
+-    dvbcsa_encrypt(key, &pkt[i_hdr], i_pkt_size - i_hdr);
+-}
+-#else
+-
+-csa_t *csa_New( void )
+-{
+-    return NULL;
+-}
+-
+-void csa_Delete( csa_t *c )
+-{
+-    VLC_UNUSED(c);
+-}
+-
+ int csa_SetCW( vlc_object_t *p_caller, csa_t *c, char *psz_ck, bool set_odd )
+ {
+-    VLC_UNUSED(p_caller);
+-    VLC_UNUSED(c);
+-    VLC_UNUSED(psz_ck);
+-    VLC_UNUSED(set_odd);
++    VLC_UNUSED(c); VLC_UNUSED(psz_ck); VLC_UNUSED(set_odd);
++    msg_Warn( p_caller, "CSA is not available in this build" );
+     return VLC_EGENERIC;
+ }
+ 
+ void csa_UseKey( vlc_object_t *p_caller, csa_t *c, bool use_odd )
+ {
+-    VLC_UNUSED(p_caller);
+-    VLC_UNUSED(c);
+-    VLC_UNUSED(use_odd);
++    VLC_UNUSED(p_caller); VLC_UNUSED(c); VLC_UNUSED(use_odd);
+ }
+ 
+ void csa_Decrypt( csa_t *c, uint8_t *pkt, int i_pkt_size )
+ {
+-    VLC_UNUSED(c);
+-    VLC_UNUSED(pkt);
+-    VLC_UNUSED(i_pkt_size);
++    VLC_UNUSED(c); VLC_UNUSED(pkt); VLC_UNUSED(i_pkt_size);
+ }
+ 
+ void csa_Encrypt( csa_t *c, uint8_t *pkt, int i_pkt_size )
+ {
+-    VLC_UNUSED(c);
+-    VLC_UNUSED(pkt);
+-    VLC_UNUSED(i_pkt_size);
++    VLC_UNUSED(c); VLC_UNUSED(pkt); VLC_UNUSED(i_pkt_size);
+ }
+-
+-#endif
